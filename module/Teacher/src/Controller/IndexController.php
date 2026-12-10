@@ -1985,8 +1985,8 @@ public function getSchedulingCoursesAction()
             $data= $this->params()->fromQuery(); 
            
             
-            $acadYr = $this->entityManager->getRepository(AcademicYear::class)->findOneByIsDefault(1); 
-            $semester = $this->entityManager->getRepository(Semester::class)->findByAcademicYear($acadYr); 
+            //$acadYr = $this->entityManager->getRepository(AcademicYear::class)->findOneByIsDefault(1); 
+            $semester = $this->entityManager->getRepository(Semester::class)->findByAcademicYear($this->crtAcadYr); 
             $classOfStudy = $this->entityManager->getRepository(ClassOfStudy::class)->find($data["classe"]);
             foreach ($semester as $sem)
             {

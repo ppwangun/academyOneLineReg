@@ -114,18 +114,18 @@ class ExamController extends AbstractRestfulController
             
             $ueExams=[];
             //retrive the current loggedIn User
-            $userId = $this->sessionContainer->userId;
+            $userId = $this->sessionContainer->userId; 
             $user = $this->entityManager->getRepository(User::class)->find($userId );
             $classes = $user->getClasses();
             $ueExams = [];
            
             //check first the user has global permission or specific permission to access exams informations
             foreach($user->getRoles() as $role)
-            {         
-                if($role->getName()=='Administrator') 
+            {      
+                if($role->getName()=='Administrator'){ 
 
                 $ueExams = $this->entityManager->getRepository(CurrentYearUeExamsView::class)->findBy(Array("acadYrId"=>$this->crtAdadYr->getId()),Array("date"=>'DESC'));                
-            
+                }
                 else{
                     foreach($classes as $classe)
                     {

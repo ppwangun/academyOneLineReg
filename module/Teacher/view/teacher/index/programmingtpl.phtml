@@ -2,6 +2,7 @@
 
 <link rel="stylesheet" href="js/calendar/fullcalendar/dist/fullcalendar.css"/>
 <?= $this->headScript()
+       //->prependFile($this->basePath('bower_components/tree-select.component.js'))
         ->prependFile($this->basePath('js/calendar/fullcalendar/dist/gcal.js'))
         ->prependFile($this->basePath('js/calendar/fullcalendar/dist/fullcalendar.min.js'))
         ->prependFile($this->basePath('js/calendar/angular-ui-calendar/src/calendar.js'))
@@ -16,10 +17,17 @@ z-index: 120000}
 
 .md-select-menu-container {z-index: 120000;}
 
+  
+    body { font-family: Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 24px 16px; background: #fafafa; }
+    .card { max-width: 440px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    h1 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+    pre { background: #f1f3f6; padding: 10px; border-radius: 4px; font-size: 13px; overflow: auto; margin: 16px 0 0; }
+    #ng-warning { display: none; max-width: 440px; margin: 0 auto 16px; padding: 12px 14px; background: #fff3cd; border: 1px solid #e0c36a; border-radius: 4px; }
+  
+
 
 
 </style>
-
 
 <div class="well" style="margin-left: -30px; margin-right: -30px;" ng-init="$ctrl.init()">
         
@@ -145,22 +153,23 @@ z-index: 120000}
             
             
 
-        <div layout-gt-sm='row' flex="100" style="margin-top:15px;">
-        <md-input-container flex="100">
-            <label>Salles de cours</label>
-            <md-select  name="classroom"  ng-model="$ctrl.classroom" ng-model-options="{trackBy: '$value.id'}"
-                         ng-required="true"
-                       md-no-asterisk>
-              <md-option ng-disabled="true"><em>---Salle de cours---</em></md-option>
 
-                    <md-option  ng-value="classroom" ng-repeat="classroom in $ctrl.classrooms" > {{classroom
-                                .name}} </md-option>
-            </md-select>
-            <div class="errors" ng-messages="examForm.endingTime.$error">
-              <div ng-message="required">Champ obligatoire</div>
-            </div>
-        </md-input-container>  
-        </div>            
+            
+  <div class="card" layout-gt-sm='row' flex="100" ">
+ 
+   
+      <tree-select name="Salle"
+            ng-model="$ctrl.classroom"
+            data="$ctrl.classrooms"
+            label="Salle"
+            placeholder="Choisir une salle…"
+            required
+            on-change="$ctrl.onPick(leaf, path)">
+      </tree-select>
+      
+  </div>            
+
+         
         <div layout-gt-sm='row' flex="100" style="margin-top:15px;">
         <md-input-container flex="100">
             <label>Type de cours</label>
@@ -223,7 +232,7 @@ z-index: 120000}
                                                 <ul class="dropdown-menu pull-right" role="menu">
                                                     <li><a href="" ng-click="printSchedule()"><span>Imprimer le planing</span></a>
                                                     </li>
-                                                    <li><a href="" ng-click="saveChoices($ctrl.registeredStd)"><span>Visualiser</span></a>
+                                                    <li><a href="" ng-click="saveChoices($ctrl.registeredStd)"><span>Envoyez par mail</span></a>
                                                     </li>
                                                     <!--<li><a href="" ng-click="$ctrl.clotureCalculNotes($ctrl.selectedUe.ue_class_id)"><span>Imprimer liste étudiants</span></a>
                                                     </li> -->

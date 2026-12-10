@@ -1124,7 +1124,7 @@ class IndexController extends AbstractActionController
 
                                 $teachingUnit = $this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findOneBy(array("semester"=>$sem1,"classOfStudy"=>$classe,"teachingUnit"=>$sub->getTeachingUnit(),"status"=>1));
                                 $subject = $this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findOneBy(array("semester"=>$sem1,"classOfStudy"=>$classe,"subject"=>$sub->getSubject(),"status"=>1));
-                                 if(!$teachingUnit || !$subject)        
+                               /*  if(!$teachingUnit || !$subject)        
                                  {
                                     $subject = new ClassOfStudyHasSemester();
                                     $subject->setClassOfStudy($classe);
@@ -1144,9 +1144,9 @@ class IndexController extends AbstractActionController
                                     $subject->setIsPreviousYearSubject($sub->getIsPreviousYearSubject());
                                     $subject->setStatus($sub->getStatus());
 
-                                    $this->entityManager->persist($subject);
+                                   // $this->entityManager->persist($subject);
                                     
-                                 }
+                                 }*/
                                  
                                 $contract = $this->entityManager->getRepository(Contract::class)->findOneBy(array("semester"=>$sem,"teachingUnit"=>$sub->getTeachingUnit()));
                                 if($contract)

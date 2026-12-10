@@ -109,3 +109,10 @@
 .search-input-block input {
     height: 3rem;
 }
+
+.fc-event.fc-event-selected {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #FF8F00, 0 6px 14px rgba(0,0,0,.35) !important;
+    z-index: 20 !important;  
+}
+
+.fc-event-validated { cursor: not-allowed !important; }

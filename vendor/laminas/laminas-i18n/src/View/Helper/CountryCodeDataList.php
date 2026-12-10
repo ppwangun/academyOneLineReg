@@ -20,7 +20,7 @@ use const PHP_EOL;
 /**
  * A View Helper that outputs an HTML datalist of all the ISO-3166 countries
  */
-final class CountryCodeDataList
+final readonly class CountryCodeDataList
 {
     public function __construct(
         private CountryCodeListInterface $codeList,
@@ -35,8 +35,8 @@ final class CountryCodeDataList
      */
     public function __invoke(?string $locale = null, array $dataListAttributes = []): string
     {
-        $locale = $locale ?? $this->defaultLocale;
-        $list   = array_map(function (CountryCode $code) use ($locale): string {
+        $locale ??= $this->defaultLocale;
+        $list     = array_map(function (CountryCode $code) use ($locale): string {
             $name = Locale::getDisplayRegion('-' . $code->toString(), $locale);
             return sprintf(
                 '<option value="%s" label="%s">',

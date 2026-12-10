@@ -650,14 +650,14 @@ class IndexController extends AbstractActionController
          
             $classe= $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($classCode);
             $sem= $this->entityManager->getRepository(Semester::class)->find($semID);
-            $acadYr= $this->entityManager->getRepository(AcademicYear::class)->findOneByIsDefault(1);
-            $semClasse= $this->entityManager->getRepository(SemesterAssociatedToClass::class)->findOneBy(array("classOfStudy"=>$classe,"semester"=>$sem,"academicYear"=>$acadYr));
+            //$acadYr= $this->crtAcadYr->getId();
+            $semClasse= $this->entityManager->getRepository(SemesterAssociatedToClass::class)->findOneBy(array("classOfStudy"=>$classe,"semester"=>$sem,"academicYear"=>$this->crtAdadYr));
             
             //update and set  student final sitatus (admitted or repeating class)
             //
             if($sem->getRanking()%2==0)
             {
-                $students = $this->entityManager->getRepository(AdminRegistration::class)->findBy(array("academicYear"=>$acadYr,
+                $students = $this->entityManager->getRepository(AdminRegistration::class)->findBy(array("academicYear"=>$this->crtAdadYr,
                     "classOfStudy"=>$classe));
 
 
@@ -678,8 +678,8 @@ class IndexController extends AbstractActionController
             {
                  
                 
-                $sem_1= $this->entityManager->getRepository(Semester::class)->findOneBy(array("ranking"=>($firstSem),"academicYear"=>$acadYr));
-                $semClasse= $this->entityManager->getRepository(SemesterAssociatedToClass::class)->findOneBy(array("classOfStudy"=>$classe,"semester"=>$sem_1,"academicYear"=>$acadYr));
+                $sem_1= $this->entityManager->getRepository(Semester::class)->findOneBy(array("ranking"=>($firstSem),"academicYear"=>$this->crtAdadYr));
+                $semClasse= $this->entityManager->getRepository(SemesterAssociatedToClass::class)->findOneBy(array("classOfStudy"=>$classe,"semester"=>$sem_1,"academicYear"=>$this->crtAdadYr));
                   
                 //locking MPS calculation
                 $semClasse->setMarkCalculationStatus(1);

@@ -746,7 +746,7 @@ class IndexController extends AbstractActionController
                                 //   $stdAdminRegistration->setDecision("ADM");
                                 //check backlog if there is a single backlog the failed
                                 elseif($this->isBacklogAvailable($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");                                
+                                    $stdAdminRegistration->setDecision("AJR");                               
                                 elseif($total_credits_cycle-$total_credits_valides_cycle>30)
                                         $stdAdminRegistration->setDecision("AJR");                               
                                // elseif($ratioFailed <= 0.5)

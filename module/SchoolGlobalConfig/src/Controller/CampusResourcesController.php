@@ -303,7 +303,7 @@ class CampusResourcesController extends AbstractActionController
     {
         try{
             $this->entityManager->getConnection()->beginTransaction();
-            $data = $this->params()->fromQuery(); 
+            $data = $this->params()->fromQuery();  
             
             $classOfStudy = $this->entityManager->getRepository(ClassOfStudy::class)->find($data["id"]);
             $faculty= $classOfStudy->getDegree()->getFieldStudy()->getFaculty(); 
@@ -326,16 +326,16 @@ class CampusResourcesController extends AbstractActionController
                 }
             }            
             
-    //$categories = $this->entityManager->getRepository(ResourceCategory::class)->findBy([],["id"=>"ASC"]);
-    //$tree = $this->buildTree($categories);
+    $categories = $this->entityManager->getRepository(ResourceCategory::class)->findBy([],["id"=>"ASC"]);
+    $tree = $this->buildTree($categories);
     
          
 
             
             return new JsonModel([
                // $this->getFaculty($data["school_id"])
-               // $tree
-                $classrooms
+                $tree
+              //  $classrooms
                 ]);           
             
             $this->entityManager->getConnection()->comit();

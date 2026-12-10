@@ -23,9 +23,10 @@ $scope.selectedItems = null;
     
     $ctrl.times = [{id:0,time:"07:30:00-09:30:00",name:"7h30-9h30"},{id:1,time:"10:00:00-12:00:00",name:"10h00-12h00"},
     {id:2,time:"13:00:00-15:00:00",name:"13h00-15h00"},
-    {id:3,time:"15:30:00-17:30:00",name:"15h30-17h30"},
-    {id:4,time:"18:00:00-20:00:00",name:"18h00-20h00"},
-    {id:5,time:"20:30:00-21:30:00",name:"22h00-00h00"}]
+    {id:3,time:"15:30:00-17:30:00",name:"15h30-17h30"}
+    //{id:4,time:"18:00:00-20:00:00",name:"18h00-20h00"},
+    //{id:5,time:"20:30:00-21:30:00",name:"22h00-00h00"}
+    ];
 
     $ctrl.startingTime = null;
     $ctrl.endingTime = null;
@@ -43,65 +44,41 @@ $scope.selectedItems = null;
     
     $ctrl.resetSchedule = function(){
                   
-                   $ctrl.startingTime = null;
+        $ctrl.startingTime = null;
 
-                   $ctrl.endingTime = null; 
-                   
-                   $ctrl.date = null;
-                   
-                   $ctrl.selectedSem = null;
+        $ctrl.endingTime = null; 
 
-    
-                   $ctrl.selectedUe =  null;
-                   
-                   $ctrl.selectedClasse = null;
-                   
-                   $ctrl.selectedSubject =  null;
-                   
-                   $ctrl.scheduleType = null;
-                   $ctrl.schedlingUpdate = false;
-                   $ctrl.progressionData = null;
-                  
-                   
-                   
-                   
+        $ctrl.date = null;
 
-        
+        $ctrl.selectedSem = null;
+
+
+        $ctrl.selectedUe =  null;
+
+        $ctrl.selectedClasse = null;
+
+        $ctrl.selectedSubject =  null;
+
+        $ctrl.scheduleType = null;
+        $ctrl.schedlingUpdate = false;
+        $ctrl.progressionData = null;
+ 
     }
-        
-    $scope.eventSources = [     {
-           
-      events: [ // put the array in the `events` property
-        {
-            id : 1,
-            resourceId: 'a',
-          title  : 'event1',
-          start  : '2024-02-09T08:30:00',
-          end    : '2024-02-09T12:30:00',
-          color: 'black',
-        },
-        {
-            id : 3,
-          title  : 'event2 \n Campus B A001',
-          start  : '2024-02-09T12:30:00',
-          end    : '2024-02-09T14:30:00'
-        },
-        {
-          id : 3,
-          title  : 'event3',
-          start  : '2024-02-08T12:30:00',
-        }
-      ],
-      //color: 'black',     // an option!
-     //textColor: 'yellow' // an option!
 
-    },
-];
-     $scope.alertEventOnClick = function(info)
-  {
+     $scope.alertEventOnClick = function(event, jsEvent)
+    {
+        if (event && event.isValidated) {
+            //toastr.info('Cette séance est validée : elle ne peut plus être modifiée.');
+            return false;
+        }
         $ctrl.schedlingUpdate = true;
+            $('#calendar .fc-event-selected').removeClass('fc-event-selected');
+         
+            $scope.selectedEvent = event;
+         
+            $(jsEvent.currentTarget).addClass('fc-event-selected');
      
-       var  dataString = {id: info.id},
+       var  dataString = {id: event.id},
           config = {
             params: dataString,
             headers : {'Accept' : 'application/json; charset=utf-8'}
@@ -141,37 +118,16 @@ $scope.selectedItems = null;
                        ue:$ctrl.selectedUe,subject:$ctrl.selectedSubject,
                        date:$ctrl.date,startingTime:$ctrl.startingTime,endingTime:$ctrl.endingTime,scheduleType:$ctrl.scheduleType,description:response.data[0].description,
                        isScheduleValidated:$ctrl.isScheduleValidated,students:response.data[0].students}                   
-                  
-                //  console.log($ctrl.progressionData.scheduledId)
-               /*   $scope.eventSources[0].events.filter(item=>{ return item.id === response.data[0].id}).map(
-                           (item, idx) => {
 
-                            item.color="black";
-                    item.textColor = "white";
-                    
-                           });*/
-                           
-
-                    $scope.eventSources[0].events.forEach(event => {  
-                        event.backgroundColor= '#fff'; 
-                        $('#calendar').fullCalendar('rerenderEvents');
-                       
-                    });          
-                          
-                   // $scope.eventSources = createCalendarEventsFromCoreEvents(filterEvents());
-                 
-                   // uiCalendarConfig.calendars['calendar'].fullCalendar('removeEvents'); 
-                    // uiCalendarConfig.calendars.calendar.fullCalendar('addEventSource', $scope.eventSources);
-                    info.backgroundColor = '#2bbbad';
-                    $('#calendar').fullCalendar('rerenderEvents');
-                   // $('#calendar').fullCalendar('refetchEvents')
-                   // console.log($scope.eventSources)
-                    
-                    $(this).css("background-color", "#2bbbad"); 
                 });
-                
+               
                
      };
+     
+    // Compare deux événements FullCalendar par leur id
+    function isSameEvent(a, b) {
+        return !!a && !!b && String(a.id) === String(b.id);
+    }     
 
 
     $scope.uiConfig = {
@@ -200,26 +156,28 @@ $scope.selectedItems = null;
             day:   "Jour"
             
         },
-        selectable: true,
-		monthNames: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
-		dayNamesShort: ["Dim", "Lun", "Mar", "Merc", "Jeudi", "Vend", "Sam"],  
-                timeFormat:'HH:mm', // Month 24 hour timeformat
-                axisFormat: 'HH:mm', // Week & Day 24 hour timeformat
-        eventClick: $scope.alertEventOnClick,
-        eventDrop: $scope.alertOnDrop,
-        eventResize: $scope.alertOnResize,
-        eventColor: '#378006'
+            selectable: true,
+            monthNames: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+            dayNamesShort: ["Dim", "Lun", "Mar", "Merc", "Jeudi", "Vend", "Sam"],  
+            timeFormat:'HH:mm', // Month 24 hour timeformat
+            axisFormat: 'HH:mm', // Week & Day 24 hour timeformat
+            eventClick: $scope.alertEventOnClick,
+            eventDrop: $scope.alertOnDrop,
+            eventResize: $scope.alertOnResize,
+            eventColor: '#1565C0',
+        
+        eventRender: function (event, element) {
+            // Réapplique la surbrillance après un rafraîchissement ou un changement de vue
+            if ($scope.selectedEvent && isSameEvent(event, $scope.selectedEvent)) {
+                element.addClass('fc-event-selected');
+            }
+        }        
         
       }
     };    
-$scope.handleSelection = function(item,select)
-{
-    if(!item.isLeaf || item.level !=2) select.selected = undefined;
-}
 
- $ctrl.init = function(){
-   
 
+$ctrl.init = function(){
     //Loading classes of study asynchronously
     $ctrl.query = function(classe)
     {
@@ -231,84 +189,89 @@ $scope.handleSelection = function(item,select)
             };
     
             return  $http.get('classes',config).then(function(response){
-                    classe = response.data[0]
+                    classe = response.data[0];
                    return response.data[0];
                 });
         
-     };
+    };
      
-     $http.get('getCampuses').then(function(response){
-                   return response.data[0];
-                });
+    $http.get('getCampuses').then(function(response){
+        return response.data[0];
+    });
      
-     
-    
-     
-         
+};
 
-   
- };
+$ctrl.selectedItemChange= function(item)
+{
+    //remove all existing events
+    angular.forEach($scope.eventSources,function(value, key){
+        $scope.eventSources.splice(key);
+    }); 
 
- $ctrl.selectedItemChange= function(item)
- {
-     // remove all existing events
-     
+    $ctrl.startingTime = null;
+    $ctrl.endingTime = null; 
+    $ctrl.date = null;
+    $ctrl.selectedSem = null;
+    $ctrl.selectedUe =  null;
+    $ctrl.selectedSubject =  null;
+   // Palette des événements (texte blanc/sombre à fort contraste, distinguable par les daltoniens)
+    var EVENT_COLORS = {
+        course:    { color: '#1565C0', borderColor: '#0D47A1', textColor: '#FFFFFF' }, // cours (CM…)
+        practical: { color: '#00796B', borderColor: '#004D40', textColor: '#FFFFFF' }, // TP
+        tutorial:  { color: '#8D4E1F', borderColor: '#5D3010', textColor: '#FFFFFF' }, // TD
+        evaluation:{ color: '#C62828', borderColor: '#8E0000', textColor: '#FFFFFF' }, // CC / EXAM
+        internship:{ color: '#6A1B9A', borderColor: '#4A148C', textColor: '#FFFFFF' }, // STAGE / ECN
+        validated: { color: '#ECEFF1', borderColor: '#B0BEC5', textColor: '#455A64' }  // séance validée
+    };
+    function eventStyle(e) {
+        if (e.isValidated) { return EVENT_COLORS.validated; }
+        if (e.scheduleType === 'CC' || e.scheduleType === 'EXAM') { return EVENT_COLORS.evaluation; }
+        if (e.scheduleType === 'STAGE' || e.scheduleType === 'ECN') { return EVENT_COLORS.internship; }
+        if (e.scheduleType === 'TP') { return EVENT_COLORS.practical; }
+        if (e.scheduleType === 'TD') { return EVENT_COLORS.tutorial; }
+        return EVENT_COLORS.course;
+    }
 
-      angular.forEach($scope.eventSources[0].events,function(value, key){
-          $scope.eventSources[0].events.splice(key);
-      }); 
-
-                   $ctrl.startingTime = null;
-                   $ctrl.endingTime = null; 
-                   $ctrl.date = null;
-                   $ctrl.selectedSem = null;
-                   $ctrl.selectedUe =  null;
-                   $ctrl.selectedSubject =  null;   
-                //   $scope.eventSources[0].events =[];
-    
-      if(item)
-       var data = {classe:item.id}
-       else var data = {classe:-1}
-       var events = []
-       var config = {
+    //Collecte schedule binded to the selected classe (item)
+    var data = { classe: item ? item.id : -1 };
+    var events = [];
+    var config = {
         params: data,
         headers : {'Accept' : 'application/json'}
-        };      
-        $http.get('getSchedulingCourses',config).then(function(response){
-         
+    };
+    
+    
+    $http.get('getSchedulingCourses',config).then(function(response){
+    //end     
  
-            angular.forEach(response.data[0], function(event, key) { 
+        angular.forEach(response.data[0], function(event, key) { 
             events.push({
                 id : event.id,
                 title  : event.eventName,
                 start  : event.startingTime.date,
                 end    : event.endingTime.date,
-                color: (event.isValidated)?'#C0C0C0' : ((event.scheduleType === "CC" || event.scheduleType=="EXAM")?"red":(event.scheduleType === "STAGE" || event.scheduleType=="ECN")?"#082567":''),
-                textColor: (event.isValidated)?'grey' : ((event.scheduleType === "CC" || event.scheduleType=="EXAM")?"white":(event.scheduleType === "STAGE" || event.scheduleType=="ECN")?"red":'')
-                
-               
-            })
-        
-      
-    })
+                isValidated: !!event.isValidated,
+                editable: !event.isValidated, 
+                color: eventStyle(event).color,
+                borderColor: eventStyle(event).borderColor,
+                textColor: eventStyle(event).textColor
+            });
+        });
    
-    //$scope.eventSources[0] = events;
-    $scope.eventSources[0] = {
-        events:events,
-        
-        render: function(event, element) {
-            if (event.isValidated) {
-                element.css({
-                    'background-color': '#333333',
-                    'border-color': '#333333'
-                });
-            }
-        }    
-}
-    
+        $scope.eventSources.push({
+            events:events,
 
+            render: function(event, element) {
+                if (event.isValidated) {
+                    element.addClass('fc-event-validated')
+                           .attr('title', 'Séance validée : non modifiable');
+                }
+            }    
+        });
     });
     
+    
+    //Return semester attached to the class
     if($ctrl.selectedClasse)
     {
         $ctrl.semesters = [];
@@ -324,94 +287,78 @@ $scope.handleSelection = function(item,select)
         });
     }
     
+    //Return classrooms 
     if($ctrl.selectedClasse)
     {
         var data = {id: $ctrl.selectedClasse.id};
-        $scope.flattenTree = function(data, level = 0) {
-          let result = [];
-          data.forEach(node => {
-            result.push({ name: node.name, level, isLeaf: node.isLeaf || false });
-            if (node.children) {
-              result = result.concat($scope.flattenTree(node.children, level + 1));
-          }; 
-        }); return result};
-
-       
+      
         var config = {
         params: data,
         headers : {'Accept' : 'application/json'}
         };         
     
-                        $http.get('getClassroomsAssignedToClass',config).then(function(response){
-                        $ctrl.classrooms = response.data[0];
-                        $scope.flattenedItems = $scope.flattenTree($ctrl.classrooms); 
-                    })
-                }
-
-
- };
+        $http.get('getClassroomsAssignedToClass',config).then(function(response){
+            $ctrl.classrooms = response.data[0];
+        });
+    }
+};
  
 
- 
-  $scope.updateSchedule = function(ev,idEvent)
- {console.log(idEvent)
-     $ctrl.date = moment($ctrl.date).format("YYYY-MM-DD");
-     if($ctrl.selectedSubject) var eventName= $ctrl.selectedSubject.code;
-     else var eventName= $ctrl.selectedUe.code;
+$scope.updateSchedule = function(ev,idEvent)
+{ 
+    $ctrl.date = moment($ctrl.date).format("YYYY-MM-DD");
+    if($ctrl.selectedSubject) var eventName= $ctrl.selectedSubject.code;
+    else var eventName= $ctrl.selectedUe.code;
      
-     if($ctrl.selectedSubject)         var data = {idScheduledCourse:idEvent,classe:$ctrl.selectedClasse.id,sem:$ctrl.selectedSem.id,ue:$ctrl.selectedUe.id,subject:$ctrl.selectedSubject.id,date:$ctrl.date,startingTime:$ctrl.startingTime.time,endingTime:$ctrl.endingTime.time,scheduleType:$ctrl.scheduleType}
-     else var data = {idScheduledCourse:idEvent,classe:$ctrl.selectedClasse.id,sem:$ctrl.selectedSem.id,ue:$ctrl.selectedUe.id,date:$ctrl.date,startingTime:$ctrl.startingTime.time,endingTime:$ctrl.endingTime.time,scheduleType:$ctrl.scheduleType}
-      console.log(data);  
-      var config = {
+    if($ctrl.selectedSubject)         var data = {idScheduledCourse:idEvent,classe:$ctrl.selectedClasse.id,sem:$ctrl.selectedSem.id,ue:$ctrl.selectedUe.id,subject:$ctrl.selectedSubject.id,date:$ctrl.date,startingTime:$ctrl.startingTime.time,endingTime:$ctrl.endingTime.time,scheduleType:$ctrl.scheduleType}
+    else var data = {idScheduledCourse:idEvent,classe:$ctrl.selectedClasse.id,sem:$ctrl.selectedSem.id,ue:$ctrl.selectedUe.id,date:$ctrl.date,startingTime:$ctrl.startingTime.time,endingTime:$ctrl.endingTime.time,scheduleType:$ctrl.scheduleType}
+
+    var config = {
         params: data,
         headers : {'Accept' : 'application/json'}
-        };      
-        $http.get('updateScheduledCourse',config).then(function(response){
+    };      
+    $http.get('updateScheduledCourse',config).then(function(response){
      
-            var timeConflict = response.data.timeConflict;
-            var contractNotFound = response.data.contractNotFound;
-            if(timeConflict)
-            {
-                    $mdDialog.show(
-                    $mdDialog.alert()
-                      .parent(angular.element(document.querySelector('#popupContainer')))
-                      .clickOutsideToClose(true)
-                      .title('Erreur ')
-                      .textContent("Conflit sur l'heure de planification  ")
-                      .ariaLabel('Alert Dialog Demo')
-                      .ok('Fermer!')
-                      .targetEvent(ev)
-                  );
-                
-                return;    
-            }
-            
-            if(contractNotFound)
-            {
-                    $mdDialog.show(
-                    $mdDialog.alert()
-                      .parent(angular.element(document.querySelector('#popupContainer')))
-                      .clickOutsideToClose(true)
-                      .title('Erreur ')
-                      .textContent("Cours non affecté, ne peut être programmé ")
-                      .ariaLabel('Alert Dialog Demo')
-                      .ok('Fermer!')
-                      .targetEvent(ev)
-                  );
-                
-                return;    
-            }            
-            
-            
-            toastr.success("Opération effectuée avec succès");
-            event = response.data[0];
+        var timeConflict = response.data.timeConflict;
+        var contractNotFound = response.data.contractNotFound;
+        if(timeConflict)
+        {
+                $mdDialog.show(
+                $mdDialog.alert()
+                  .parent(angular.element(document.querySelector('#popupContainer')))
+                  .clickOutsideToClose(true)
+                  .title('Erreur ')
+                  .textContent("Conflit sur l'heure de planification  ")
+                  .ariaLabel('Alert Dialog Demo')
+                  .ok('Fermer!')
+                  .targetEvent(ev)
+              );
 
+            return;    
+        }
+            
+        if(contractNotFound)
+        {
+                $mdDialog.show(
+                $mdDialog.alert()
+                  .parent(angular.element(document.querySelector('#popupContainer')))
+                  .clickOutsideToClose(true)
+                  .title('Erreur ')
+                  .textContent("Cours non affecté, ne peut être programmé ")
+                  .ariaLabel('Alert Dialog Demo')
+                  .ok('Fermer!')
+                  .targetEvent(ev)
+              );
 
-        });     
-     
- }
+            return;    
+        }            
  
- $scope.printSchedule = function(ev){
+        toastr.success("Opération effectuée avec succès");
+        event = response.data[0];
+    });     
+};
+ 
+$scope.printSchedule = function(ev){
 
 
         
@@ -518,21 +465,38 @@ $ctrl.loadSubjects = function(selectedUe){
 
 $ctrl.loadForValidation = function(ev)
 {
+    $ctrl.times =[
+    {time:"07:15:00",name:"7h15"},{time:"07:30:00",name:"7h30"},{time:"07:45:00",name:"7h45"},{time:"08:00:00",name:"8h00"},
+    {time:"08:15:00",name:"8h15"},{time:"08:30:00",name:"8h30"},{time:"08:45:00",name:"8h45"},{time:"09:00:00",name:"9h00"},
+    {time:"09:15:00",name:"9h15"},{time:"09:30:00",name:"9h30"},{time:"09:45:00",name:"9h45"}, {time:"10:00:00",name:"10h00"},
+    {time:"10:15:00",name:"10h15"},{time:"10:30:00",name:"10h30"},{time:"10:45:00",name:"10h45"},{time:"11:00:00",name:"11h00"},
+    {time:"11:15:00",name:"11h15"},{time:"11:30:00",name:"11h30"},{time:"11:45:00",name:"11h45"},{time:"12:00:00",name:"12h00"},
+    {time:"12:15:00",name:"12h15"},{time:"12:30:00",name:"12h30"},{time:"12:45:00",name:"12h45"},{time:"13:00:00",name:"13h00"},
+    {time:"13:15:00",name:"13h15"},{time:"13:30:00",name:"13h30"}, {time:"13:45:00",name:"13h45"},{time:"14:00:00",name:"14h00"},
+    {time:"14:15:00",name:"14h15"},{time:"14:30:00",name:"14h30"},{time:"14:45:00",name:"14h45"}, {time:"15:00:00",name:"15h00"},
+    {time:"15:15:00",name:"15h15"},{time:"15:30:00",name:"15h30"},{time:"15:45:00",name:"15h45"},{time:"16:00:00",name:"16h00"},
+    {time:"16:15:00",name:"16h15"},{time:"16:30:00",name:"16h30"},{time:"16:45:00",name:"16h45"},{time:"17:00:00",name:"17h00"},
+    {time:"17:15:00",name:"17h15"},{time:"17:30:00",name:"17h30"},{time:"17:45:00",name:"17h45"},{time:"18:00:00",name:"18h00"},
+    {time:"18:15:00",name:"18h15"},{time:"18:30:00",name:"18h30"},{time:"18:45:00",name:"18h45"},{time:"19:00:00",name:"19h00"},
+    {time:"19:15:00",name:"19h15"},{time:"19:30:00",name:"19h30"},{time:"19:45:00",name:"19h45"},{time:"20:00:00",name:"20h00"},
+    {time:"20:15:00",name:"20h15"},{time:"20:30:00",name:"20h30"}, {time:"20:45:00",name:"20h45"},{time:"21:00:00",name:"21h00"},
+    {time:"21:15:00",name:"21h15"},{time:"21:30:00",name:"21h30"},{time:"21:45:00",name:"21h45"},{time:"22:00:00",name:"22h00"},
+    {time:"22:15:00",name:"22h15"},{time:"22:30:00",name:"22h30"}, {time:"22:45:00",name:"22h45"},]
 
-         $mdDialog.show({
-          controller: DialogController,
-          locals:{progr:$ctrl.progressionData,times:$ctrl.times},
-          templateUrl: 'js/app/teachingunit/tabDialog.tmpl.html',
-          // Appending dialog to document.body to cover sidenav in docs app
-          // Modal dialogs should fully cover application to prevent interaction outside of dialog
-          parent: angular.element(document.body),
-          targetEvent: ev,
-          clickOutsideToClose: true,
-          fullscreen: true
+        $mdDialog.show({
+            controller: DialogController,
+            locals:{progr:$ctrl.progressionData,times:$ctrl.times},
+            templateUrl: 'js/app/teachingunit/tabDialog.tmpl.html',
+            // Appending dialog to document.body to cover sidenav in docs app
+            // Modal dialogs should fully cover application to prevent interaction outside of dialog
+            parent: angular.element(document.body),
+            targetEvent: ev,
+            clickOutsideToClose: true,
+            fullscreen: true
         }).then(function (answer) {
-          $scope.status = 'You said the information was "' + answer + '".';
+            $scope.status = 'You said the information was "' + answer + '".';
         }, function () {
-          $scope.status = 'You cancelled the dialog.';
+            $scope.status = 'You cancelled the dialog.';
         });
        // $ctrl.resetSchedule();
     /* config object */
@@ -594,7 +558,7 @@ $ctrl.loadForValidation = function(ev)
   $ctrl.campuses = [];
   $ctrl.campus = {};
   $ctrl.building = {};
-  $ctrl.classroom = {};
+  $ctrl.classroom = null;
   $ctrl.showBuilding = false;
  $scope.addCampus =  function (campus)
   {
@@ -685,14 +649,14 @@ $ctrl.loadForValidation = function(ev)
   }
   
       /*--------------------------------------------------------------------------
-     *--------------------------- updating curriculum---------------------------
+     *--------------------------- Scheduling  a course---------------------------
      *----------------------------------------------------------------------- */
-    
+  
     $ctrl.dataToSchedule.slectedUe = $ctrl.selectedUe;
     $ctrl.dataToSchedule.slectedSem = $ctrl.selectedSem;
     $ctrl.dataToSchedule.slectedClasse = $ctrl.selectedClasse;
     $ctrl.dataToSchedule.slectedSuject= $ctrl.selectedSublect;
-    $ctrl.dataToSchedule.classroom= $ctrl.classroom.id;
+    $ctrl.dataToSchedule.classroom= $ctrl.classroom;
     $ctrl.dataToSchedule.scheduleType = $ctrl.scheduleType;   
     
     $ctrl.courseSchedulingDialog = function(timeFrames,ev){
@@ -804,7 +768,7 @@ $ctrl.loadForValidation = function(ev)
             if(selectedSubject)
                var data = {classe:selectedClasse.id,sem:selectedSem.id,ue:selectedUe.id,subject:selectedSubject.id,classroom:classroom.id,scheduleType:scheduleType,dateBegining:dateBegining,dateEnding:dateEnding,timeFrames:JSON.stringify($scope.timeFrames),planingForWeekend:$scope.planingForWeekend}
            else
-               var data = {classe:selectedClasse.id,sem:selectedSem.id,ue:selectedUe.id,subject:null,classroom:classroom.id,scheduleType:scheduleType,dateBegining:dateBegining,dateEnding:dateEnding,timeFrames:JSON.stringify($scope.timeFrames),planingForWeekend:$scope.planingForWeekend}
+               var data = {classe:selectedClasse.id,sem:selectedSem.id,ue:selectedUe.id,subject:null,classroom:classroom,scheduleType:scheduleType,dateBegining:dateBegining,dateEnding:dateEnding,timeFrames:JSON.stringify($scope.timeFrames),planingForWeekend:$scope.planingForWeekend}
                var config = {
                 params: data,
                 headers : {'Accept' : 'application/json'}
@@ -815,7 +779,7 @@ $ctrl.loadForValidation = function(ev)
                    var contractNotFound = response.data.contractNotFound;
                    var classroomConflict = response.data.classroomConflict;
                    var msge = response.data;
-                   if(msge.timeConflict)
+                   if(timeConflict)
                    {
                            $mdDialog.show(
                            $mdDialog.alert()

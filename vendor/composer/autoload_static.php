@@ -43,36 +43,36 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
     );
 
     public static $prefixLengthsPsr4 = array (
-        's' => 
+        's' =>
         array (
             'setasign\\Fpdi\\' => 14,
         ),
-        'g' => 
+        'g' =>
         array (
             'g105b\\phpcsv\\' => 13,
         ),
-        'Z' => 
+        'Z' =>
         array (
             'ZipStream\\' => 10,
         ),
-        'W' => 
+        'W' =>
         array (
             'Webmozart\\Assert\\' => 17,
             'Webimpress\\SafeWriter\\' => 22,
         ),
-        'V' => 
+        'V' =>
         array (
             'Violet\\StreamingJsonEncoder\\' => 28,
         ),
-        'U' => 
+        'U' =>
         array (
             'User\\' => 5,
         ),
-        'T' => 
+        'T' =>
         array (
             'Teacher\\' => 8,
         ),
-        'S' => 
+        'S' =>
         array (
             'Symfony\\Polyfill\\Php83\\' => 23,
             'Symfony\\Polyfill\\Php80\\' => 23,
@@ -97,11 +97,11 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
             'Seld\\Signal\\' => 12,
             'SchoolGlobalConfig\\' => 19,
         ),
-        'R' => 
+        'R' =>
         array (
             'Registration\\' => 13,
         ),
-        'P' => 
+        'P' =>
         array (
             'Psr\\SimpleCache\\' => 16,
             'Psr\\Log\\' => 8,
@@ -121,19 +121,19 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
             'Patrickmaken\\Web2Sms\\' => 21,
             'Patrickmaken\\AvlyText\\' => 22,
         ),
-        'N' => 
+        'N' =>
         array (
             'NumberToWords\\' => 14,
             'Njine\\Odoo\\' => 11,
         ),
-        'M' => 
+        'M' =>
         array (
             'Mpdf\\PsrLogAwareTrait\\' => 22,
             'Mpdf\\PsrHttpMessageShim\\' => 24,
             'Mpdf\\' => 5,
             'Matrix\\' => 7,
         ),
-        'L' => 
+        'L' =>
         array (
             'Laminas\\View\\' => 13,
             'Laminas\\Validator\\' => 18,
@@ -175,25 +175,25 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
             'Laminas\\Cache\\' => 14,
             'Laminas\\Authentication\\' => 23,
         ),
-        'I' => 
+        'I' =>
         array (
             'ICanBoogie\\' => 11,
         ),
-        'G' => 
+        'G' =>
         array (
             'GuzzleHttp\\Psr7\\' => 16,
             'GuzzleHttp\\Promise\\' => 19,
             'GuzzleHttp\\' => 11,
         ),
-        'F' => 
+        'F' =>
         array (
             'Fig\\Http\\Message\\' => 17,
         ),
-        'E' => 
+        'E' =>
         array (
             'Exam\\' => 5,
         ),
-        'D' => 
+        'D' =>
         array (
             'Doctrine\\Persistence\\' => 21,
             'Doctrine\\ORM\\' => 13,
@@ -211,16 +211,16 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
             'DoctrineModule\\' => 15,
             'DeepCopy\\' => 9,
         ),
-        'C' => 
+        'C' =>
         array (
             'Composer\\Semver\\' => 16,
             'Complex\\' => 8,
         ),
-        'B' => 
+        'B' =>
         array (
             'Brick\\VarExporter\\' => 18,
         ),
-        'A' => 
+        'A' =>
         array (
             'Application\\' => 12,
             'ApplicationTest\\' => 16,
@@ -228,484 +228,484 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
     );
 
     public static $prefixDirsPsr4 = array (
-        'setasign\\Fpdi\\' => 
+        'setasign\\Fpdi\\' =>
         array (
             0 => __DIR__ . '/..' . '/setasign/fpdi/src',
         ),
-        'g105b\\phpcsv\\' => 
+        'g105b\\phpcsv\\' =>
         array (
             0 => __DIR__ . '/..' . '/g105b/phpcsv/src',
         ),
-        'ZipStream\\' => 
+        'ZipStream\\' =>
         array (
             0 => __DIR__ . '/..' . '/maennchen/zipstream-php/src',
         ),
-        'Webmozart\\Assert\\' => 
+        'Webmozart\\Assert\\' =>
         array (
             0 => __DIR__ . '/..' . '/webmozart/assert/src',
         ),
-        'Webimpress\\SafeWriter\\' => 
+        'Webimpress\\SafeWriter\\' =>
         array (
             0 => __DIR__ . '/..' . '/webimpress/safe-writer/src',
         ),
-        'Violet\\StreamingJsonEncoder\\' => 
+        'Violet\\StreamingJsonEncoder\\' =>
         array (
             0 => __DIR__ . '/..' . '/violet/streaming-json-encoder/src',
         ),
-        'User\\' => 
+        'User\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/User/src',
         ),
-        'Teacher\\' => 
+        'Teacher\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Teacher/src',
         ),
-        'Symfony\\Polyfill\\Php83\\' => 
+        'Symfony\\Polyfill\\Php83\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php83',
         ),
-        'Symfony\\Polyfill\\Php80\\' => 
+        'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
         ),
-        'Symfony\\Polyfill\\Php73\\' => 
+        'Symfony\\Polyfill\\Php73\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php73',
         ),
-        'Symfony\\Polyfill\\Php72\\' => 
+        'Symfony\\Polyfill\\Php72\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php72',
         ),
-        'Symfony\\Polyfill\\Mbstring\\' => 
+        'Symfony\\Polyfill\\Mbstring\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
         ),
-        'Symfony\\Polyfill\\Intl\\Normalizer\\' => 
+        'Symfony\\Polyfill\\Intl\\Normalizer\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer',
         ),
-        'Symfony\\Polyfill\\Intl\\Idn\\' => 
+        'Symfony\\Polyfill\\Intl\\Idn\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-intl-idn',
         ),
-        'Symfony\\Polyfill\\Intl\\Grapheme\\' => 
+        'Symfony\\Polyfill\\Intl\\Grapheme\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-intl-grapheme',
         ),
-        'Symfony\\Polyfill\\Ctype\\' => 
+        'Symfony\\Polyfill\\Ctype\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
         ),
-        'Symfony\\Contracts\\Translation\\' => 
+        'Symfony\\Contracts\\Translation\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/translation-contracts',
         ),
-        'Symfony\\Contracts\\Service\\' => 
+        'Symfony\\Contracts\\Service\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/service-contracts',
         ),
-        'Symfony\\Contracts\\Cache\\' => 
+        'Symfony\\Contracts\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/cache-contracts',
         ),
-        'Symfony\\Component\\VarExporter\\' => 
+        'Symfony\\Component\\VarExporter\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/var-exporter',
         ),
-        'Symfony\\Component\\Validator\\' => 
+        'Symfony\\Component\\Validator\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/validator',
         ),
-        'Symfony\\Component\\TypeInfo\\' => 
+        'Symfony\\Component\\TypeInfo\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/type-info',
         ),
-        'Symfony\\Component\\String\\' => 
+        'Symfony\\Component\\String\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/string',
         ),
-        'Symfony\\Component\\PropertyInfo\\' => 
+        'Symfony\\Component\\PropertyInfo\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/property-info',
         ),
-        'Symfony\\Component\\PropertyAccess\\' => 
+        'Symfony\\Component\\PropertyAccess\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/property-access',
         ),
-        'Symfony\\Component\\Console\\' => 
+        'Symfony\\Component\\Console\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/console',
         ),
-        'Symfony\\Component\\Cache\\' => 
+        'Symfony\\Component\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/cache',
         ),
-        'Seld\\Signal\\' => 
+        'Seld\\Signal\\' =>
         array (
             0 => __DIR__ . '/..' . '/seld/signal-handler/src',
         ),
-        'SchoolGlobalConfig\\' => 
+        'SchoolGlobalConfig\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/SchoolGlobalConfig/src',
         ),
-        'Registration\\' => 
+        'Registration\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Registration/src',
         ),
-        'Psr\\SimpleCache\\' => 
+        'Psr\\SimpleCache\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/simple-cache/src',
         ),
-        'Psr\\Log\\' => 
+        'Psr\\Log\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
         ),
-        'Psr\\Http\\Server\\' => 
+        'Psr\\Http\\Server\\' =>
         array (
-            0 => __DIR__ . '/..' . '/psr/http-server-handler/src',
-            1 => __DIR__ . '/..' . '/psr/http-server-middleware/src',
+            0 => __DIR__ . '/..' . '/psr/http-server-middleware/src',
+            1 => __DIR__ . '/..' . '/psr/http-server-handler/src',
         ),
-        'Psr\\Http\\Message\\' => 
+        'Psr\\Http\\Message\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/http-factory/src',
             1 => __DIR__ . '/..' . '/psr/http-message/src',
         ),
-        'Psr\\Http\\Client\\' => 
+        'Psr\\Http\\Client\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/http-client/src',
         ),
-        'Psr\\Container\\' => 
+        'Psr\\Container\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/container/src',
         ),
-        'Psr\\Clock\\' => 
+        'Psr\\Clock\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/clock/src',
         ),
-        'Psr\\Cache\\' => 
+        'Psr\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/cache/src',
         ),
-        'Port\\Steps\\' => 
+        'Port\\Steps\\' =>
         array (
             0 => __DIR__ . '/..' . '/portphp/steps/src',
         ),
-        'Port\\Doctrine\\' => 
+        'Port\\Doctrine\\' =>
         array (
             0 => __DIR__ . '/..' . '/portphp/doctrine/src',
         ),
-        'Port\\Csv\\' => 
+        'Port\\Csv\\' =>
         array (
             0 => __DIR__ . '/..' . '/portphp/csv/src',
         ),
-        'Port\\' => 
+        'Port\\' =>
         array (
             0 => __DIR__ . '/..' . '/portphp/portphp/src',
         ),
-        'PhpParser\\' => 
+        'PhpParser\\' =>
         array (
             0 => __DIR__ . '/..' . '/nikic/php-parser/lib/PhpParser',
         ),
-        'PhpOffice\\PhpSpreadsheet\\' => 
+        'PhpOffice\\PhpSpreadsheet\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet',
         ),
-        'Payment\\' => 
+        'Payment\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Payment/src',
         ),
-        'Patrickmaken\\Web2Sms\\' => 
+        'Patrickmaken\\Web2Sms\\' =>
         array (
             0 => __DIR__ . '/..' . '/patrickmaken/web2sms-client/src',
         ),
-        'Patrickmaken\\AvlyText\\' => 
+        'Patrickmaken\\AvlyText\\' =>
         array (
             0 => __DIR__ . '/..' . '/patrickmaken/avlytext-client/src',
         ),
-        'NumberToWords\\' => 
+        'NumberToWords\\' =>
         array (
             0 => __DIR__ . '/..' . '/neolinks/number-to-words/src',
             1 => __DIR__ . '/..' . '/kwn/number-to-words/src',
         ),
-        'Njine\\Odoo\\' => 
+        'Njine\\Odoo\\' =>
         array (
             0 => __DIR__ . '/..' . '/njine/odoo/src',
         ),
-        'Mpdf\\PsrLogAwareTrait\\' => 
+        'Mpdf\\PsrLogAwareTrait\\' =>
         array (
             0 => __DIR__ . '/..' . '/mpdf/psr-log-aware-trait/src',
         ),
-        'Mpdf\\PsrHttpMessageShim\\' => 
+        'Mpdf\\PsrHttpMessageShim\\' =>
         array (
             0 => __DIR__ . '/..' . '/mpdf/psr-http-message-shim/src',
         ),
-        'Mpdf\\' => 
+        'Mpdf\\' =>
         array (
             0 => __DIR__ . '/..' . '/mpdf/mpdf/src',
         ),
-        'Matrix\\' => 
+        'Matrix\\' =>
         array (
             0 => __DIR__ . '/..' . '/markbaker/matrix/classes/src',
         ),
-        'Laminas\\View\\' => 
+        'Laminas\\View\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-view/src',
         ),
-        'Laminas\\Validator\\' => 
+        'Laminas\\Validator\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-validator/src',
         ),
-        'Laminas\\Uri\\' => 
+        'Laminas\\Uri\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-uri/src',
         ),
-        'Laminas\\Translator\\' => 
+        'Laminas\\Translator\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-translator/src',
         ),
-        'Laminas\\Stratigility\\' => 
+        'Laminas\\Stratigility\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-stratigility/src',
         ),
-        'Laminas\\Stdlib\\' => 
+        'Laminas\\Stdlib\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-stdlib/src',
         ),
-        'Laminas\\Session\\' => 
+        'Laminas\\Session\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-session/src',
         ),
-        'Laminas\\ServiceManager\\' => 
+        'Laminas\\ServiceManager\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-servicemanager/src',
         ),
-        'Laminas\\Serializer\\' => 
+        'Laminas\\Serializer\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-serializer/src',
         ),
-        'Laminas\\Router\\' => 
+        'Laminas\\Router\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-router/src',
         ),
-        'Laminas\\Psr7Bridge\\' => 
+        'Laminas\\Psr7Bridge\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-psr7bridge/src',
         ),
-        'Laminas\\Permissions\\Rbac\\' => 
+        'Laminas\\Permissions\\Rbac\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-permissions-rbac/src',
         ),
-        'Laminas\\Paginator\\' => 
+        'Laminas\\Paginator\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-paginator/src',
         ),
-        'Laminas\\Mvc\\Plugin\\Prg\\' => 
+        'Laminas\\Mvc\\Plugin\\Prg\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-plugin-prg/src',
         ),
-        'Laminas\\Mvc\\Plugin\\Identity\\' => 
+        'Laminas\\Mvc\\Plugin\\Identity\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-plugin-identity/src',
         ),
-        'Laminas\\Mvc\\Plugin\\FlashMessenger\\' => 
+        'Laminas\\Mvc\\Plugin\\FlashMessenger\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-plugin-flashmessenger/src',
         ),
-        'Laminas\\Mvc\\Plugin\\FilePrg\\' => 
+        'Laminas\\Mvc\\Plugin\\FilePrg\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-plugin-fileprg/src',
         ),
-        'Laminas\\Mvc\\Middleware\\' => 
+        'Laminas\\Mvc\\Middleware\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-middleware/src',
         ),
-        'Laminas\\Mvc\\I18n\\' => 
+        'Laminas\\Mvc\\I18n\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc-i18n/src',
         ),
-        'Laminas\\Mvc\\' => 
+        'Laminas\\Mvc\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-mvc/src',
         ),
-        'Laminas\\ModuleManager\\' => 
+        'Laminas\\ModuleManager\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-modulemanager/src',
         ),
-        'Laminas\\Math\\' => 
+        'Laminas\\Math\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-math/src',
         ),
-        'Laminas\\Log\\' => 
+        'Laminas\\Log\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-log/src',
         ),
-        'Laminas\\Loader\\' => 
+        'Laminas\\Loader\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-loader/src',
         ),
-        'Laminas\\Json\\' => 
+        'Laminas\\Json\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-json/src',
         ),
-        'Laminas\\InputFilter\\' => 
+        'Laminas\\InputFilter\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-inputfilter/src',
         ),
-        'Laminas\\I18n\\' => 
+        'Laminas\\I18n\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-i18n/src',
         ),
-        'Laminas\\Hydrator\\' => 
+        'Laminas\\Hydrator\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-hydrator/src',
         ),
-        'Laminas\\Http\\' => 
+        'Laminas\\Http\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-http/src',
         ),
-        'Laminas\\Form\\' => 
+        'Laminas\\Form\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-form/src',
         ),
-        'Laminas\\Filter\\' => 
+        'Laminas\\Filter\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-filter/src',
         ),
-        'Laminas\\EventManager\\' => 
+        'Laminas\\EventManager\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-eventmanager/src',
         ),
-        'Laminas\\Escaper\\' => 
+        'Laminas\\Escaper\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-escaper/src',
         ),
-        'Laminas\\Diactoros\\' => 
+        'Laminas\\Diactoros\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-diactoros/src',
         ),
-        'Laminas\\Crypt\\' => 
+        'Laminas\\Crypt\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-crypt/src',
         ),
-        'Laminas\\Config\\' => 
+        'Laminas\\Config\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-config/src',
         ),
-        'Laminas\\Cache\\Storage\\Adapter\\' => 
+        'Laminas\\Cache\\Storage\\Adapter\\' =>
         array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-cache-storage-adapter-filesystem/src',
-            1 => __DIR__ . '/..' . '/laminas/laminas-cache-storage-adapter-memory/src',
+            0 => __DIR__ . '/..' . '/laminas/laminas-cache-storage-adapter-memory/src',
+            1 => __DIR__ . '/..' . '/laminas/laminas-cache-storage-adapter-filesystem/src',
         ),
-        'Laminas\\Cache\\' => 
+        'Laminas\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-cache/src',
         ),
-        'Laminas\\Authentication\\' => 
+        'Laminas\\Authentication\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-authentication/src',
         ),
-        'ICanBoogie\\' => 
+        'ICanBoogie\\' =>
         array (
             0 => __DIR__ . '/..' . '/icanboogie/datetime/lib',
         ),
-        'GuzzleHttp\\Psr7\\' => 
+        'GuzzleHttp\\Psr7\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/psr7/src',
         ),
-        'GuzzleHttp\\Promise\\' => 
+        'GuzzleHttp\\Promise\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/promises/src',
         ),
-        'GuzzleHttp\\' => 
+        'GuzzleHttp\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
-        'Fig\\Http\\Message\\' => 
+        'Fig\\Http\\Message\\' =>
         array (
             0 => __DIR__ . '/..' . '/fig/http-message-util/src',
         ),
-        'Exam\\' => 
+        'Exam\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Exam/src',
         ),
-        'Doctrine\\Persistence\\' => 
+        'Doctrine\\Persistence\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/persistence/src/Persistence',
         ),
-        'Doctrine\\ORM\\' => 
+        'Doctrine\\ORM\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/orm/src',
         ),
-        'Doctrine\\Laminas\\Hydrator\\' => 
+        'Doctrine\\Laminas\\Hydrator\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/doctrine-laminas-hydrator/src',
         ),
-        'Doctrine\\Instantiator\\' => 
+        'Doctrine\\Instantiator\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/instantiator/src/Doctrine/Instantiator',
         ),
-        'Doctrine\\Inflector\\' => 
+        'Doctrine\\Inflector\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/inflector/lib/Doctrine/Inflector',
         ),
-        'Doctrine\\Deprecations\\' => 
+        'Doctrine\\Deprecations\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/deprecations/lib/Doctrine/Deprecations',
         ),
-        'Doctrine\\DBAL\\' => 
+        'Doctrine\\DBAL\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/dbal/src',
         ),
-        'Doctrine\\Common\\Lexer\\' => 
+        'Doctrine\\Common\\Lexer\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/lexer/src',
         ),
-        'Doctrine\\Common\\Collections\\' => 
+        'Doctrine\\Common\\Collections\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/collections/src',
         ),
-        'Doctrine\\Common\\Cache\\' => 
+        'Doctrine\\Common\\Cache\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/cache/lib/Doctrine/Common/Cache',
         ),
-        'Doctrine\\Common\\Annotations\\' => 
+        'Doctrine\\Common\\Annotations\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/annotations/lib/Doctrine/Common/Annotations',
         ),
-        'Doctrine\\Common\\' => 
+        'Doctrine\\Common\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/common/src',
             1 => __DIR__ . '/..' . '/doctrine/event-manager/src',
         ),
-        'DoctrineORMModule\\' => 
+        'DoctrineORMModule\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/doctrine-orm-module/src',
         ),
-        'DoctrineModule\\' => 
+        'DoctrineModule\\' =>
         array (
             0 => __DIR__ . '/..' . '/doctrine/doctrine-module/src',
         ),
-        'DeepCopy\\' => 
+        'DeepCopy\\' =>
         array (
             0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
         ),
-        'Composer\\Semver\\' => 
+        'Composer\\Semver\\' =>
         array (
             0 => __DIR__ . '/..' . '/composer/semver/src',
         ),
-        'Complex\\' => 
+        'Complex\\' =>
         array (
             0 => __DIR__ . '/..' . '/markbaker/complex/classes/src',
         ),
-        'Brick\\VarExporter\\' => 
+        'Brick\\VarExporter\\' =>
         array (
             0 => __DIR__ . '/..' . '/brick/varexporter/src',
         ),
-        'Application\\' => 
+        'Application\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Application/src',
         ),
-        'ApplicationTest\\' => 
+        'ApplicationTest\\' =>
         array (
             0 => __DIR__ . '/../..' . '/module/Application/test',
         ),

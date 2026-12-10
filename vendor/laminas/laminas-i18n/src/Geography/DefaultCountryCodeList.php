@@ -291,9 +291,7 @@ final class DefaultCountryCodeList implements CountryCodeListInterface
     public function toArray(): array
     {
         return array_map(
-            static function (string $code): CountryCode {
-                return CountryCode::fromString($code);
-            },
+            CountryCode::fromString(...),
             self::LIST
         );
     }

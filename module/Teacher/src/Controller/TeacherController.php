@@ -54,16 +54,16 @@ class TeacherController extends AbstractRestfulController
         
         if(is_numeric($id))
         {
-            
+           
             $teacher = $this->entityManager->getRepository(Teacher::class)->find($id); 
             $documents = $this->entityManager->getRepository(FileDocument::class)->findOneByTeacher($id); 
-            
+             
             $taxes = [];
             $teacherTaxes = $this->entityManager->getRepository(TeacherAssociatedTaxes::class)->findBy(array("teacher"=>$teacher));
             foreach($teacherTaxes as $key=>$value)
                   $taxes[$key] = $value->getTaxes()->getId();
 
-                     
+                   
             if($documents)
                 foreach($documents as $key=>$value)
                 {
@@ -85,12 +85,12 @@ class TeacherController extends AbstractRestfulController
                 $data = $hydrator->extract($teacher); 
                 $teacher = $data;
                 $teacher["names"]=$data["name"];
-                
-                $country = $this->entityManager->getRepository(Countries::class)->findOneByName($data["livingCountry"]);
+                 
+               $country = $this->entityManager->getRepository(Countries::class)->findOneByName($data["livingCountry"]);
                 $nationality = $this->entityManager->getRepository(Countries::class)->findOneByName($data["nationality"]); 
                 $city = $this->entityManager->getRepository(Cities::class)->findOneByName($data["livingCity"]);
               
-                
+                   
                 if($country)
                     $teacher["living_country"]=$hydrator->extract($country);
                 if($city)

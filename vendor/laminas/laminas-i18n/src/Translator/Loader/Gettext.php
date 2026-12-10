@@ -20,6 +20,8 @@ use function unpack;
 
 /**
  * Gettext loader.
+ *
+ * @final
  */
 class Gettext extends AbstractFileLoader
 {
@@ -145,7 +147,7 @@ class Gettext extends AbstractFileLoader
 
         // Read header entries
         if ($textDomain->offsetExists('')) {
-            $rawHeaders = explode("\n", trim($textDomain['']));
+            $rawHeaders = explode("\n", trim((string) $textDomain['']));
 
             foreach ($rawHeaders as $rawHeader) {
                 [$header, $content] = explode(':', $rawHeader, 2);

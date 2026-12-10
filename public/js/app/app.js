@@ -30,6 +30,7 @@ angular.module('myApp', [
   'datatables.fixedheader',
   'ui.calendar',
   'ui.select',
+  'treeSelect'
   
 
 ]).
