@@ -12,14 +12,26 @@ angular.module('teachingunit')
 function programmingCtrl($timeout,$http,$location,$mdDialog,$scope,uiCalendarConfig,toastr,$filter){
     var $ctrl = this;
     
-   /* $ctrl.times = [{id:0,time:"07:30:00",name:"7h30"},{id:1,time:"08:00:00",name:"8h00"},{id:2,time:"08:30:00",name:"8h30"},{id:3,time:"09:00:00",name:"9h00"},{id:4,time:"09:30:00",name:"9h30"},
-    {id:5,time:"10:00:00",name:"10h00"},{id:6,time:"10:30:00",name:"10h30"},{id:7,time:"11:00:00",name:"11h00"},{id:8,time:"11:30:00",name:"11h30"},{id:9,time:"12:00:00",name:"12h00"},
-    {id:10,time:"12:30:00",name:"12h30"},{id:11,time:"13:00:00",name:"13h00"},{id:12,time:"13:30:00",name:"13h30"},{id:13,time:"14:00:00",name:"14h00"},{id:14,time:"14:30:00",name:"14h30"},
-    {id:15,time:"15:00:00",name:"15h00"},{id:16,time:"15:30:00",name:"15h30"},{id:17,time:"16:00:00",name:"16h00"},{id:18,time:"16:30:00",name:"16h30"},{id:19,time:"17:00:00",name:"17h00"},
-    {id:20,time:"17:30:00",name:"17h30"}]*/
 
-
-$scope.selectedItems = null;
+    $scope.selectedItems = null;
+    
+    $ctrl.progTimes =[
+    {time:"07:15:00",name:"7h15"},{time:"07:30:00",name:"7h30"},{time:"07:45:00",name:"7h45"},{time:"08:00:00",name:"8h00"},
+    {time:"08:15:00",name:"8h15"},{time:"08:30:00",name:"8h30"},{time:"08:45:00",name:"8h45"},{time:"09:00:00",name:"9h00"},
+    {time:"09:15:00",name:"9h15"},{time:"09:30:00",name:"9h30"},{time:"09:45:00",name:"9h45"}, {time:"10:00:00",name:"10h00"},
+    {time:"10:15:00",name:"10h15"},{time:"10:30:00",name:"10h30"},{time:"10:45:00",name:"10h45"},{time:"11:00:00",name:"11h00"},
+    {time:"11:15:00",name:"11h15"},{time:"11:30:00",name:"11h30"},{time:"11:45:00",name:"11h45"},{time:"12:00:00",name:"12h00"},
+    {time:"12:15:00",name:"12h15"},{time:"12:30:00",name:"12h30"},{time:"12:45:00",name:"12h45"},{time:"13:00:00",name:"13h00"},
+    {time:"13:15:00",name:"13h15"},{time:"13:30:00",name:"13h30"}, {time:"13:45:00",name:"13h45"},{time:"14:00:00",name:"14h00"},
+    {time:"14:15:00",name:"14h15"},{time:"14:30:00",name:"14h30"},{time:"14:45:00",name:"14h45"}, {time:"15:00:00",name:"15h00"},
+    {time:"15:15:00",name:"15h15"},{time:"15:30:00",name:"15h30"},{time:"15:45:00",name:"15h45"},{time:"16:00:00",name:"16h00"},
+    {time:"16:15:00",name:"16h15"},{time:"16:30:00",name:"16h30"},{time:"16:45:00",name:"16h45"},{time:"17:00:00",name:"17h00"},
+    {time:"17:15:00",name:"17h15"},{time:"17:30:00",name:"17h30"},{time:"17:45:00",name:"17h45"},{time:"18:00:00",name:"18h00"},
+    {time:"18:15:00",name:"18h15"},{time:"18:30:00",name:"18h30"},{time:"18:45:00",name:"18h45"},{time:"19:00:00",name:"19h00"},
+    {time:"19:15:00",name:"19h15"},{time:"19:30:00",name:"19h30"},{time:"19:45:00",name:"19h45"},{time:"20:00:00",name:"20h00"},
+    {time:"20:15:00",name:"20h15"},{time:"20:30:00",name:"20h30"}, {time:"20:45:00",name:"20h45"},{time:"21:00:00",name:"21h00"},
+    {time:"21:15:00",name:"21h15"},{time:"21:30:00",name:"21h30"},{time:"21:45:00",name:"21h45"},{time:"22:00:00",name:"22h00"},
+    {time:"22:15:00",name:"22h15"},{time:"22:30:00",name:"22h30"}, {time:"22:45:00",name:"22h45"}];
     
     $ctrl.times = [{id:0,time:"07:30:00-09:30:00",name:"7h30-9h30"},{id:1,time:"10:00:00-12:00:00",name:"10h00-12h00"},
     {id:2,time:"13:00:00-15:00:00",name:"13h00-15h00"},
@@ -67,10 +79,10 @@ $scope.selectedItems = null;
 
      $scope.alertEventOnClick = function(event, jsEvent)
     {
-        if (event && event.isValidated) {
+       /* if (event && event.isValidated) {
             //toastr.info('Cette séance est validée : elle ne peut plus être modifiée.');
             return false;
-        }
+        }*/
         $ctrl.schedlingUpdate = true;
             $('#calendar .fc-event-selected').removeClass('fc-event-selected');
          
@@ -85,13 +97,14 @@ $scope.selectedItems = null;
             };
     
             return  $http.get('getScheduledCourse',config).then(function(response){
-                
-                   $ctrl.startingTime = $ctrl.times.filter(function(item) { return item.time === response.data[0].startingTime; }); 
+                    
+                   $ctrl.scheduleId = response.data[0].scheduledId;
+                   $ctrl.startingTime = $ctrl.progTimes.filter(function(item) { return item.time === response.data[0].startingTime; }); 
                    $ctrl.startingTime = $ctrl.startingTime[0];
-                   $ctrl.endingTime = $ctrl.times.filter(function(item) { return item.time === response.data[0].endingTime; }); 
+                   $ctrl.endingTime = $ctrl.progTimes.filter(function(item) { return item.time === response.data[0].endingTime; }); 
                    $ctrl.endingTime = $ctrl.endingTime[0]; 
-                   $ctrl.timeFrame = $ctrl.times.filter(function(item) { return item.time === response.data[0].timeFrame; }); 
-                   $ctrl.timeFrame = $ctrl.timeFrame[0]
+                   $ctrl.timeFrame = $ctrl.progTimes.filter(function(item) { return item.time === response.data[0].timeFrame; }); 
+                   $ctrl.timeFrame = $ctrl.timeFrame[0];
                    $ctrl.date = response.data[0].dateScheduled.date;
                    
                    $ctrl.selectedSem = response.data[0].semester;
@@ -465,27 +478,12 @@ $ctrl.loadSubjects = function(selectedUe){
 
 $ctrl.loadForValidation = function(ev)
 {
-    $ctrl.times =[
-    {time:"07:15:00",name:"7h15"},{time:"07:30:00",name:"7h30"},{time:"07:45:00",name:"7h45"},{time:"08:00:00",name:"8h00"},
-    {time:"08:15:00",name:"8h15"},{time:"08:30:00",name:"8h30"},{time:"08:45:00",name:"8h45"},{time:"09:00:00",name:"9h00"},
-    {time:"09:15:00",name:"9h15"},{time:"09:30:00",name:"9h30"},{time:"09:45:00",name:"9h45"}, {time:"10:00:00",name:"10h00"},
-    {time:"10:15:00",name:"10h15"},{time:"10:30:00",name:"10h30"},{time:"10:45:00",name:"10h45"},{time:"11:00:00",name:"11h00"},
-    {time:"11:15:00",name:"11h15"},{time:"11:30:00",name:"11h30"},{time:"11:45:00",name:"11h45"},{time:"12:00:00",name:"12h00"},
-    {time:"12:15:00",name:"12h15"},{time:"12:30:00",name:"12h30"},{time:"12:45:00",name:"12h45"},{time:"13:00:00",name:"13h00"},
-    {time:"13:15:00",name:"13h15"},{time:"13:30:00",name:"13h30"}, {time:"13:45:00",name:"13h45"},{time:"14:00:00",name:"14h00"},
-    {time:"14:15:00",name:"14h15"},{time:"14:30:00",name:"14h30"},{time:"14:45:00",name:"14h45"}, {time:"15:00:00",name:"15h00"},
-    {time:"15:15:00",name:"15h15"},{time:"15:30:00",name:"15h30"},{time:"15:45:00",name:"15h45"},{time:"16:00:00",name:"16h00"},
-    {time:"16:15:00",name:"16h15"},{time:"16:30:00",name:"16h30"},{time:"16:45:00",name:"16h45"},{time:"17:00:00",name:"17h00"},
-    {time:"17:15:00",name:"17h15"},{time:"17:30:00",name:"17h30"},{time:"17:45:00",name:"17h45"},{time:"18:00:00",name:"18h00"},
-    {time:"18:15:00",name:"18h15"},{time:"18:30:00",name:"18h30"},{time:"18:45:00",name:"18h45"},{time:"19:00:00",name:"19h00"},
-    {time:"19:15:00",name:"19h15"},{time:"19:30:00",name:"19h30"},{time:"19:45:00",name:"19h45"},{time:"20:00:00",name:"20h00"},
-    {time:"20:15:00",name:"20h15"},{time:"20:30:00",name:"20h30"}, {time:"20:45:00",name:"20h45"},{time:"21:00:00",name:"21h00"},
-    {time:"21:15:00",name:"21h15"},{time:"21:30:00",name:"21h30"},{time:"21:45:00",name:"21h45"},{time:"22:00:00",name:"22h00"},
-    {time:"22:15:00",name:"22h15"},{time:"22:30:00",name:"22h30"}, {time:"22:45:00",name:"22h45"},]
+
 
         $mdDialog.show({
             controller: DialogController,
-            locals:{progr:$ctrl.progressionData,times:$ctrl.times},
+            bindToController: true,
+            locals:{progr:$ctrl.progressionData,times:$ctrl.progTimes},
             templateUrl: 'js/app/teachingunit/tabDialog.tmpl.html',
             // Appending dialog to document.body to cover sidenav in docs app
             // Modal dialogs should fully cover application to prevent interaction outside of dialog
@@ -714,13 +712,15 @@ $ctrl.loadForValidation = function(ev)
         });        
     }; 
     
-  function DialogController1($scope, $mdDialog,build) { console.log(build)
+  function DialogController1($scope, $mdDialog,build) { 
  
         var  data ={buildingId:build.id}
         var config = {
             params: data,
             headers : {'Accept' : 'application/json'}
         };
+        
+       
         
         $http.get('getBuildingAssignedTofaculties',config)
             .then( function (response){
@@ -869,7 +869,7 @@ $ctrl.loadForValidation = function(ev)
         start_time: new Date(),
         end_time: new Date(),
         description: null,
-        target: 'CM',
+        target: 'CM'
       //  teaching_unit_id: teachingUnitId,
        // teacher_id: teacherId,
        // contract_id: contractId
@@ -885,7 +885,7 @@ $ctrl.loadForValidation = function(ev)
    $scope.progression.isScheduleValidated = progr.isScheduleValidated;
    $scope.stdRegisteredToClass = progr.students;
    
-   
+
    $scope.items = progr.students;
    $scope.selected = [];
    
@@ -922,7 +922,10 @@ $ctrl.loadForValidation = function(ev)
             end_time: endTime.getHours() + ':' + endTime.getMinutes() + ':' + endTime.getSeconds(),
             contract_id: progr.contractId,
             scheduled_id: progr.scheduledId,
-            students: $scope.stdRegisteredToClass,
+            students: $scope.stdRegisteredToClass.map(function (s) {
+                return { matricule: s.matricule, attendance: s.attendance };
+            }),
+            
             fromSchedule: true
         }
         

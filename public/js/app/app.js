@@ -377,4 +377,25 @@ config(['$locationProvider', '$routeProvider', function($locationProvider, $rout
 
             return sum;
         };
-    });
+    }).factory('loadingInterceptor', function ($q, $rootScope) {
+    var pending = 0;
+    function update() { $rootScope.isLoading = pending > 0; }
+
+    return {
+      request: function (config) {
+        if (!config.hideLoader) { pending++; update(); }
+        return config;
+      },
+      response: function (response) {
+        if (!response.config.hideLoader) { pending--; update(); }
+        return response;
+      },
+      responseError: function (rejection) {
+        if (!rejection.config || !rejection.config.hideLoader) { pending--; update(); }
+        return $q.reject(rejection);
+      }
+    };
+  })
+  .config(function ($httpProvider) {
+    $httpProvider.interceptors.push('loadingInterceptor');
+  });

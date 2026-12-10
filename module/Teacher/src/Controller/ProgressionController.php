@@ -175,8 +175,10 @@ class ProgressionController extends AbstractRestfulController
            $this->entityManager->flush();
                     
             if(isset($data['scheduled_id']))
-            {
+            {   
+                
                 $courseScheduled =$this->entityManager->getRepository(CourseScheduled::class)->find($data['scheduled_id']);
+                
                 $courseScheduled->setIsValidated(1);
                 $courseScheduled->setContractFollowUp($progression);
                 $this->entityManager->flush();
@@ -189,11 +191,13 @@ class ProgressionController extends AbstractRestfulController
                 foreach($data['students'] as $stud)
                 {
                     $student = $this->entityManager->getRepository(Student::class)->findOneByMatricule($stud["matricule"]);
-                    $attendance = new StudentAttendance();
+                    if(isset($data['scheduled_id'])) $attendance = $this->entityManager->getRepository(StudentAttendance::class)->find($courseScheduled);
+                    else $attendance = new StudentAttendance();
+                   
                     $attendance->setStatus($stud["attendance"]);
                     $attendance->setStudent($student);
                     $attendance->setCourseScheduled($courseScheduled);
-                    $this->entityManager->persist($attendance);
+                    (isset($data['scheduled_id']))?$this->entityManager->flush():$this->entityManager->persist($attendance);
                 }
                 
             }

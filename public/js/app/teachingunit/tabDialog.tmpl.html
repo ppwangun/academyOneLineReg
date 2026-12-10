@@ -156,7 +156,7 @@
                             <md-button type="button" class="warn" ng-click="cancel()">
                                 Annuler 
                             </md-button>
-                            <md-button ng-if="!isProcessing" ng-disabled="progressionForm.$invalid" class="md-primary" type="submit" ng-click="(progression.isScheduleValidated?updateProgression(progressionForm):saveProgression(progressionForm))">
+                            <md-button ng-if="!isProcessing" ng-disabled="progressionForm.$invalid" class="md-primary" type="submit" ng-click="(saveProgression(progressionForm))">
                                 Enregistrer
                             </md-button>
                             <md-button aria-label="loader" ng-if="isProcessing" layout="row" layout-align="center"
