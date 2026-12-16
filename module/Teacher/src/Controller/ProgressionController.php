@@ -117,7 +117,7 @@ class ProgressionController extends AbstractRestfulController
         $this->entityManager->getConnection()->beginTransaction();
         try
         {
-            
+        
            /* $classes=$this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findAll();
             foreach($classes as $classe)
             {
@@ -147,60 +147,124 @@ class ProgressionController extends AbstractRestfulController
                 }                
             }*/
 
-            
             $contract =$this->entityManager->getRepository(Contract::class)->find($data['contract_id']); 
             $courseScheduled = null;
 
               
-            $progression = new ContractFollowUp();
-            $progression->setDate(new \DateTime($data["date"]));
-            $progression->setStartTime(new \DateTime ($data["start_time"]));
-            $progression->setEndTime(new \DateTime ($data["end_time"]));
-            $progression->setDescription($data["description"]);
-            $startTime = new \DateTime ($data["start_time"]);
-            $progression->setLectureType($data["target"]);
-            $endTime = new \DateTime ($data["end_time"]);
-            $timeDiff = $startTime->diff($endTime); 
-            $hours = $timeDiff->h;
-            $minutes = $timeDiff->i;
-            $timeDiff= round(abs(($hours*60+$minutes)/60),2);
 
-            $progression->setTotalTime($timeDiff);
-            $progression->setContract($contract); 
-            
-
-
-                 
-           $this->entityManager->persist($progression); 
-           $this->entityManager->flush();
+           $cFollowUp = null;
                     
             if(isset($data['scheduled_id']))
             {   
                 
                 $courseScheduled =$this->entityManager->getRepository(CourseScheduled::class)->find($data['scheduled_id']);
                 
-                $courseScheduled->setIsValidated(1);
-                $courseScheduled->setContractFollowUp($progression);
-                $this->entityManager->flush();
+                $cFollowUp = $this->entityManager->getRepository(ContractFollowUp::class)->find($courseScheduled->getId()); 
+                //if scheduled already exist remove before update
                 
-            }
+                if($cFollowUp)
+                {
+                    $cFollowUp->setDate(new \DateTime($data["date"]));
+                    $cFollowUp->setStartTime(new \DateTime ($data["start_time"]));
+                    $cFollowUp->setEndTime(new \DateTime ($data["end_time"]));
+                    $cFollowUp->setDescription($data["description"]);
+                    $startTime = new \DateTime ($data["start_time"]);
+                    $cFollowUp->setLectureType($data["target"]);
+                    $endTime = new \DateTime ($data["end_time"]);
+                    $timeDiff = $startTime->diff($endTime); 
+                    $hours = $timeDiff->h;
+                    $minutes = $timeDiff->i;
+                    $timeDiff= round(abs(($hours*60+$minutes)/60),2);
 
-            if(isset($data['fromSchedule']))
-            {
-                //Save attendance
+                    $cFollowUp->setTotalTime($timeDiff);
+                }
+                else{
+                    $cFollowUp = new ContractFollowUp();
+                    $cFollowUp->setCourseScheduled($courseScheduled);
+                    $cFollowUp->setContract($contract);
+                    $cFollowUp->setDate(new \DateTime($data["date"]));
+                    $cFollowUp->setStartTime(new \DateTime ($data["start_time"]));
+                    $cFollowUp->setEndTime(new \DateTime ($data["end_time"]));
+                    $cFollowUp->setDescription($data["description"]);
+                    $startTime = new \DateTime ($data["start_time"]);
+                    $cFollowUp->setLectureType($data["target"]);
+                    $endTime = new \DateTime ($data["end_time"]);
+                    $timeDiff = $startTime->diff($endTime); 
+                    $hours = $timeDiff->h;
+                    $minutes = $timeDiff->i;
+                    $timeDiff= round(abs(($hours*60+$minutes)/60),2);
+
+                    $cFollowUp->setTotalTime($timeDiff); 
+                    $this->entityManager->persist($cFollowUp);
+                    
+                }
+
+                
+                $courseScheduled->setIsValidated(1);
+                $courseScheduled->setContractFollowUp($cFollowUp);
+   
+             
                 foreach($data['students'] as $stud)
                 {
                     $student = $this->entityManager->getRepository(Student::class)->findOneByMatricule($stud["matricule"]);
-                    if(isset($data['scheduled_id'])) $attendance = $this->entityManager->getRepository(StudentAttendance::class)->find($courseScheduled);
-                    else $attendance = new StudentAttendance();
+                    $attendance = $this->entityManager->getRepository(StudentAttendance::class)->findOneBy(["student"=>$student,"courseScheduled"=>$courseScheduled]);
+                    if($attendance)
+                    {
+                        $attendance->setStatus($stud["attendance"]);
+                    }
+                    else{
+                        $attendance = new StudentAttendance() ;
+                        $attendance->setStatus($stud["attendance"]);
+                        $attendance->setStudent($student);
+                        $attendance->setCourseScheduled($courseScheduled);
+                        $this->entityManager->persist($attendance);
+                        
+                    }
+                    
+                }
+                                
+               
+                
+                
+            }
+            else
+            {
+                $progression = new ContractFollowUp();
+                $progression->setDate(new \DateTime($data["date"]));
+                $progression->setStartTime(new \DateTime ($data["start_time"]));
+                $progression->setEndTime(new \DateTime ($data["end_time"]));
+                $progression->setDescription($data["description"]);
+                $startTime = new \DateTime ($data["start_time"]);
+                $progression->setLectureType($data["target"]);
+                $endTime = new \DateTime ($data["end_time"]);
+                $timeDiff = $startTime->diff($endTime); 
+                $hours = $timeDiff->h;
+                $minutes = $timeDiff->i;
+                $timeDiff= round(abs(($hours*60+$minutes)/60),2); 
+                $progression->setCourseScheduled(null);
+
+                $progression->setTotalTime($timeDiff);
+                $progression->setContract($contract); 
+               $this->entityManager->persist($progression); 
+                  
+
+
+                //Save attendance
+             /*   foreach($data['students'] as $stud)
+                {
+                    $student = $this->entityManager->getRepository(Student::class)->findOneByMatricule($stud["matricule"]);
+
+                    $attendance = new StudentAttendance();
                    
                     $attendance->setStatus($stud["attendance"]);
                     $attendance->setStudent($student);
                     $attendance->setCourseScheduled($courseScheduled);
-                    (isset($data['scheduled_id']))?$this->entityManager->flush():$this->entityManager->persist($attendance);
-                }
+                    $this->entityManager->persist($attendance);
+                }*/
                 
+           
             }
+
            // $coshs =$this->entityManager->getRepository(ClassOfStudyHasSemester::class)->find($data['teaching_unit_id']); 
            // $progression->setClassOfStudyHasSemester($coshs );
 

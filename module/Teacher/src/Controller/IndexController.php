@@ -2065,7 +2065,7 @@ public function getScheduledCourseAction()
                 $classOfStudy["id"] = $course->getClassOfStudy()->getId(); 
                 $classOfStudy["code"] = $course->getClassOfStudy()->getCode();
                 $classOfStudy["name"] = $course->getClassOfStudy()->getName();
-                $scheduleType = $course->getScheduleType();
+                $scheduleType = $course->getScheduleType(); 
                 $isScheduleValidated = $course->getIsValidated(); 
                 
                 $semester["id"] = $course->getSemester()->getId();
@@ -2093,12 +2093,15 @@ public function getScheduledCourseAction()
                 $endingTime = $course->getEndingTime()->format('H:i:s');
                 $timeFrame =  $startingTime."-".$endingTime;
                 
-               
+             
+               if($course->getResource())
+               {
                 //$classroom = $course->getResource(); 
-                $classroom["id"]=$course->getResource()->getId();
-                $classroom["name"]=$course->getResource()->getName();
-                $classroom["code"]=$course->getResource()->getCode();
-                $classroom["type"]=$course->getResource()->getType();
+                    $classroom["id"]=$course->getResource()->getId();
+                    $classroom["name"]=$course->getResource()->getName();
+                    $classroom["code"]=$course->getResource()->getCode();
+                    $classroom["type"]=$course->getResource()->getType();
+               }
                 
              
                  
@@ -2199,132 +2202,211 @@ public function getScheduledCourseAction()
             $fromDate= $this->params()->fromRoute('fromDate', -1); 
             $toDate = $this->params()->fromRoute('toDate', -1); 
             $classe = $this->params()->fromRoute('classe', -1); 
-
+            $operation = $this->params()->fromRoute('operation', -1);
+            
             $classOfStudy= $this->entityManager->getRepository(ClassOfStudy::class)->find($classe);
            
-            $days = [1=>'Lundy', 2=>'Mardi', 3=>'Mercredi', 4=>'Jeudi', 5=>'Vendredi',6=>'Samedi'];            
+
+
+            // ============================================================
+            // Timetable (mPDF) – one page per week
+            // Replaces the block that builds $html. Same inputs: $fromDate, $toDate, $classOfStudy.
+            // ============================================================
+
+            $days = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi'];
             $slots = [
-              ['07:30', '09:30'],
-              ['10:00', '12:00'],
-              ['13:00', '15:00'],
-              ['15:30', '17:30'],
-              ['18:00', '20:00'],
-              ['20:30', '22:30']
+                ['07:30', '09:30'],
+                ['10:00', '12:00'],
+                ['13:00', '15:00'],
+                ['15:30', '17:30'],
+                // ['18:00', '20:00'],
+                // ['20:30', '22:30'],
             ];
 
-            // Start HTML
-            $html = "<style>
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #555; padding: 8px; text-align: center; }
-            th { background-color: #f2f2f2; }
-            td { background-color: #fafafa; }
-            .subject { font-weight: bold; color: #006699; }
-            </style>'";
+            // Colors per course type: [cell background, left accent, text]. Unknown types use 'default'.
+            $typeColors = [
+                'CM'      => ['#EAF2FB', '#7FA7D6', '#2C4A6E'],
+                'TD'      => ['#EAF6EE', '#7CC197', '#25603A'],
+                'TP'      => ['#FDF3E6', '#E6B06A', '#8A4B08'],
+                'CC'      => ['#FDEDEC', '#E39A94', '#A3261C'],
+                'EXAM'    => ['#FDEDEC', '#E39A94', '#A3261C'],
+                'default' => ['#F2F4F7', '#B8C2CF', '#4A5A70'],
+            ];
 
-            $html .= '<h2 style="text-align:center;">Emploi de temps</h2>';
-            $html .= '<table><tr><th>Heure</th>';
-            foreach ($days as $day) 
-                $html .= "<th>$day</th>";
-            $html .= '</tr>';
-            
-                
-          
-            $toDate = new \DateTime($toDate);
- 
-            // Rows by time slot
-            foreach ($slots as $slot) 
-            { 
-                list($start,$end) = $slot;
-                $html .= "<tr><td>".$start."-".$end."</td>";
-                foreach ($days as $key=>$value)
-                {   $date = new \DateTime($fromDate);   
-                    while($date <= $toDate)
-                    {                       
-                        if($key== date('N',strtotime($date->format("Y-m-d"))))
-                        {
-                            list($h,$m) = explode(":",$start);
-                                    
-                            $startingTime = new \DateTime();
-                            list($year,$month,$day) = explode("-",$startingTime->format('Y-m-d'));
-                            $startingTime->setDate($year, $month, $day);                            
-                            $startingTime = $date->setTime($h,$m,0); 
-                            list($h,$m) = explode(":",$end);
-                            
-                            $endingTime = new \DateTime();
-                            list($year,$month,$day) = explode("-",$startingTime->format('Y-m-d'));
-                            $endingTime->setDate($year, $month, $day);
-                            $endingTime = $endingTime->setTime($h,$m,0); 
-                            
-                            
-                            $course = $this->entityManager->getRepository(CourseScheduled::class)->findOneBy(["classOfStudy"=>$classOfStudy,
-                              'startingTime'=>$startingTime,"endingTime"=>$endingTime]);
-                            $subject = [];
-                            if ($course) 
-                            {
-                                
-                                if($course->getTeachingUnit())
-                                {
-                                    $subject["code"] = $course->getTeachingUnit()->getCode();
-                                    $subject["name"] = $course->getTeachingUnit()->getName();
+            $esc = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 
-                                }
+            // ------------------------------------------------------------
+            // 1. All courses of the period in ONE query (before: one query per cell)
+            // ------------------------------------------------------------
+            $periodStart = (new \DateTime(is_string($fromDate) ? $fromDate : $fromDate->format('Y-m-d')))->setTime(0, 0);
+            $periodEnd   = (new \DateTime(is_string($toDate) ? $toDate : $toDate->format('Y-m-d')))->setTime(23, 59, 59);
 
-                                if($course->getSubject())
-                                { 
-                                    $subject["id"] = $course->getSubject()->getId(); 
-                                    $subject["code"] = $course->getSubject()->getSubjectCode(); 
-                                    $subject["name"] = $course->getSubject()->getSubjectName();
+            $rows = $this->entityManager->createQueryBuilder()
+                ->select('c')
+                ->from(CourseScheduled::class, 'c')
+                ->where('c.classOfStudy = :classe')
+                ->andWhere('c.startingTime BETWEEN :from AND :to')
+                ->setParameter('classe', $classOfStudy)
+                ->setParameter('from', $periodStart)
+                ->setParameter('to', $periodEnd)
+                ->getQuery()
+                ->getResult();
 
-                                }
-                                $subject["classroom"] = "";
-                                if($course->getResource()){ 
-                                    $classroom = $course->getResource();
-                                    $subject["classroom"] = $classroom->getName();
-                                    $building = $classroom->getResource();
-                                    $campus = $building->getResource();
-                                    $building = $building->getName();
-                                    $campus = $campus->getName();
-                                    $subject["classroom"] = "[".$campus."]"."[".$building."]"."[".$subject["classroom"]."]";
-                                    
-                                    
-                                }
-                                $subject["teacher"] = "";
-                                if($course->getTeacher()) $subject["teacher"] = $course->getTeacher()->getCivility()." ".$course->getTeacher()->getName();
-                                
-                                else $subject["teacher"] = "";
-                                
-                                $subject["type"]= $course->getScheduleType();
-                                
-
- 
-                              $html .= "<td>
-                                <div class='subject'>".$subject['type']."</div>
-                                <div class='subject'><br>".$subject['code']."<br> <small>".$subject['name']."</small>
-                                    <br>".$subject["teacher"]."</div>
-                                <small><br>".$subject["classroom"]."</small>            
-
-                                </td>"; 
-                            } 
-                            else             $html .= "<td><div class='subject'>RAS</div></td>";
-                        }
-                        $date->modify('+1 day');                       
-                    } 
-                 }
-              
-                    $html .= '</tr>';
+            // Index: "2026-12-07 07:30|09:30" => course (same match as before: exact start and end time)
+            $courses = [];
+            foreach ($rows as $c) {
+                $key = $c->getStartingTime()->format('Y-m-d H:i') . '|' . $c->getEndingTime()->format('H:i');
+                $courses[$key] = $courses[$key] ?? $c;
             }
-            $html .= '</table>';
-        
-            
+
+            // ------------------------------------------------------------
+            // 2. Stylesheet
+            // ------------------------------------------------------------
+            $html = '<style>
+                body        { font-family: dejavusanscondensed; font-size: 9pt; color: #2B3440; }
+
+                /* Week title: light, no heavy band */
+                .week-title { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+                .week-title td { text-align: center; padding: 2px; color: #2C4A6E; font-size: 15pt; font-weight: bold; letter-spacing: 1px; }
+                .week-title td.sub { color: #6B7480; font-size: 10pt; font-weight: normal; letter-spacing: 0;
+                                     border-bottom: 0.4mm solid #C9D6E6; padding-bottom: 3px; }
+
+                /* Grid */
+                /* border-collapse: separate is required: mPDF rounds table cells only in this mode */
+                table.tt    { width: 100%; border-collapse: separate; border-spacing: 1.2mm; }
+                .tt th      { background-color: #EEF3F9; color: #2C4A6E; font-size: 9.5pt; font-weight: bold;
+                              padding: 5px 3px; border: 0.1mm solid #D5DDE7; border-bottom: 0.4mm solid #C9D6E6; text-align: center; }
+                .tt th small { font-weight: normal; color: #7A8593; font-size: 8pt; }
+                .tt th, .tt td { border-top-left-radius: 2.5mm; border-bottom-left-radius: 2.5mm; }
+                .tt td      { border: 0.1mm solid #E1E6EC; padding: 4px; text-align: center; vertical-align: middle; height: 30mm; }
+                .tt td.time { background-color: #F7F9FC; color: #2C4A6E; font-weight: bold; font-size: 9.5pt; width: 12%; }
+                .tt td.time small { display: block; font-weight: normal; color: #7A8593; font-size: 8pt; }
+                .tt td.off  { background-color: #FAFBFC; color: #D0D6DD; }
+                .tt td.free { color: #C0C7D0; font-size: 8.5pt; }
+                .tt td.gap  { height: 2mm; padding: 0; background-color: #FFFFFF; border: none;
+                              border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
+                /* Course cell */
+                .type   { font-size: 7.5pt; font-weight: bold; letter-spacing: 0.6px; }
+                .code   { font-size: 10pt; font-weight: bold; }
+                .name   { font-size: 8pt; color: #4A5A70; }
+                .teach  { font-size: 8pt; color: #2B3440; }
+                .room   { font-size: 7.5pt; color: #7A8593; font-style: italic; }
+            </style>';
+
+            // ------------------------------------------------------------
+            // 3. One table per week
+            // ------------------------------------------------------------
+            // Y-m-d here: these strings are read back with new \DateTime() below
+            // (d/m/Y would be read by PHP as month/day).
+            $weeks = $this->splitIntoWeeks($fromDate, $toDate, true, 'Y-m-d');
+
+            foreach ($weeks as $w => $week) {
+                $weekStart = new \DateTime($week['start']);
+                $weekEnd   = new \DateTime($week['end']);
+                $monday    = (clone $weekStart)->modify('monday this week');
+
+                if ($w > 0) {
+                    $html .= '<pagebreak />';   // one page per week
+                }
+
+                $html .= '<table class="week-title">'
+                        . '<tr><td>'.$classOfStudy->getCode().'</td></tr>'
+                       . '<tr><td> Emploi du temps</td></tr>'
+                       . '<tr><td class="sub">Semaine du ' . $weekStart->format('d/m/Y') . ' au ' . $weekEnd->format('d/m/Y') . '</td></tr>'
+                       . '</table>';
+
+                // Header: day name + date
+                // Equal day columns (otherwise columns with a course get wider than empty ones)
+                $dayWidth = round(88 / count($days), 2) . '%';
+                $html .= '<table class="tt"><thead><tr><th width="12%">Horaire</th>';
+                foreach ($days as $n => $dayName) {
+                    $dayDate = (clone $monday)->modify('+' . ($n - 1) . ' days');
+                    $html .= '<th width="' . $dayWidth . '">' . $dayName . '<br /><small>' . $dayDate->format('d/m') . '</small></th>';
+                }
+                $html .= '</tr></thead><tbody>';
+
+                foreach ($slots as $slotIndex => [$start, $end]) {
+                    // Empty line between two time slots
+                    if ($slotIndex > 0) {
+                        $html .= '<tr><td class="gap" colspan="' . (count($days) + 1) . '"></td></tr>';
+                    }
+                    $html .= '<tr><td class="time" width="12%">' . $start . '<small>à ' . $end . '</small></td>';
+
+                    foreach ($days as $n => $dayName) {
+                        $dayDate = (clone $monday)->modify('+' . ($n - 1) . ' days');
+
+                        // FIX: days outside the period still get a cell, so the columns stay aligned
+                        if ($dayDate < $weekStart || $dayDate > $weekEnd) {
+                            $html .= '<td class="off">—</td>';
+                            continue;
+                        }
+
+                        $course = $courses[$dayDate->format('Y-m-d') . ' ' . $start . '|' . $end] ?? null;
+                        if (!$course) {
+                            $html .= '<td class="free">RAS</td>';
+                            continue;
+                        }
+
+                        // Subject (or teaching unit)
+                        $code = $name = '';
+                        if ($course->getTeachingUnit()) {
+                            $code = $course->getTeachingUnit()->getCode();
+                            $name = $course->getTeachingUnit()->getName();
+                        }
+                        if ($course->getSubject()) {
+                            $code = $course->getSubject()->getSubjectCode();
+                            $name = $course->getSubject()->getSubjectName();
+                        }
+
+                        // Room: campus · building · room
+                        $room = '';
+                        if ($classroom = $course->getResource()) {
+                            $parts    = [];
+                            $building = $classroom->getResource();
+                            $campus   = $building ? $building->getResource() : null;
+                            if ($campus)   { $parts[] = $campus->getName(); }
+                            if ($building) { $parts[] = $building->getName(); }
+                            $parts[] = $classroom->getName();
+                            $room = implode(' · ', $parts);
+                        }
+
+                        $teacher = $course->getTeacher()
+                            ? trim($course->getTeacher()->getCivility() . ' ' . $course->getTeacher()->getName())
+                            : '';
+
+                        $type = (string) $course->getScheduleType();
+                        [$bg, $accent, $fg] = $typeColors[strtoupper($type)] ?? $typeColors['default'];
+
+                        $html .= '<td style="background-color:' . $bg . '; border: 0.1mm solid ' . $bg . '; border-left: 1.2mm solid ' . $accent . ';">'
+                               . ($type !== '' ? '<span class="type" style="color:' . $fg . ';">' . $esc(strtoupper($type)) . '</span><br />' : '')
+                               . '<span class="code" style="color:' . $fg . ';">' . $esc($code) . '</span><br />'
+                               . '<span class="name">' . $esc($name) . '</span>'
+                               . ($teacher !== '' ? '<br /><span class="teach">' . $esc($teacher) . '</span>' : '')
+                               . ($room !== '' ? '<br /><span class="room">' . $esc($room) . '</span>' : '')
+                               . '</td>';
+                    }
+                    $html .= '</tr>';
+                }
+                $html .= '</tbody></table>';
+            }
+           
             $this->entityManager->getConnection()->commit();
             
+            if($operation === "printSchedule")
+            {
+                $output = new ViewModel([
+                    'html'=>$html
+                ]);
+                $output->setTerminal(true);
 
-            $output = new ViewModel([
-                'html'=>$html
-            ]);
-            $output->setTerminal(true);
-
-            return $output;             
+                return $output; 
+            }
+            if($operation==="sendScheduleByMail")
+            {
+                echo "je suis dedans";
+                exit;
+            }
         }
         catch(Exception $e)
         {
@@ -2727,7 +2809,56 @@ $pymtRate = 0;
             return 0;
         
         
-    }    
+    } 
+    
+/**
+ * Splits [$fromDate, $toDate] (both inclusive) into weeks.
+ *
+ * @param string|\DateTimeInterface $fromDate  e.g. '2026-12-03'
+ * @param string|\DateTimeInterface $toDate    e.g. '2027-01-12'
+ * @param bool $calendarWeeks  true  = real calendar weeks, Monday to Sunday
+ *                                     (the first and last weeks are cut at $fromDate / $toDate)
+ *                             false = blocks of 7 days starting on $fromDate
+ * @return array list of ['start' => 'Y-m-d', 'end' => 'Y-m-d']
+ */
+function splitIntoWeeks($fromDate, $toDate, bool $calendarWeeks = true): array
+{
+    $from = ($fromDate instanceof \DateTimeInterface)
+        ? \DateTimeImmutable::createFromInterface($fromDate)
+        : new \DateTimeImmutable($fromDate);
+    $to = ($toDate instanceof \DateTimeInterface)
+        ? \DateTimeImmutable::createFromInterface($toDate)
+        : new \DateTimeImmutable($toDate);
+
+    $from = $from->setTime(0, 0);
+    $to   = $to->setTime(0, 0);
+
+    if ($from > $to) {
+        [$from, $to] = [$to, $from];   // dates given in the wrong order
+    }
+
+    // One week or less: nothing to split
+    if ($from->diff($to)->days < 7 && (!$calendarWeeks || $from->format('W o') === $to->format('W o'))) {
+        return [['start' => $from->format('Y-m-d'), 'end' => $to->format('Y-m-d')]];
+    }
+
+    $weeks = [];
+    $start = $from;
+    while ($start <= $to) {
+        $end = $calendarWeeks
+            ? $start->modify('sunday this week')   // end of the calendar week (Monday to Sunday)
+            : $start->modify('+6 days');           // 7-day block
+
+        if ($end > $to) {
+            $end = $to;                            // last week is cut at $toDate
+        }
+
+        $weeks[] = ['start' => $start->format('Y-m-d'), 'end' => $end->format('Y-m-d')];
+        $start = $end->modify('+1 day');
+    }
+
+    return $weeks;
+}    
     
 
     

@@ -1,634 +1,413 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
+//============================================================+
+// PV récapitulatif détaillé (mPDF version of printdetailedmps.phtml)
+// Subject codes are rotated 90° with text-rotate (mPDF only)
+//============================================================+
 
-if($this->cycle_level>=2) $grades = ["F","E","D","D+","C-","C","C+"];
-    else $grades = ["F","E","D","D+","C-"];
-//($this->typeExam=="CC")||($this->typeExam=="CCTP")?$width="16.6%":$width="12.5%";
-$width="9%";
+$grades  = ['F', 'E'];   // grades highlighted as failed (same as the TCPDF version); add 'D', 'D+', 'C-' if needed
+$school  = 'Université des Montagnes';
+$isEven  = ($this->semRanking % 2) == 0;   // 2nd semester of the year: Année columns + Décision
+$sem     = $this->semestre;
 
-$codeUe = $students[0]['codeUe']; 
-$nomUe  = $students[0]['nomUe']; 
-$tblBody = '
+$students = $this->students ?: [];
+$subjects = $this->subjects ?: [];
+$backlogs = $studentsWithBaclogs ?? ($this->studentsWithBaclogs ?? []);
+$gradeScale = $grade ?? ($this->grade ?? []);
+
+// One file name, used for saving and for the <embed>
+// FIX: date() was called twice; if the minute changed in between, the dialog showed a missing file
+$fileName = preg_replace('/\s+/', '', $this->classe . $this->semestre) . '-' . date('d-m-Y-H-i') . '.pdf';
+$filePath = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/impressions/' . $fileName;
+
+$e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+
+// ------------------------------------------------------------
+// Sizes depending on the number of columns
+// ------------------------------------------------------------
+$numColumns = $students ? count($students[0]) : 0;
+$headSize   = '8pt';
+$cellSize   = '8pt';
+if     ($numColumns <= 25) { $ueWidth = '5%'; }
+elseif ($numColumns <= 28) { $ueWidth = '4%'; }
+elseif ($numColumns <= 34) { $ueWidth = '3.5%'; }
+elseif ($numColumns <= 46) { $ueWidth = '3.2%'; $headSize = '7pt'; }
+elseif ($numColumns <= 57) { $ueWidth = '2.4%'; $headSize = '7pt'; $cellSize = '7.5pt'; }
+else                       { $ueWidth = '2.1%'; $headSize = '6.5pt'; $cellSize = '7pt'; }
+
+// ------------------------------------------------------------
+// Stylesheet: every color, border and font lives here
+// ------------------------------------------------------------
+$html = '
 <html>
 <head>
 <style>
-body {font-family: sans-serif;
-	font-size: 10pt;
-}
-p {	margin: 0pt; }
+body { font-family: dejavusanscondensed; font-size: 9pt; color: #1F2933; }
+p    { margin: 0; }
 
-.main {
-	border: 0.1mm solid #000000;
-        border-collapse: collapse;
-       
-}
-.main th{
-        color: #ffffff;
-	border-left: 0.1mm solid #000000;
-        border-top: 0.1mm solid #000000;
-        vertical-align: middle;
-        padding: 5px;
-}
+/* Title block */
+.title       { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+.title td    { border: 0.2mm solid #CBD2DC; background-color: #EEF2F7; color: #1F3A5F;
+               text-align: center; vertical-align: middle; padding: 6px; font-size: 13pt; font-weight: bold; }
+.title td.doc { background-color: #1F3A5F; color: #FFFFFF; font-size: 12pt; letter-spacing: 1px; }
+.title small { font-size: 9pt; font-weight: normal; color: #4A5A70; }
 
-.main td {
-	border-left: 0.1mm solid #000000;
-        /*border-top: 0.1mm solid #000000;*/
-        border-bottom: 0.1mm solid #000000; 
-        
-        
-}
+/* Main grid: soft borders instead of black */
+.grid    { width: 100%; border-collapse: collapse; border: 0.3mm solid #9AAABF; }
+.grid th { background-color: #1F3A5F; color: #FFFFFF; font-weight: bold; font-size: ' . $headSize . ';
+           border: 0.1mm solid #4A6A8F; padding: 4px 3px; text-align: center; vertical-align: middle; }
+.grid th.rot    { text-rotate: 90; }
+.grid th.sub    { background-color: #2E5C8A; }
+.grid th.credit { background-color: #4A76A8; font-weight: normal; }
+.grid td { border: 0.1mm solid #D5DBE3; padding: 3px 2px; text-align: center; vertical-align: middle;
+           font-size: ' . $cellSize . '; }
+.grid tr.alt { background-color: #F7F9FC; }
 
-.backlog {
-	border: 0.1mm solid #000000;
-        border-collapse: collapse;
-       
-}
+td.num   { color: #6B7480; width: 22px; }
+td.name  { text-align: left; padding-left: 5px; }
+.grid th.name-head { text-align: center; padding-left: 5px; }
+.grid td.name { text-align: left; padding-left: 5px; }
 
-.backlog th{
-        color: #ffffff;
-	border-left: 0.1mm solid #000000;
-        border-top: 0.1mm solid #000000;
-        vertical-align: middle;
-    
-}
-.backlog td {
-	border-left: 0.1mm solid #000000;
-        /*border-top: 0.1mm solid #000000;*/
-        border-bottom: 0.1mm solid #000000;  
-        color : #000000;
-        
-        
-}
+/* Statistic blocks: light to darker blue from SEM N-1 to MPC */
+td.prev  { background-color: #F5F7FA; }
+td.sem   { background-color: #EEF2F7; font-weight: bold; }
+td.year  { background-color: #E3EBF5; font-weight: bold; }
+td.cycle { background-color: #D6E4F0; }
+td.mps   { background-color: #C5D9EC; font-weight: bold; color: #1F3A5F; }
+td.mpc   { background-color: #B3CDE6; font-weight: bold; color: #1F3A5F; }
 
+/* Grades */
+td.fail    { background-color: #FDE2E1; color: #B42318; font-weight: bold; }
+td.missing { background-color: #F2F2F2; color: #9AA0A6; }
 
+/* Mention and decision */
+td.mention { font-weight: bold; }
+td.dec     { font-weight: bold; }
+td.dec-adm { color: #1E7B4F; }
+td.dec-ajr { background-color: #FDE2E1; color: #B42318; }
+td.dec-red { background-color: #FFF1D6; color: #9A5B00; }
+td.dec-exc { background-color: #B42318; color: #FFFFFF; }
+
+/* Section titles */
+h3 { color: #1F3A5F; font-size: 12pt; margin: 5mm 0 2mm 0; border-bottom: 0.4mm solid #2E5C8A; padding-bottom: 1mm; }
+
+/* Legend */
+.legend    { border-collapse: collapse; }
+.legend td { border-bottom: 0.1mm solid #E3E7ED; padding: 2px 4px; font-size: 8pt; }
+.legend td.code { color: #1F3A5F; font-weight: bold; white-space: nowrap; }
+.scale     { border-collapse: collapse; border: 0.2mm solid #9AAABF; }
+.scale th  { background-color: #1F3A5F; color: #FFFFFF; font-size: 7.5pt; padding: 3px 5px; border: 0.1mm solid #4A6A8F; }
+.scale td  { border: 0.1mm solid #D5DBE3; text-align: center; font-size: 8pt; padding: 2px 5px; }
+
+/* Signatures */
+.sign    { width: 100%; border-collapse: collapse; margin-top: 6mm; }
+.sign th { background-color: #EEF2F7; color: #1F3A5F; border: 0.2mm solid #CBD2DC; padding: 5px;
+           font-size: 11pt; text-transform: uppercase; }
+.sign td { border: 0.2mm solid #CBD2DC; height: 28mm; }
 </style>
 </head>
 <body>
 <!--mpdf
 <htmlpageheader name="myheader">
 <table width="100%"><tr>
-<td></td><td width="50%" style="color:#0000BB;  vertical-align: middle;"><span style="font-weight: bold; font-size: 14pt;">'.$this->school.'</span><br />'.$this->faculty.'<br />'.$this->filiere.'<br /></td>
-<td width="50%" style="text-align: right; vertical-align: middle;"><img src="'.$this->logo.'" width="75px" height="75x"></td>
+<td width="60%" style="color:#1F3A5F; vertical-align: middle;">
+    <span style="font-weight: bold; font-size: 14pt;">' . $school . '</span><br />
+    <span style="font-size: 9pt; color:#4A5A70;">' . $this->faculty . '<br />' . $this->filiere . '<br />' . $this->acadYr . ' · ' . $this->semestre . '</span>
+</td>
+<td width="40%" style="text-align: right; vertical-align: middle; color:#2E5C8A; font-size: 12pt; font-weight: bold;">' . $this->classe . '</td>
 </tr></table>
-<hr>
+<div style="border-bottom: 0.4mm solid #2E5C8A; margin-top: 2mm;"></div>
 </htmlpageheader>
 
 <htmlpagefooter name="myfooter">
-<span style="font-size: 10pts; color: #428bca;">TCC: Total crédits capitalisés,  TCI: Total crédits inscrits, MPS: Moyenne pondérée semestrielle, MPC: Moyenne pndérée cumulée, ADM: Admis(e), AJR:Ajourné(e), RED: , EXC: Exclu(e.)<span>
-<div style= "border-top: 1px solid #000000; font-size: 9pt; text-align: right; padding-top: 3mm; ">
-<span>Page {PAGENO}/{nb}</span>
+<div style="font-size: 7.5pt; color: #4A5A70;">
+TCC : Total crédits capitalisés &nbsp;·&nbsp; TCI : Total crédits inscrits &nbsp;·&nbsp; MPS : Moyenne pondérée semestrielle &nbsp;·&nbsp;
+MPC : Moyenne pondérée cumulée &nbsp;·&nbsp; ADM : Admis(e) &nbsp;·&nbsp; AJR : Ajourné(e) &nbsp;·&nbsp; RED : Redouble &nbsp;·&nbsp; EXC : Exclu(e)
 </div>
-<div style=" font-size: 6pt; text-align: center;  ">'.$this->brandInfo.'</div>
+<div style="border-top: 0.2mm solid #CBD2DC; font-size: 8pt; color: #6B7480; text-align: right; padding-top: 2mm; margin-top: 1mm;">
+Page {PAGENO}/{nb}
+</div>
+<div style="font-size: 6pt; color: #9AA0A6; text-align: center;">Rapport généré avec UdMAcademy 2.0 by WTECH (' . date('d-m-Y H:i') . ')</div>
 </htmlpagefooter>
 
-<sethtmlpageheader  name="myheader" value="on" show-this-page="1" />
-<sethtmlpagefooter  name="myfooter" value="on"  />
+<sethtmlpageheader name="myheader" value="on" show-this-page="1" />
+<sethtmlpagefooter name="myfooter" value="on" />
 mpdf-->
 
-<table width="100%" style="font-family: serif; "  cellpadding="2">
-
-<tr style="background-color:#dfe4ea;">
-<td style=" width: 15%; border: 0.1mm solid #888888;  text-align: center; "><span style="font-size: 16pt; font-weight: bold;">'.$this->classe.'</span></td> 
-
-
-<td width="25%" style="border: 0.1mm solid #888888; text-align: center;"><span style="font-size: 16pt; font-weight: bold;  font-family: sans; "> Année Académique <br />'.$this->acadYr.' </span></td>
-    <td width="25%" style="border: 0.1mm solid #888888; text-align: center;"><span style="font-size: 16pt; font-weight: bold;  font-family: sans; text-align: center;"> '.$this->semestre.' </span></td>
+<table class="title">
+<tr>
+    <td width="20%">' . $e($this->classe) . '</td>
+    <td width="40%"><small>Année académique</small><br />' . $e($this->acadYr) . '</td>
+    <td width="40%">' . $e($this->semestre) . '</td>
 </tr>
-<tr style="background-color:#F4F3F4;"><td colspan="3" style="text-align: center;"><strong>PROCES VERBAL RECAPITULATIF</td></tr>
+<tr><td colspan="3" class="doc">PROCÈS-VERBAL RÉCAPITULATIF</td></tr>
 </table>
 ';
-$students = $this->students;
-$subjects = $this->subjects;
-$ranking = $this->semRanking;
 
-//create header
-if($students)
-    $numColumns = sizeof($students[0]);
-              
-                $width_col_1 = "7%";
-                $width_col_2 = "20%";
-                $width_mps = "3.5%";
-                $width_grd = "3.5%";
-                $font_header_size = "10px";
-                $font_size = "10px;";
-                $font_mark_size = "10px;";
-                $width_sem_1 = "3%";
-                $sem = $this->semestre;
-                //echo $numColumns; exit;
-            if($numColumns<=25) $width_col_suject = "5%";
-            elseif($numColumns<=28) $width_col_suject = "4%";
-            elseif($numColumns<=34) $width_col_suject = "3.5%";
-            elseif($numColumns<=46)
-            {
-                $width_col_suject = "3.2%";
-                $font_header_size = "8px";
-            }
-            elseif($numColumns<=57){
-            $width_col_suject = "2.4%";
-            $font_header_size = "8px";
-            }
-            else{
-            $width_col_suject = "2.1%";
-            $font_header_size = "8px"; 
-            $font_mark_size = "9px;";
-            }
-            
-  //Create first header          
-    $tblHeader = '<tr style="background-color:#428bca;  color: #ffffff;  ">';
+// ------------------------------------------------------------
+// Main table header (3 rows, same structure as before)
+// ------------------------------------------------------------
+$row1 = '';   // sub-columns: MPC / TCC / TCI / %Val
+$row2 = '';   // groups and UEs
+$row3 = '';   // credits per UE
+
+$subLabels  = ['mpcprev' => 'MPC', 'crv' => 'TCC', 'tcis' => 'TCI', 'tcvs' => 'TCC',
+               'tcic' => 'TCI', 'tcc' => 'TCC', 'percent' => '%Val'];
+$yearLabels = ['tcia' => 'TCI', 'tcva' => 'TCC'];
+
+if ($students) {
     $counter = 0;
-    $tblHeader_2 ='<tr   style="background-color:#428bca;  color: #ffffff;  ">';
-    $tblHeader_3 ='<tr   style="background-color:#428bca;   ">';
-    
-    foreach($students[0] as $key=>$values)
-    {
-        if(strtolower($key)==strtolower("MPCPREV"))
-        {   
-            
-            $tblHeader.= '<th rowspan="2" style = " " >MPC </th>';
-            //Doing nothing
-        }
-        if(strtolower($key)==strtolower("CrV"))
-        {   
-            
-            $tblHeader.= '<th rowspan="2" style = "  "  >TCC </th>';
-            //Doing nothing
-        }
-        if(strtolower($key)==strtolower("tcis"))
-        {   
-            
-            $tblHeader.= '<th rowspan="2" style = " " >TCI </th>';
-            //Doing nothing
-        }
-        if(strtolower($key)==strtolower("tcvs"))
-        {   
-            
-            $tblHeader.= '<th rowspan="2" style = " " >TCC </th>';
-            //Doing nothing
-        }    
-         if(strtolower($key)==strtolower("tcia"))
-        {  
-            if(($ranking%2)==0)
-                $tblHeader.= '<th rowspan="2" style = " " >TCI </th>';
-            //Doing nothing
-        }
-        if(strtolower($key)==strtolower("tcva"))
-        {   
-            if(($ranking%2)==0)
-                $tblHeader.= '<th rowspan="2" style = " " >TCC </th>';
-            //Doing nothing
-        } 
-        if(strtolower($key)==strtolower("tcic"))
-        {   
+    foreach ($students[0] as $key => $values) {
+        $k = strtolower($key);
 
-            $tblHeader.= '<th rowspan="2" style = " ">TCI </th>';
-            //Doing nothing
-        }        
-        if(strtolower($key)==strtolower("tcc"))
-        {   
-
-            $tblHeader.= '<th rowspan="2" style = "  ">TCC </th>';
-            //Doing nothing
-        } 
-        if(strtolower($key)==strtolower("percent"))
-        {   
-
-            $tblHeader.= '<th rowspan="2" style = "  ">%val </th>';
-            //Doing nothing
-        }         
-       // $tblHeader.= '<th rowspan="2" style = "height: 20px; text-align: center; width: '.$width_col_1.' text-align: center;"><strong>'.ucwords(strtoupper($key)).'</strong></th>';
-
-       
-    }
-   
-    $tblHeader =$tblHeader.'</tr>';
-    
-    foreach($students[0] as $key=>$values)
-    {
-       
-        $colspan = "1";
-        if(strtolower($key)=="matricule" )
-        {
-
-            $tblHeader_2.= '<th style="text-rotate: 90;" rowspan="3" align="center" >Num</th><th rowspan="3"   style = "text-align: center;  text-align: center;"><strong>Matricule</strong></th>';
+        // row 1
+        if (isset($subLabels[$k])) {
+            $row1 .= '<th rowspan="2" class="sub">' . $subLabels[$k] . '</th>';
+        } elseif (isset($yearLabels[$k]) && $isEven) {
+            $row1 .= '<th rowspan="2" class="sub">' . $yearLabels[$k] . '</th>';
         }
-        elseif(strtolower($key)=="nom" )
-        {
-            $width = "22%;";
-             $tblHeader_2.= '<th rowspan="3"  style = "text-align: center; " ><strong>Nom</strong></th>';
-             $tblHeader_2.= '<th  colspan="2"  style="text-rotate: 90;"><strong>SEM N-1</strong></th>';
-        }
-        elseif(strtolower($key)=="mps" || strtolower($key)=="mpc" )
-        {
-             $tblHeader_2.= '<th rowspan="3"  style = "text-rotate: 90;   text-align: center;"><strong>'.$key.'</strong></th>';
-        }
-        elseif(strtolower($key)=="tcis")
-        {
-             $tblHeader_2.= '<th colspan="2"  style = "text-rotate: 90;   text-align: center;"><strong>'.$sem.'</strong></th>';
-        }     
-        elseif(strtolower($key)=="tcia"  )
-        {
-            if(($ranking%2)==0)
-                $tblHeader_2.= '<th colspan="2"  style = "text-rotate: 90;  text-align: center;"><strong>Année</strong></th>';
-        } 
-        elseif(strtolower($key)==strtolower("tcic")) {//Doing nothing
 
-            $tblHeader_2.= '<th colspan="3"  style = " text-rotate: 90;  text-align: center;"><strong>Cycle</strong></th>';            
-        }        
-        elseif(strtolower($key)==strtolower("note".$counter))
-        {   
+        // rows 2 and 3
+        if ($k === 'matricule') {
+            $row2 .= '<th rowspan="3" class="rot">N°</th><th rowspan="3" class="rot">Matricule</th>';
+        } elseif ($k === 'nom') {
+            $row2 .= '<th rowspan="3" class="name-head">Nom et prénom</th><th colspan="2" class="rot">SEM N-1</th>';
+        } elseif ($k === 'mps' || $k === 'mpc') {
+            $row2 .= '<th rowspan="3" class="rot">' . strtoupper($key) . '</th>';
+        } elseif ($k === 'tcis') {
+            $row2 .= '<th colspan="2" class="rot">' . $e($sem) . '</th>';
+        } elseif ($k === 'tcia') {
+            if ($isEven) {
+                $row2 .= '<th colspan="2" class="rot">Année</th>';
+            }
+        } elseif ($k === 'tcic') {
+            $row2 .= '<th colspan="3" class="rot">Cycle</th>';
+        } elseif ($k === 'note' . $counter) {
             $counter++;
-            //Doing nothing
-        }
-        elseif(strtolower($key)==strtolower("credits".$counter))
-        {   
-            //$counter++;
-            //Doing nothing 
-            
-            $tblHeader_3.='<th align="center" color="#ffffff">'.$values.'</th>';
-        }        
-        elseif( strtolower($key)==strtolower("MPCPREV")||strtolower($key)==strtolower("CrV") || strtolower($key)=="tcvs" || strtolower($key)=="tcva"|| strtolower($key)=="tcc"|| strtolower($key)=="percent")
-        {   
-            
-        
-            //Doing nothing
-        }
-
-        elseif(strtolower($key)==strtolower("MENTION")) {//Doing nothing
-            $tblHeader_2.= '<th rowspan="3"  style = "text-rotate: 90;  text-align: center;"><strong>MENTION</strong></th>';
-        } 
-        elseif(strtolower($key)==strtolower("DECISION")) {//Doing nothing
-            if(($ranking%2==0))
-                $tblHeader_2.= '<th rowspan="3"  style = "text-rotate: 90;    text-align: center;"><strong>DECISION</strong></th>';
-        }        
-        else
-        { 
-
-             $tblHeader_2.= '<th rowspan="2" style = " text-rotate: 90;   text-align: center;"><strong>'.ucwords(strtoupper($key)).'</strong></th>';
-             
-             
-             
-        }       // else $width = "";
-        //Table header
-       
-    }
-$tblHeader_2 =$tblHeader_2.'</tr>';
-$tblHeader_3 =$tblHeader_3.'</tr>';    
-
-$tblHeader =$tblHeader_2.$tblHeader.$tblHeader_3;
-$tblBody .= '<table class="main"><thead>'.$tblHeader.'</thead>';
-
-$i=0;
-$k=0;
-
-foreach($students as $stud)
-{
-    $tblBody.='<tr nobr="true">';
-    $counter = 0;
-    $k++;
-    
-    foreach($stud as $key=>$value)
-    {
-        //Table header
-        $align = "center";
-        $color = "#ffffff;";
-        
-        if(strtolower($key)=="matricule" )
-        {
-
-            $tblBody.= '<td align="center" width="30px">'.$k.'</td><td style = "  text-align: '.$align.'; "> '.$value.'</td>'; 
-        }
-        elseif(strtolower($key)=="nom" )
-        {
-            
-            $align = "left;";
-            $tblBody.= '<td style = " width: 30%; text-align:left">'.$value.'</td>'; 
-        }
-        elseif(strtolower($key)==strtolower("CrV") )
-        {
-            
-            $align = "left;";
-            $tcc = $value;
-            $tblBody.= '<td style = " ; text-align: center; ">'.$value.'</td>'; 
-        } 
-        elseif(strtolower($key)==strtolower("MPCPREV") )
-        {
-            
-            $align = "left;";
-            $tblBody.= '<td style = "  text-align:center; ">'.$value.'</td>'; 
-        }        
-        elseif(strtolower($key)=="tci" || strtolower($key)=="mps" || strtolower($key)=="mpc" )
-        {
-            
-            if(strtolower($key)=="tci")  $color_1= "#dcdde1;"; 
-            if(strtolower($key)=="tcc")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="mps")   $color_1= "#7f8fa6;";
-            if(strtolower($key)=="mpc")   $color_1= "#718093;";
-            $tblBody.= '<td style = "font-weight: bold;  background-color:'.$color_1.'  text-align: center;">'.$value.'</td>'; 
-        
-        }
-        elseif(strtolower($key)=="tcis" || strtolower($key)=="tcvs")
-        {
-            
-            if(strtolower($key)=="tci")  $color_1= "#dcdde1;"; 
-            if(strtolower($key)=="tcis")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="mps")   $color_1= "#7f8fa6;";
-            if(strtolower($key)=="mpc")   $color_1= "#718093;";
-            $tblBody.= '<td style = "font-weight: bold;  background-color:'.$color_1.'  text-align: center;">'.$value.'</td>'; 
-        
-        }  
-        elseif(strtolower($key)=="tcia" || strtolower($key)=="tcva" )
-        {
-            
-             
-            if(strtolower($key)=="tcc")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="tcia")   $color_1= "#7f8fa6;";
-            if(strtolower($key)=="mpc")   $color_1= "#718093;";
-            
-            if(($ranking%2==0))
-            $tblBody.= '<td style = "font-weight: bold;   background-color:'.$color_1.'  text-align: center;">'.$value.'</td>'; 
-        
-        }  
-        elseif(strtolower(strtolower($key)=="tcic"|| strtolower($key)=="tcc"))
-        {
-            
-            if(strtolower($key)=="percent")  $value= $value."%"; 
-            $width = "30px";
-            //if(strtolower($key)=="tcc")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="percent")   $width= "30px";
-            $color_1= "#dcdde1;";
-            $tblBody.= '<td style = "background-color:'.$color_1.';  text-align: '.$align.'">'.$value.'</td>'; 
-        }         
-        elseif(strtolower($key)=="percent")
-        {
-            
-            if(strtolower($key)=="percent")  $value= $value."%"; 
-            $width = "30px";
-            //if(strtolower($key)=="tcc")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="percent")   $width= "30px";
-            $color_1= "#dcdde1;";
-            $tblBody.= '<td style = "background-color:'.$color_1.';  text-align: '.$align.'">'.$value.'</td>'; 
-        }        
-        elseif(strtolower($key)==strtolower("note".$counter) )
-        {
-            $color_font = "#000000;";
-           
-          if(in_array($value["grd"], $grades)) {$color = "#bb1924;"; $color_font ="#ffffff;";}
-          //$tblBody.= '<td style = "color:'.$color_font.'  font-size: '.$font_mark_size.' background-color:'.$color.' width: '.$width_moy.'; text-align: '.$align.'"> &nbsp; '.$value["moy"].'</td>'; 
-          $tblBody.= '<td style = "color: '.$color_font.'  width: '.$width_col_suject.'; background-color:'.$color.'   text-align: '.$align.'">'.$value["grd"].'</td>'; 
-          $counter++;
-        }
-        elseif(strtolower($key)==strtolower("MENTION")) $mention = $value;
-       // elseif(strtolower($key)==strtolower("PERCENTAGE")) $percentage = $value;
-        elseif(strtolower($key)==strtolower("DECISION"))
-        {
-            $decision = $value;
-            $bgColor = "#ffffff";
-            $color_d = "#212F3D";
-            if($decision=="RED"||$decision=="AJR")
-            {
-                $bgColor = "#000000";
-                $color_d="#ffffff;";
+        } elseif ($k === 'credits' . $counter) {
+            $row3 .= '<th class="credit">' . $values . '</th>';
+        } elseif (in_array($k, ['mpcprev', 'crv', 'tcvs', 'tcva', 'tcc', 'percent'], true)) {
+            // shown in row 1
+        } elseif ($k === 'mention') {
+            $row2 .= '<th rowspan="3" class="rot">MENTION</th>';
+        } elseif ($k === 'decision') {
+            if ($isEven) {
+                $row2 .= '<th rowspan="3" class="rot">DÉCISION</th>';
             }
-            elseif ($decision =="EXC") { $bgColor = "#bb1924;"; $color_d="#ffffff;"; }
-             
+        } else {
+            $row2 .= '<th rowspan="2" class="rot">' . strtoupper($key) . '</th>';
         }
-
-      
-        
     }
-   // $tblBody.= '<td style = "color: '.$color_font1.' font-size: '.$font_mark_size.' width: '.$width_mps.' background-color:'.$color.'   text-align: '.$align.'"> &nbsp;'.(number_format($percentage,1)).'%</td>';
-    $tblBody.= '<td style = "color: '.$color_font1.'  background-color:'.$color.'   text-align: '.$align.'"> &nbsp;<strong>'.$mention.'</strong></td>';
-    if(($ranking%2==0))
-        $tblBody.= '<td style = " color: '.$color_d.';  background-color:'.$bgColor.';   text-align: '.$align.';"> &nbsp;<strong>'.$decision.'</strong></td>';
-    $tblBody.='</tr>';
 }
 
+// ------------------------------------------------------------
+// Main table body
+// ------------------------------------------------------------
+$statClass = [
+    'crv' => 'prev', 'mpcprev' => 'prev',
+    'tcis' => 'sem', 'tcvs' => 'sem',
+    'tcia' => 'year', 'tcva' => 'year',
+    'tci' => 'cycle', 'tcic' => 'cycle', 'tcc' => 'cycle', 'percent' => 'cycle',
+    'mps' => 'mps', 'mpc' => 'mpc',
+];
+$decisionClass = ['ADM' => 'dec-adm', 'AJR' => 'dec-ajr', 'RED' => 'dec-red', 'EXC' => 'dec-exc'];
 
+$body = '';
+$n    = 0;
+foreach ($students as $stud) {
+    $n++;
+    $counter  = 0;
+    $mention  = '';   // FIX: reset per student (a missing value reused the previous student's)
+    $decision = '';
+    $cells    = '';
 
-///Create Header for students with backlogs
-if ($studentsWithBaclogs)
-     $numColumns = sizeof($studentsWithBaclogs[0]);
+    foreach ($stud as $key => $value) {
+        $k = strtolower($key);
 
-    $counter = 0;
-    $tblHeader_2 ='<tr   style="background-color:#428bca;">';
-
-   
-   
-    
-    foreach($studentsWithBaclogs[0] as $key=>$values)
-    {
-       
-        $colspan = "1";
-        if(strtolower($key)=="matricule" )
-        {
-
-            $tblHeader_2.= '<th style = " text-align: center;"><strong>Matricule</strong></th>';
-        }
-        elseif(strtolower($key)=="nom" )
-        {
-            $width = "22%;";
-             $tblHeader_2.= '<th   style = " text-align: center;"><strong>Nom</strong></th>';
-             //$tblHeader_2.= '<th  colspan="2"><strong>SEM N-1</strong></th>';
-        }
-        elseif(strtolower($key)=="tci" || strtolower($key)=="tcc" || strtolower($key)=="mps" || strtolower($key)=="mpc" )
-        {
-             $tblHeader_2.= '<th   style = " text-align: center;"><strong>'.$key.'</strong></th>';
-        }
-        elseif(strtolower($key)==strtolower("note".$counter))
-        {   
+        if ($k === 'matricule') {
+            $cells .= '<td class="num">' . $n . '</td><td>' . $e($value) . '</td>';
+        } elseif ($k === 'nom') {
+            $cells .= '<td class="name">' . $e($value) . '</td>';
+        } elseif (isset($statClass[$k])) {
+            if (($k === 'tcia' || $k === 'tcva') && !$isEven) {
+                continue;
+            }
+            $cells .= '<td class="' . $statClass[$k] . '">' . $value . ($k === 'percent' ? '%' : '') . '</td>';
+        } elseif ($k === 'note' . $counter) {
+            $grd = $value['grd'] ?? '';
+            $cls = in_array($grd, $grades, true) ? ' class="fail"' : '';
+            $cells .= '<td' . $cls . ' width="' . $ueWidth . '">' . $grd . '</td>';
             $counter++;
-            //Doing nothing
+        } elseif ($k === 'mention') {
+            $mention = $value;
+        } elseif ($k === 'decision') {
+            $decision = $value;
         }
-       /* elseif(strtolower($key)==strtolower("MPCPREV")||strtolower($key)==strtolower("CrV"))
-        {   
-            
-         
-            //Doing nothing
-        } */       
-      
-        else{ 
+    }
 
-             $tblHeader_2.= '<th  style = " text-rotate: 90;  text-align: center;"><strong>'.ucwords(strtoupper($key)).'</strong></th>';
-        }       // else $width = "";
-        //Table header
-   }
-   $tblHeader_2.='</tr>';     
-        
-$tbl2Body = '';
-foreach($studentsWithBaclogs as $stud)
-{
-    $tbl2Body.='<tr nobr="true">';
+    // FIX: the mention cell used the color of the last grade (red if the last UE was failed)
+    $cells .= '<td class="mention">' . $e($mention) . '</td>';
+    if ($isEven) {
+        $cells .= '<td class="dec ' . ($decisionClass[$decision] ?? '') . '">' . $e($decision) . '</td>';
+    }
+
+    $body .= '<tr' . ($n % 2 === 0 ? ' class="alt"' : '') . '>' . $cells . '</tr>';
+}
+
+$html .= '<table class="grid"><thead>'
+       . '<tr>' . $row2 . '</tr><tr>' . $row1 . '</tr><tr>' . $row3 . '</tr>'
+       . '</thead><tbody>' . $body . '</tbody></table>';
+
+// ------------------------------------------------------------
+// Backlogs table (UE reprises)
+// ------------------------------------------------------------
+if ($backlogs) {
+    $head    = '';
     $counter = 0;
-    foreach($stud as $key=>$value)
-    {
-        //Table header
-        $align = "center";
-        $color = "#ffffff;";
-        
-        if(strtolower($key)=="matricule" )
-        {
-
-            $tbl2Body.= '<td style = "text-align: '.$align.'; "> &nbsp;'.$value.'</td>'; 
+    foreach ($backlogs[0] as $key => $values) {
+        $k = strtolower($key);
+        if ($k === 'matricule') {
+            $head .= '<th class="rot">Matricule</th>';
+        } elseif ($k === 'nom') {
+            $head .= '<th class="name-head">Nom et prénom</th>';
+        } elseif (in_array($k, ['tci', 'tcc', 'mps', 'mpc'], true)) {
+            $head .= '<th>' . strtoupper($key) . '</th>';
+        } elseif ($k === 'note' . $counter) {
+            $counter++;
+        } else {
+            $head .= '<th class="rot">' . strtoupper($key) . '</th>';
         }
-        elseif(strtolower($key)=="nom" )
-        {
-            
-            $align = "left;";
-            $tbl2Body.= '<td > &nbsp;'.$value.'</td>'; 
-        }
-        elseif(strtolower($key)=="tci" || strtolower($key)=="tcc" || strtolower($key)=="mps" || strtolower($key)=="mpc" )
-        {
-            
-            if(strtolower($key)=="tcri")  $color_1= "#dcdde1;"; 
-            if(strtolower($key)=="tcrv")  $color_1= "#c8d6e5;";  
-            if(strtolower($key)=="mps")   $color_1= "#7f8fa6;";
-            if(strtolower($key)=="mpc")   $color_1= "#718093;";
-            $tbl2Body.= '<td style = " background-color:'.$color_1.';"> &nbsp;'.$value.'</td>'; 
-        
-        }
-        elseif(strtolower($key)==strtolower("note".$counter) )
-        {
-            $color_font = "#000000;";
-           
-          if(in_array($value["grd"], $grades)) {$color = "#bb1924;"; $color_font ="#ffffff;";}
-          if($value["grd"]==""||$value["grd"]=="") {$color = "#E8E8E8;"; $color_font ="#ffffff;";}
-          $tbl2Body.= '<td style = "width:35px; color:'.$color_font.' background-color:'.$color.'; text-align: center;"> &nbsp;'.(($value["grd"])?$value["grd"]:$value["moy"]).'</td>'; 
-         // $tbl2Body.= '<td style = "color: '.$color_font.' font-size: '.$font_mark_size.' background-color:'.$color.'  width: '.$width_grd.'; text-align: '.$align.'"> &nbsp;'.$value["grd"].'</td>'; 
-          $counter++;
-        }
-      
-        
     }
-    $tbl2Body.='</tr>';        
-}        
 
-$tblBody.= '</table><br />'
-        .(($studentsWithBaclogs)? '<p style="font-size: 16pts; font-weight: bold;"> UNITES D\'ENSEIGNEMENTS REPRISES</p><br /> '
-        . '<table class="backlog"><thead>'.$tblHeader_2.'</thead>'.$tbl2Body.'</table>':'');   
-
-
-///Creating Legend
-
-    $counter=0;
-    
-    //$header='<tr><th style="width:10%">Num</th><th style="width:25%">Code UE</th><th style="width:65%">Nome UE</th></tr>';
-    $header='';
-    $table1='';
-    $table2='';
-    foreach($subjects as $sub)
-    { 
-        $counter++;
-       //if($counter%2<>0) 
-       $table1.='<tr><td style="width:15%">'.$sub["codeUe"].'</td><td style="width:85%">'.$sub["nomUe"].'</td></tr>'; 
-       //else
-       //$table2.='<tr><td style="width:15%">'.$sub["codeUe"].'</td><td style="width:85%">'.$sub["nomUe"].'</td></tr>';
-       
+    $body2 = '';
+    $r     = 0;
+    foreach ($backlogs as $stud) {
+        $r++;
+        $counter = 0;
+        $cells   = '';
+        foreach ($stud as $key => $value) {
+            $k = strtolower($key);
+            if ($k === 'matricule') {
+                $cells .= '<td>' . $e($value) . '</td>';
+            } elseif ($k === 'nom') {
+                $cells .= '<td class="name">' . $e($value) . '</td>';
+            } elseif (in_array($k, ['tci', 'tcc', 'mps', 'mpc'], true)) {
+                $cells .= '<td class="' . $statClass[$k] . '">' . $value . '</td>';
+            } elseif ($k === 'note' . $counter) {
+                $grd = $value['grd'] ?? '';
+                if ($grd === '' || $grd === null) {
+                    // FIX: was white text on light grey (invisible)
+                    $cells .= '<td class="missing" width="35">' . (($value['moy'] ?? '') !== '' ? $value['moy'] : '–') . '</td>';
+                } else {
+                    $cls = in_array($grd, $grades, true) ? ' class="fail"' : '';
+                    $cells .= '<td' . $cls . ' width="35">' . $grd . '</td>';
+                }
+                $counter++;
+            }
+        }
+        $body2 .= '<tr' . ($r % 2 === 0 ? ' class="alt"' : '') . '>' . $cells . '</tr>';
     }
-    $table2='<tr style="background-color:#000000; color:#ffffff;"><td align="center" colspan="6"></td></tr>';
-    $table2.='<tr style="background-color:#000000; color:#ffffff;"><td><strong>NoteMin/20</strong></td><td><strong>NoteMax/20</strong></td><td><strong>NoteMin/100</strong></td><td><strong>NoteMax/100</strong></td>'
-            . '<td><strong>Grade</strong></td><td><strong>Points</strong></td></tr>';
-    foreach($grade as $sub)
-    { 
-        $counter++;
-       //if($counter%2<>0) 
-        
-       $table2.='<tr><td align="center">'.$sub["minsur20"].'</td><td align="center">'.$sub["maxsur20"].''
-               . '</td><td align="center">'.$sub["minsur100"].'</td><td align="center">'.$sub["maxsur100"].'</td>'
-               . '<td align="center">'.$sub["gradeValue"].'</td><td align="center">'.$sub["gradePoints"].'</td></tr>'; 
-       //else
-       //$table2.='<tr><td style="width:15%">'.$sub["codeUe"].'</td><td style="width:85%">'.$sub["nomUe"].'</td></tr>';
-       
-    }
-    $table1='<table>'.$header.'<tbody>'.$table1.'</tbody></table>';
-    $table2='<table border="1">'.$header.'<tbody>'.$table2.'</tbody></table>';
-    $table='<table ><tr nobr="true"  ><td>'.$table1.'</td><td>'.$table2.'</td></tr></table>';
-    
-    $tblBody.='<br />'.$table;
-    
-    $tblBody.="<br />"
-            . '<table width="100%" style="font-family: serif; font-size: 18pt;" nobr="true" >
-                <tr tr nobr="true" style="background-color:#dfe4ea; "><td colspan="2" style="border: 1px solid #000000; font-weight: bold; text-align: center;">PRESIDENT DU JURY</td>
-                <td colspan="2" style="border: 1px solid #000000; font-weight: bold; text-align: center;"> RAPPORTEUR(S)</td>
-                <td colspan="2" style="border: 1px solid #000000; font-weight: bold; text-align: center;"> MEMBRE(S) DU JURY</td>
-                </tr>
-                <tr tr nobr="true" >
-                <br /><br /><br /><br />
-                </tr>
-</table>';
-    
-    
 
+    $html .= '<h3>UNITÉS D\'ENSEIGNEMENT REPRISES</h3>'
+           . '<table class="grid"><thead><tr>' . $head . '</tr></thead><tbody>' . $body2 . '</tbody></table>';
+}
+
+// ------------------------------------------------------------
+// Legend: UE list + grading scale
+// ------------------------------------------------------------
+$ueRows = '';
+foreach ($subjects as $sub) {
+    $ueRows .= '<tr><td class="code">' . $e($sub['codeUe']) . '</td><td>' . $e($sub['nomUe']) . '</td></tr>';
+}
+
+$scaleRows = '';
+foreach ($gradeScale as $g) {
+    $scaleRows .= '<tr><td>' . $g['minsur20'] . '</td><td>' . $g['maxsur20'] . '</td><td>' . $g['minsur100'] . '</td>'
+                . '<td>' . $g['maxsur100'] . '</td><td><strong>' . $g['gradeValue'] . '</strong></td><td>' . $g['gradePoints'] . '</td></tr>';
+}
+
+$html .= '<h3>LÉGENDE</h3>'
+       . '<table width="100%"><tr>'
+       . '<td width="55%" style="vertical-align: top; padding-right: 6mm;"><table class="legend" width="100%">' . $ueRows . '</table></td>'
+       . '<td width="45%" style="vertical-align: top;"><table class="scale" width="100%">'
+       . '<thead><tr><th>Note min /20</th><th>Note max /20</th><th>Note min /100</th><th>Note max /100</th><th>Grade</th><th>Points</th></tr></thead>'
+       . '<tbody>' . $scaleRows . '</tbody></table></td>'
+       . '</tr></table>';
+
+// Message (2nd semester only), was red 20pt
+if ($isEven && !empty($this->msge)) {
+    $html .= '<p style="text-align:center; color:#B42318; font-size:14pt; font-weight:bold; margin-top:5mm;">' . $e($this->msge) . '</p>';
+}
+
+// ------------------------------------------------------------
+// Signatures
+// ------------------------------------------------------------
+$html .= '<table class="sign" style="page-break-inside: avoid;">'
+       . '<tr><th width="33%">Le président du jury</th><th width="34%">Les membres du jury</th><th width="33%">Le(s) rapporteur(s)</th></tr>'
+       . '<tr><td></td><td></td><td></td></tr>'
+       . '</table>'
+       . '</body></html>';
+
+// ------------------------------------------------------------
+// PDF
+// ------------------------------------------------------------
 $mpdf = new \Mpdf\Mpdf([
-	'margin_left' => 20,
-	'margin_right' => 15,
-	'margin_top' => 35,
-	'margin_bottom' => 25,
-	'margin_header' => 2,
-        'orientation' => 'L',
-	'margin_footer' => 5
+    'mode'          => 'utf-8',
+    'format'        => 'A4',
+    'orientation'   => 'L',
+    'default_font'  => 'dejavusanscondensed', // condensed: fits more columns, all French accents
+    'margin_left'   => 15,
+    'margin_right'  => 12,
+    'margin_top'    => 32,
+    'margin_bottom' => 25,
+    'margin_header' => 6,
+    'margin_footer' => 5,
+    'packTableData' => true,                  // less memory on large tables
 ]);
 
-$mpdf->SetProtection(array('print'));
-$mpdf->SetTitle("Acme Trading Co. - Invoice");
-$mpdf->SetAuthor("W-TECH");
-$mpdf->SetWatermarkText($this->schoolName);
-$mpdf->showWatermarkText = true;
-$mpdf->watermark_font = 'DejaVuSansCondensed';
-$mpdf->watermarkTextAlpha = 0.1;
+$mpdf->SetProtection(['print']);
+$mpdf->SetTitle('PV récapitulatif - ' . $this->classe . ' - ' . $this->semestre);  // FIX: was "Acme Trading Co. - Invoice"
+$mpdf->SetAuthor('Parfait Pascal Wangun');
+$mpdf->SetWatermarkText($school);
+$mpdf->showWatermarkText  = true;
+$mpdf->watermark_font     = 'dejavusanscondensed';
+$mpdf->watermarkTextAlpha = 0.06;
 $mpdf->SetDisplayMode('fullpage');
 
-$mpdf->WriteHTML($tblBody);
+$mpdf->WriteHTML($html);
 
-ob_end_clean();
-//Close and output PDF document
-$mpdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '',"PV_RECAP".'_'.$this->classe.'_'.$this->semestre.'_').date("d-m-Y-H-i").'.pdf', 'F');
+if (ob_get_length()) {   // FIX: ob_end_clean() without a buffer raises a notice
+    ob_end_clean();
+}
+$mpdf->Output($filePath, 'F');
 ?>
 
-        <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
-
-.md-select-menu-container {z-index: 120000;}
+<style>
+    .md-datepicker-calendar-pane,
+    .md-select-menu-container { z-index: 120000; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression PV Individuel</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog style="max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0;" aria-label="Impression PV récapitulatif">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2>Impression PV récapitulatif</h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()" aria-label="Fermer">
+                    <md-icon md-svg-src="img/ic_close_24px.svg"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <embed src="<?= htmlspecialchars($this->serverUrl() . '/impressions/' . $fileName) ?>"
+                       type="application/pdf" style="width:100%; height:80vh;" />
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '',"PV_RECAP".'_'.$this->classe.'_'.$this->semestre.'_').date("d-m-Y-H-i").'.pdf';?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions layout="row">
+            <span flex></span>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

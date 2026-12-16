@@ -473,349 +473,337 @@ class IndexController extends AbstractActionController
     
     public function stdregisteredbyclasseAction()
     {
+        $datastring = $this->params()->fromQuery();
+        $em         = $this->entityManager;
+        $acadYr     = $this->crtAcadYr;
+        $conn       = $em->getConnection();
+
+        // Start the transaction here so commit()/rollBack() below always have one to act on
+        $conn->beginTransaction();        
  
-        $this->entityManager->getConnection()->beginTransaction();
+       // $this->entityManager->getConnection()->beginTransaction();
         try
         {  
-            $datastring = $this->params()->fromQuery(); 
-            
-            $registeredStd = $this->entityManager->getRepository(AllYearsRegisteredStudentView::class)->findBy(array("class"=>$datastring['classe'],"acadYrId"=>$this->crtAcadYr->getId()));
-           
-            $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
-            $sem = $this->entityManager->getRepository(Semester::class)->findOneById($datastring["sem"]);
-            $acadYr = $this->crtAcadYr;
-            
-            //All courses of the class
-            $currentYrCourses = $this->findCourses($classe->getStudyLevel(),$classe->getDegree()->getCode(),$acadYr);            
-            //Total credit at the semester of the cycle
-            $totalCredits = $this->totalCreditsPerCycle($classe->getCode(),$sem,$acadYr); 
-            $totalCreditsPerYear = $this->totalCreditsPerYear($classe,$acadYr);
-            
-            $grades = [];
-            $student = [];
-        
-            $studyLevel = $classe->getStudyLevel();
-            $sem_rank = $sem->getRanking();
-            $i= 0;
-            $j=0;
-           
-            foreach($registeredStd as $key=>$value)
-            {
-                $i++;
-                $hydrator = new ReflectionHydrator();
-                $data = $hydrator->extract($value);
-                $std = $this->entityManager->getRepository(Student::class)->find($value->getStudentId());
 
 
-                $registeredStd[$key] = $data;
-                $student[$j]["matricule"]= $value->getMatricule();
-                $total_credits_sem = 0;
-                $nbre_credits = 0;
-                $nbre_points = 0;
-                $total_credits_classe = 0;
-                 $total_credits_cycle = 0;
-                $mps = 0;
-                //total credits validés par cycle
-                $total_credits_valides_cycle = 0;
-                //total credits validés par semestre
-                $total_credits_valides_sem = 0;
-                $total_credits_backlogs = 0;
-                $unitRegistration = NULL;
-                $totalCreditsCycle = 0;
-                foreach($currentYrCourses as $course)
-                {
-                   // 
-                    $sem_1 = $this->entityManager->getRepository(Semester::class)->find($course->getSemId());
-                    $teachingUnit = $this->entityManager->getRepository(TeachingUnit::class)->find($course->getTeachingUnitId()); 
-                    //check if the student is register to the course
-                    if($sem->getRanking()%2==$course->getSemRanking()%2&&$this->checkIscurrentYearSem($course->getSemId(),$acadYr))
-                        $unitRegistration = $this->entityManager->getRepository(UnitRegistration::class)->findOneBy(array("student"=>$std,"teachingUnit"=>$teachingUnit,"subject"=>[null," "],"semester"=>$sem_1),array("noteFinal"=>"DESC"));
-                    else continue;
-                    //return student grade if student is registered to the course or NULL ortherwise
-                    //only display subjects of the classe
-                  
-                    if($unitRegistration)
-                    { 
-                         
-                        //number of credit registered to the cycle
-                     
-                        $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($course->getClasse());
-                        $unitRegistrationDetails = $this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findOneBy(array("classOfStudy"=>$classe,"teachingUnit"=>$teachingUnit,"semester"=>$sem_1,"status"=>1));
-                        $unitRegistrationDetails?$nbre_credits = $unitRegistrationDetails->getCredits():0;
-                        
-                        $nbre_points = $unitRegistration->getPoints();
-                        $total_credits_sem  += $nbre_credits ;
-                        $mps += $nbre_credits*$nbre_points;
-                        if($classe->getCycle()->getCycleLevel()<=1)
-                            $grades = ["F","E","D","D+","C-",null];
-                        else
-                            $grades = ["F","E","D","D+","C-","C","C+",null];        
-                        if(!in_array($unitRegistration->getGrade(),$grades))
-                       // if($unitRegistration->getGrade()!= "F" && $unitRegistration->getGrade()!= "E" && !is_null($unitRegistration->getGrade()))
-                        {
-                            $total_credits_valides_cycle += $nbre_credits ;
-                            $total_credits_valides_sem += $nbre_credits ;
-                        }
-                        //compute the number of credits student has register to the classe
-                        if($this->checkIsCurrentClassSubject($datastring["classe"],$sem->getCode(),$course->getId(),$acadYr))
-                        {
-                            $student[$j][$course->getCodeUe()] = $unitRegistration->getGrade();
-                            $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
-                            $unitRegistrationDetails_1 = $this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findOneBy(array("classOfStudy"=>$classe,"teachingUnit"=>$teachingUnit,"semester"=>$sem,"status"=>1));
-                            $unitRegistrationDetails_1?$total_credits_classe += $unitRegistrationDetails_1->getCredits():0;
-                           // $totalCreditsCycle+=$unitRegistrationDetails_1->getCredits();
-                        }
-  
-                    }
-                    else
-                    {
-                        
-                        ($this->checkIsCurrentClassSubject($datastring["classe"],$sem->getCode(),$course->getId(),$acadYr))?$student[$j][$course->getCodeUe()]=NULL:"";
-                    }
- 
-                    
-                } 
-                $student[$j]["Cr"] = $total_credits_classe;
-                $student[$j]["TCr"] = $total_credits_sem;
-                $student[$j]["CrV"] = $total_credits_valides_sem;
-                
-                //Calcul MPS
-                if(($total_credits_sem==0))
-                    $mps=0;
-                else
-                    $mps = round($mps/$total_credits_sem,2, PHP_ROUND_HALF_UP);
-                
-                $student[$j]["MPS"] = $mps;
-                //Calcul MPC
-                $studentsSemRegistration = $this->entityManager->getRepository(StudentSemRegistration::class)->findOneBy(array("student"=>$std,"semester"=>$sem));
-                if($studentsSemRegistration)
-                { 
-                    $classe_1 = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
+            $registeredStd = $em->getRepository(AllYearsRegisteredStudentView::class)
+                ->findBy(['class' => $datastring['classe'], 'acadYrId' => $acadYr->getId()]);
 
-                    $total_credits_valides_cycle += $studentsSemRegistration->getNbCredtisCapitalizedPrevious();
-                    
-                    $studentsSemRegistration->setMpsCurrentSem($mps);
-                    $studentsSemRegistration->setTotalCreditRegisteredCurrentSem($total_credits_sem);
-                    $studentsSemRegistration->setTotalCreditRegisteredCurrentClass($total_credits_classe);
-                    $studentsSemRegistration->setNbCreditsCapitalizedCurrentSem($total_credits_valides_cycle);
-                    
+            $classe = $em->getRepository(ClassOfStudy::class)->findOneByCode($datastring['classe']);
+            $sem    = $em->getRepository(Semester::class)->find($datastring['sem']);
 
-                   
-                    //Number of time student has spent in the current cycle
-                    //$sem_rank_mpc = $this->computeSemRanking($sem_rank);
-                        
-                    $sem_rank_mpc = $studentsSemRegistration->getCountingSemRegistration();
-                    
-                                     
-                    $creditRegisteredCycle = $studentsSemRegistration->getTotalCreditRegisteredPreviousCycle()+$total_credits_sem-$this->getStudentBacklogsMarks($std, $sem, $classe,$acadYr);
-                    
-                    $totalCreditsCycle = $studentsSemRegistration->getTotalCreditsCyclePreviousYear();
-                    $totalCreditsCycle+=$this->totalCreditPerSem($classe_1->getCode(),$sem->getCode(),$acadYr);
-                  
-                    if($value->getIsStudentRepeating()==1)
-                    {
-                        
-                        $creditRegisteredCycle = $studentsSemRegistration->getTotalCreditRegisteredPreviousCycle();
-                        $totalCreditsCycle = $studentsSemRegistration->getTotalCreditsCyclePreviousYear();
-                        
-                        //$creditRegisteredCycle = $studentsSemRegistration->getNbCredtisCapitalizedPrevious()+$total_credits_sem;
-                    }
-                   // elseif($value->getIsStudentRepeating()==1 && $sem_rank%2==0) $creditRegisteredCycle = $studentsSemRegistration->getTotalCreditRegisteredPreviousCycle()+$total_credits_sem;
-  
-                    $studentsSemRegistration->setTotalCreditRegisteredCurrentCycle($creditRegisteredCycle);
-                   
-                    //MPC calculation
-                    
-                    //Get the semester rank
-                    
-                    //$total_credits_cycle = $this->computeSemRanking($sem_rank)*30;
-                    //
-                    $total_credits_cycle = $totalCreditsCycle; 
-                    
-                    
-                   
+            $currentYrCourses    = $this->findCourses($classe->getStudyLevel(), $classe->getDegree()->getCode(), $acadYr);
+            $totalCredits        = $this->totalCreditsPerCycle($classe->getCode(), $sem, $acadYr);
+            $totalCreditsPerYear = $this->totalCreditsPerYear($classe, $acadYr);
 
-                    
-                    if($sem_rank_mpc==0) return new JsonModel([
-                        ["ERROR_DIVISION_PAR_0_SEM_RANK"=>$std->getMatricule()]
-                            ]);
-                    
-                    $mpc = ($studentsSemRegistration->getMpcPrevious()*($sem_rank_mpc-1)+$mps)/$sem_rank_mpc;
-                    if(($datastring["classe"]=="MED7")&&($sem->getRanking()==13))
-                    {
-                        $total_credits_cycle = ($this->computeSemRanking($sem_rank-1))*30;
-                        $mpc = $studentsSemRegistration->getMpcPrevious();
-                    
-                    }
-                    
-                    $mpc = round($mpc,2, PHP_ROUND_HALF_UP);
-                    $studentsSemRegistration->setMpcCurrentSem($mpc);
-                    $studentsSemRegistration->setAcademicProfile($this->computeMention($mpc));
-                    $studentsSemRegistration->setNbCreditsCapitalizedCurrentSem($total_credits_valides_sem);
-                    if($creditRegisteredCycle==0)
-                        $studentsSemRegistration->setValidationPercentage(0);
-                    else
-                        $studentsSemRegistration->setValidationPercentage(round(($total_credits_valides_cycle/$total_credits_cycle)*100,1, PHP_ROUND_HALF_UP));
-                    //After calculating MPC, get it register to the next sem 
-                    $year = $this->entityManager->getRepository(AcademicYear::class)->findOneBy(array("isDefault"=>1));
-                    //This block of instructions is executed only for the 1rst semster of a year
-                    if($sem_rank%2<>0)
-                    {
-                        
- 
-                    
-                        $nextSem = $this->entityManager->getRepository(Semester::class)->findOneBy(array("academicYear"=>$acadYr,"ranking"=>$sem_rank+1));
-                        $studentsNextSemRegistration = $this->entityManager->getRepository(StudentSemRegistration::class)->findOneBy(array("student"=>$std,"semester"=>$nextSem));
-                        //check if student is registered to the next sem before recording value
-                        $sem_rank_mpc++;
-                        $mpc = round($mpc,2, PHP_ROUND_HALF_UP); 
-                        if($studentsNextSemRegistration) 
-                        {   
-                            $studentsNextSemRegistration->setMpcPrevious($mpc);
-                            $studentsNextSemRegistration->setSemester($nextSem);
-                            $studentsNextSemRegistration->setNbCreditsCapitalizedPreviousSem($total_credits_valides_sem);                            
-                            $studentsNextSemRegistration->setNbCredtisCapitalizedPrevious($total_credits_valides_cycle);
-                            $studentsNextSemRegistration->setTotalCreditRegisteredPreviousSem($total_credits_sem);
-                            $studentsNextSemRegistration->setTotalCreditRegisteredPreviousCycle($creditRegisteredCycle);
-                            $studentsNextSemRegistration->setTotalCreditsCyclePreviousYear($total_credits_cycle);                        
-                            $studentsNextSemRegistration->setCountingSemRegistration($sem_rank_mpc);
-                            $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
-                            $studentsNextSemRegistration->setTotalCreditsCurrentClass($totalCreditsPerYear);
-                            $this->entityManager->flush();                             
-                        }else{ 
-                            $studentsNextSemRegistration = new StudentSemRegistration();
-                            $studentsNextSemRegistration->setStudent($std);
-                            $studentsNextSemRegistration->setMpcPrevious($mpc);
-                            $studentsNextSemRegistration->setSemester($nextSem);
-                            $studentsNextSemRegistration->setNbCreditsCapitalizedPreviousSem($total_credits_valides_sem);
-                            $studentsNextSemRegistration->setNbCredtisCapitalizedPrevious($total_credits_valides_cycle);
-                            $studentsNextSemRegistration->setTotalCreditRegisteredPreviousSem($total_credits_sem);
-                            $studentsNextSemRegistration->setTotalCreditRegisteredPreviousCycle($creditRegisteredCycle);
-                            $studentsNextSemRegistration->setTotalCreditsCyclePreviousYear($total_credits_cycle);
-                            $studentsNextSemRegistration->setCountingSemRegistration($sem_rank_mpc);
-                            $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
-                            $studentsNextSemRegistration->setTotalCreditsCurrentClass($totalCreditsPerYear);
-                            
-                            $this->entityManager->persist($studentsNextSemRegistration);
+            $studyLevel   = $classe->getStudyLevel();
+            $sem_rank     = $sem->getRanking();
+            $isOddSem     = $sem_rank % 2 != 0;
+            $specialDelib = ($datastring['isSpecialDelibAllow'] ?? 0) == 1;
 
-                        }
-                    }
-                    $students[$j]["MPC"] = $mpc; 
-                }
-                    $classe = $this->entityManager->getRepository(ClassOfStudy::class)->findOneByCode($datastring["classe"]);
-                    $ratioFailed = 1;
-                    
-                    if($sem_rank%2==0)
-                    {
- 
-                        //$ratio = $this->totalCreditsSucceed($std, $classe)/$this->totalCreditsPerYear($classe);
-                        if($total_credits_cycle == 0) $ratio = 0;
-                        else $ratio = $total_credits_valides_cycle/$total_credits_cycle;
-                        $ratioFailed = $this->totalCreditsFailed($std,$classe,$acadYr,$grades)/$totalCreditsPerYear ;
-                        if($value->getIsStudentRepeating()==1)
-                        {
-                            $ratioFailed = $this->totalCreditsFailed($std,$classe,$acadYr,$grades)/$totalCreditsPerYear ;
-                            $ratio = ($totalCreditsPerYear-$this->totalCreditsFailed($std,$classe,$acadYr,$grades))/$totalCreditsPerYear;
-                        }
-                        if($total_credits_cycle == 0) $ratio = 0; 
-                        else $ratio = $total_credits_valides_cycle/$total_credits_cycle;
-                        $stdAdminRegistration = $this->entityManager->getRepository(AdminRegistration::class)->findOneBy(array("student"=>$std,"academicYear"=>$acadYr));
-                     
-                        $stdAdminRegistration->setDecision("ADM");
-                        
-                       
-                        switch ($studyLevel)
-                        {
-                            case 1:
-                                
-                                if(!$this->isCompulsorySubjectCleared($std,$classe,$grades,$acadYr)){  
-                                $stdAdminRegistration->setDecision("AJR");}
-                                //elseif(($datastring["isSpecialDelibAllow"]==1)&&($this->isSpecialDelibAllow($std,$classe,$datastring["nbreUeDelibSpecial"],$acadYr,$grades)))
-                                //   $stdAdminRegistration->setDecision("ADM");
-                                //elseif(($ratioFailed <= 0.5))
-                                    //$stdAdminRegistration->setDecision("ADM");                                
-                                elseif($ratio < 0.5)
-                                    $stdAdminRegistration->setDecision("AJR");
+            // =====================================================================
+            // 1. Values that are identical for every student: compute ONCE
+            // =====================================================================
+            $totalCreditsCurrentSem = $this->totalCreditPerSem($classe->getCode(), $sem->getCode(), $acadYr);
 
-                                break;
-                            case 2: 
-                                //check backlog if tere is a single backlog the failed
-                                if(!$this->isCompulsorySubjectCleared($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");
-                               // elseif(($datastring["isSpecialDelibAllow"]==1)&&($this->isSpecialDelibAllow($std,$classe,$datastring["nbreUeDelibSpecial"],$acadYr,$grades)))
-                                //   $stdAdminRegistration->setDecision("ADM");
-                                //check backlog if there is a single backlog the failed
-                                elseif($this->isBacklogAvailable($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");                               
-                                elseif($total_credits_cycle-$total_credits_valides_cycle>30)
-                                        $stdAdminRegistration->setDecision("AJR");                               
-                               // elseif($ratioFailed <= 0.5)
-                                 //   $stdAdminRegistration->setDecision("ADM");                                
-                                elseif($ratio < 0.5)
-                                    $stdAdminRegistration->setDecision("AJR");
+            $nextSem = $isOddSem
+                ? $em->getRepository(Semester::class)->findOneBy(['academicYear' => $acadYr, 'ranking' => $sem_rank + 1])
+                : null;
 
+            $creditRepo = $em->getRepository(ClassOfStudyHasSemester::class);
+            $classCache = [$classe->getCode() => $classe];
+            $courseInfo = [];
 
-                                break;
-                            case 3:
-                                //check backlog if tere is a single backlog the failed
-                                if($this->isBacklogAvailable($std,$classe,$grades,$acadYr)) 
-                                    $stdAdminRegistration->setDecision("AJR");
-                                //elseif(($ratioFailed <= 0))
-                                //<    $stdAdminRegistration->setDecision("ADM");
-                                elseif($ratio < 1)
-                                    $stdAdminRegistration->setDecision("AJR");
-                                
-                                
-
-                                break; 
-                            case 4: 
-                                
-                                //if($ratioFailed <= 0.40)
-                                   // $stdAdminRegistration->setDecision("ADM");                                
- 
-                                if(!$this->isCompulsorySubjectCleared($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");
-                                elseif(($datastring["isSpecialDelibAllow"]==1)&&($this->isSpecialDelibAllow($std,$classe,$datastring["nbreUeDelibSpecial"],$acadYr,$grades)))
-                                   $stdAdminRegistration->setDecision("ADM");                                
-                               elseif($ratio < 0.6)
-                                    $stdAdminRegistration->setDecision("AJR");
-                                break;
-                            case 5:
-                                if(!$this->isCompulsorySubjectCleared($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");
-                                elseif(($datastring["isSpecialDelibAllow"]==1)&&($this->isSpecialDelibAllow($std,$classe,$datastring["nbreUeDelibSpecial"],$acadYr,$grades)))
-                                   $stdAdminRegistration->setDecision("ADM");
-                                //check backlog if there is a single backlog the failed
-                                elseif($this->isBacklogAvailable($std,$classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");
-                                //elseif(($ratioFailed <= 0))
-                                //    $stdAdminRegistration->setDecision("ADM");
-                                elseif($ratio < 1)
-                                    $stdAdminRegistration->setDecision("AJR");
-                                break;
-                           case 6:
-                                //check backlog if tere is a single backlog the failed
-                                
-                                if($this->isBacklogAvailable($student, $classe,$grades,$acadYr))
-                                    $stdAdminRegistration->setDecision("AJR");
-                                //elseif(($ratioFailed <= 0))
-                                //    $stdAdminRegistration->setDecision("ADM");
-                                elseif($ratio < 1)
-                                    $stdAdminRegistration->setDecision("AJR");
-                                break;                                
-                                
-                        }
-                        //Allowing special delib to all classes
-                        if(($datastring["isSpecialDelibAllow"]==1)&&($this->isSpecialDelibAllow($std,$classe,$datastring["nbreUeDelibSpecial"],$acadYr,$grades)))
-                            $stdAdminRegistration->setDecision("ADM");                        
-                        
-                    } 
-                    
-                $j++;
+        foreach ($currentYrCourses as $course) 
+        {
+            if ($sem_rank % 2 != $course->getSemRanking() % 2
+                || !$this->checkIscurrentYearSem($course->getSemId(), $acadYr)) {
+                continue;
             }
+
+            $sem_1        = $em->getRepository(Semester::class)->find($course->getSemId());
+            $teachingUnit = $em->getRepository(TeachingUnit::class)->find($course->getTeachingUnitId());
+
+            $code = $course->getClasse();
+            $classCache[$code] ??= $em->getRepository(ClassOfStudy::class)->findOneByCode($code);
+            $courseClass = $classCache[$code];
+
+            $details = $creditRepo->findOneBy([
+                'classOfStudy' => $courseClass,
+                'teachingUnit' => $teachingUnit,
+                'semester'     => $sem_1,
+                'status'       => 1,
+            ]);
+
+            $isCurrentClassSubject = $this->checkIsCurrentClassSubject(
+                $datastring['classe'], $sem->getCode(), $course->getId(), $acadYr
+            );
+
+            $classCredits = 0;
+            if ($isCurrentClassSubject) {
+                $d1 = $creditRepo->findOneBy([
+                    'classOfStudy' => $classe,
+                    'teachingUnit' => $teachingUnit,
+                    'semester'     => $sem,
+                    'status'       => 1,
+                ]);
+                $classCredits = $d1 ? $d1->getCredits() : 0;
+            }
+
+            $courseInfo[] = [
+                'tuId'                  => $teachingUnit->getId(),
+                'semId'                 => $sem_1->getId(),
+                'codeUe'                => $course->getCodeUe(),
+                'credits'               => $details ? $details->getCredits() : 0, // FIX: was not reset when missing
+                'grades'                => $courseClass->getCycle()->getCycleLevel() <= 1
+                                            ? ['F', 'E', 'D', 'D+', 'C-', null]
+                                            : ['F', 'E', 'D', 'D+', 'C-', 'C', 'C+', null],
+                'isCurrentClassSubject' => $isCurrentClassSubject,
+                'classCredits'          => $classCredits,
+            ];
+        }
+
+        // =====================================================================
+        // 2. Load all per-student data in a few bulk queries
+        // =====================================================================
+        $studentIds = array_values(array_unique(array_map(fn ($v) => $v->getStudentId(), $registeredStd)));
+
+        $students = [];
+        foreach ($em->getRepository(Student::class)->findBy(['id' => $studentIds]) as $s) {
+            $students[$s->getId()] = $s;
+        }
+
+        // All unit registrations for all students and courses, in ONE query.
+        // Keyed "studentId-teachingUnitId-semesterId", keeping the highest noteFinal.
+        $unitRegs = [];
+        if ($courseInfo && $studentIds) {
+            $rows = $em->createQueryBuilder()
+                ->select('ur')
+                ->from(UnitRegistration::class, 'ur')
+                ->where('ur.student IN (:students)')
+                ->andWhere('ur.teachingUnit IN (:tus)')
+                ->andWhere('ur.semester IN (:sems)')
+                ->andWhere("(ur.subject IS NULL OR ur.subject = ' ')")
+                ->orderBy('ur.noteFinal', 'DESC')
+                ->setParameter('students', $studentIds)
+                ->setParameter('tus', array_values(array_unique(array_column($courseInfo, 'tuId'))))
+                ->setParameter('sems', array_values(array_unique(array_column($courseInfo, 'semId'))))
+                ->getQuery()
+                ->getResult();
+
+            foreach ($rows as $ur) {
+                $key = $ur->getStudent()->getId() . '-' . $ur->getTeachingUnit()->getId() . '-' . $ur->getSemester()->getId();
+                $unitRegs[$key] ??= $ur; // first row = highest noteFinal
+            }
+        }
+
+        $indexByStudent = function (array $rows): array {
+            $out = [];
+            foreach ($rows as $r) {
+                $out[$r->getStudent()->getId()] = $r;
+            }
+            return $out;
+        };
+
+        $semRegs = $indexByStudent(
+            $em->getRepository(StudentSemRegistration::class)->findBy(['student' => $studentIds, 'semester' => $sem])
+        );
+
+        $nextSemRegs = $nextSem
+            ? $indexByStudent($em->getRepository(StudentSemRegistration::class)->findBy(['student' => $studentIds, 'semester' => $nextSem]))
+            : [];
+
+        $adminRegs = !$isOddSem
+            ? $indexByStudent($em->getRepository(AdminRegistration::class)->findBy(['student' => $studentIds, 'academicYear' => $acadYr]))
+            : [];
+
+        // =====================================================================
+        // 3. Per-student computation: no more queries inside the course loop
+        // =====================================================================
+        $hydrator = new ReflectionHydrator();
+        $student  = [];
+        $grades   = [];
+        $j        = 0;
+
+        foreach ($registeredStd as $key => $value) {
+            $registeredStd[$key] = $hydrator->extract($value);
+
+            $std = $students[$value->getStudentId()] ?? null;
+            if (!$std) {
+                continue;
+            }
+            $stdId = $std->getId();
+
+            $student[$j]['matricule'] = $value->getMatricule();
+
+            $total_credits_sem           = 0;
+            $total_credits_classe        = 0;
+            $total_credits_cycle         = 0;
+            $total_credits_valides_cycle = 0;
+            $total_credits_valides_sem   = 0;
+            $mps                         = 0;
+
+            foreach ($courseInfo as $c) {
+                $ur = $unitRegs[$stdId . '-' . $c['tuId'] . '-' . $c['semId']] ?? null;
+
+                if (!$ur) {
+                    if ($c['isCurrentClassSubject']) {
+                        $student[$j][$c['codeUe']] = null;
+                    }
+                    continue;
+                }
+
+                $credits            = $c['credits'];
+                $total_credits_sem += $credits;
+                $mps               += $credits * $ur->getPoints();
+                $grades             = $c['grades'];
+
+                if (!in_array($ur->getGrade(), $grades)) {
+                    $total_credits_valides_cycle += $credits;
+                    $total_credits_valides_sem   += $credits;
+                }
+
+                if ($c['isCurrentClassSubject']) {
+                    $student[$j][$c['codeUe']] = $ur->getGrade();
+                    $total_credits_classe     += $c['classCredits'];
+                }
+            }
+
+            $student[$j]['Cr']  = $total_credits_classe;
+            $student[$j]['TCr'] = $total_credits_sem;
+            $student[$j]['CrV'] = $total_credits_valides_sem;
+
+            $mps = $total_credits_sem == 0 ? 0 : round($mps / $total_credits_sem, 2, PHP_ROUND_HALF_UP);
+            $student[$j]['MPS'] = $mps;
+
+            // ---------------- MPC ----------------
+            $ssr = $semRegs[$stdId] ?? null;
+            if ($ssr) {
+                $total_credits_valides_cycle += $ssr->getNbCredtisCapitalizedPrevious();
+
+                $ssr->setMpsCurrentSem($mps);
+                $ssr->setTotalCreditRegisteredCurrentSem($total_credits_sem);
+                $ssr->setTotalCreditRegisteredCurrentClass($total_credits_classe);
+                $ssr->setNbCreditsCapitalizedCurrentSem($total_credits_valides_cycle);
+
+                $sem_rank_mpc = $ssr->getCountingSemRegistration();
+
+                if ($value->getIsStudentRepeating() == 1) {
+                    // backlog marks are not needed for repeating students, so skip that query
+                    $creditRegisteredCycle = $ssr->getTotalCreditRegisteredPreviousCycle();
+                    $totalCreditsCycle     = $ssr->getTotalCreditsCyclePreviousYear();
+                } else {
+                    $creditRegisteredCycle = $ssr->getTotalCreditRegisteredPreviousCycle()
+                        + $total_credits_sem
+                        - $this->getStudentBacklogsMarks($std, $sem, $classe, $acadYr);
+                    $totalCreditsCycle = $ssr->getTotalCreditsCyclePreviousYear() + $totalCreditsCurrentSem;
+                }
+
+                $ssr->setTotalCreditRegisteredCurrentCycle($creditRegisteredCycle);
+                $total_credits_cycle = $totalCreditsCycle;
+
+                if ($sem_rank_mpc == 0) {
+                    $em->getConnection()->rollBack();
+                    return new JsonModel([['ERROR_DIVISION_PAR_0_SEM_RANK' => $std->getMatricule()]]);
+                }
+
+                $mpc = ($ssr->getMpcPrevious() * ($sem_rank_mpc - 1) + $mps) / $sem_rank_mpc;
+
+                if ($datastring['classe'] == 'MED7' && $sem_rank == 13) {
+                    $total_credits_cycle = $this->computeSemRanking($sem_rank - 1) * 30;
+                    $mpc = $ssr->getMpcPrevious();
+                }
+
+                $mpc = round($mpc, 2, PHP_ROUND_HALF_UP);
+                $ssr->setMpcCurrentSem($mpc);
+                $ssr->setAcademicProfile($this->computeMention($mpc));
+                $ssr->setNbCreditsCapitalizedCurrentSem($total_credits_valides_sem);
+                $ssr->setValidationPercentage(
+                    ($creditRegisteredCycle == 0 || $total_credits_cycle == 0) // FIX: avoid division by zero
+                        ? 0
+                        : round(($total_credits_valides_cycle / $total_credits_cycle) * 100, 1, PHP_ROUND_HALF_UP)
+                );
+
+                // First semester of the year: prepare the next semester registration
+                if ($isOddSem) {
+                    $sem_rank_mpc++;
+
+                    $next = $nextSemRegs[$stdId] ?? null;
+                    if (!$next) {
+                        $next = new StudentSemRegistration();
+                        $next->setStudent($std);
+                        $em->persist($next);
+                    }
+
+                    $next->setMpcPrevious($mpc);
+                    $next->setSemester($nextSem);
+                    $next->setNbCreditsCapitalizedPreviousSem($total_credits_valides_sem);
+                    $next->setNbCredtisCapitalizedPrevious($total_credits_valides_cycle);
+                    $next->setTotalCreditRegisteredPreviousSem($total_credits_sem);
+                    $next->setTotalCreditRegisteredPreviousCycle($creditRegisteredCycle);
+                    $next->setTotalCreditsCyclePreviousYear($total_credits_cycle);
+                    $next->setCountingSemRegistration($sem_rank_mpc);
+                    $next->setTotalCreditsCurrentClass($totalCreditsPerYear);
+                }
+
+                $student[$j]['MPC'] = $mpc; // FIX: was $students (typo), so MPC was never returned
+            }
+
+            // ---------------- Decision (second semester only) ----------------
+            if (!$isOddSem) {
+                $ratio = $total_credits_cycle == 0 ? 0 : $total_credits_valides_cycle / $total_credits_cycle;
+                $adm   = $adminRegs[$stdId] ?? null;
+
+                if ($adm) {
+                    $ajr = false;
+
+                    switch ($studyLevel) {
+                        case 1:
+                            $ajr = !$this->isCompulsorySubjectCleared($std, $classe, $grades, $acadYr)
+                                || $ratio < 0.5;
+                            break;
+                        case 2:
+                            $ajr = !$this->isCompulsorySubjectCleared($std, $classe, $grades, $acadYr)
+                                || $this->isBacklogAvailable($std, $classe, $grades, $acadYr)
+                                || ($total_credits_cycle - $total_credits_valides_cycle) > 30
+                                || $ratio < 0.5;
+                            break;
+                        case 3:
+                            $ajr = $this->isBacklogAvailable($std, $classe, $grades, $acadYr)
+                                || $ratio < 1;
+                            break;
+                        case 4:
+                            $ajr = !$this->isCompulsorySubjectCleared($std, $classe, $grades, $acadYr)
+                                || $ratio < 0.6;
+                            break;
+                        case 5:
+                            $ajr = !$this->isCompulsorySubjectCleared($std, $classe, $grades, $acadYr)
+                                || $this->isBacklogAvailable($std, $classe, $grades, $acadYr)
+                                || $ratio < 1;
+                            break;
+                        case 6:
+                            // FIX: was passing $student (the results array) instead of $std
+                            $ajr = $this->isBacklogAvailable($std, $classe, $grades, $acadYr)
+                                || $ratio < 1;
+                            break;
+                    }
+
+                    // Special deliberation overrides AJR for every level (same result as before,
+                    // but only evaluated when it can actually change the decision)
+                    if ($ajr && $specialDelib
+                        && $this->isSpecialDelibAllow($std, $classe, $datastring['nbreUeDelibSpecial'], $acadYr, $grades)) {
+                        $ajr = false;
+                    }
+
+                    $adm->setDecision($ajr ? 'AJR' : 'ADM');
+                }
+            }
+
+            $j++;
+        }
+            
+
             $this->entityManager->flush();
-
-
             $this->entityManager->getConnection()->commit();
             
             //$output = json_encode($output,$depth=1000000); 
@@ -826,7 +814,10 @@ class IndexController extends AbstractActionController
             return $output;       }
         catch(Exception $e)
         {
-           $this->entityManager->getConnection()->rollBack();
+            if ($conn->isTransactionActive()) {
+                $conn->rollBack(); 
+            }
+           
             throw $e;
             
         }

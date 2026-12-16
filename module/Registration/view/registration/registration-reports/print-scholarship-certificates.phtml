@@ -1,297 +1,296 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
 //============================================================+
-// File name   : example_048.php
-// Begin       : 2009-03-20
-// Last Update : 2013-05-14
-//
-// Description : Example 048 for TCPDF class
-//               HTML tables and table headers
-//
-// Author: Nicola Asuni
-//
-// (c) Copyright:
-//               Nicola Asuni
-//               Tecnick.com LTD
-//               www.tecnick.com
-//               info@tecnick.com
+// Certificat de scolarité / School attendance certificate (TCPDF)
+// Same structure as before: header, banner, bilingual certificate text,
+// "Bangangté, le …" + signature in the footer. One page per student.
 //============================================================+
 
-/**
- * Creates an example PDF TEST document using TCPDF
- * @package com.tecnick.tcpdf
- * @abstract TCPDF - Example: HTML tables and table headers
- * @author Nicola Asuni
- * @since 2009-03-20
- */
+if (!class_exists('PDF')) {
+    class PDF extends TCPDF
+    {
+        public $faculty;
+        public $facultyCode;
+        public $filiere;
+        public $personOnChargeOfFaculty;
 
-class PDF extends TCPDF {
-    //
-    // This class extends FPDF so we may customize the header and footer
-    // of the PDFs that are created
-    //
-   //Page header
-    public $faculty;
-    
-    public $facultyCode;
-    public $filiere;
-    public $personOnChargeOfFaculty;
-    
-    public function Header() {
-        // Logo
-        
-        $headertext='';
-        $image_file = K_PATH_IMAGES.'logo.gif';
-        $this->Image($image_file,'', '', PDF_HEADER_LOGO_WIDTH,'', 'GIF', '', 'T', false, 300, 'L', false, false, 0, false, false, false);
-        // Set font
-        $this->SetFont('coopbl', '', 10);
-        $this->SetX(15);
-        $this->SetY(10);
-        $this->SetX(-90);
-        $this->Cell(75,PDF_MARGIN_LEFT, 'Université des Montagnes', 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        $this->SetY(15);
-        $this->SetFont('arialce', '', 10);
-        $this->SetX(-90);
-        $this->Cell(75,25,$this->faculty, 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        $this->SetY(20);
-        $this->SetX(-90);
-        $this->Cell(75,25,$this->filiere, 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        // Title
-        $this->SetY(25);
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        
+        public function Header()
+        {
+            $this->Image(K_PATH_IMAGES . 'logo.gif', '', '', PDF_HEADER_LOGO_WIDTH, '', 'GIF', '', 'T', false, 300, 'L', false, false, 0, false, false, false);
+
+            $this->SetTextColor(25, 25, 112);                 // #191970, same navy as the banner
+            $this->SetFont('coopbl', '', 11);
+            $this->SetXY(-95, 9);
+            $this->Cell(80, 6, 'Université des Montagnes', 0, 1, 'C');
+
+            $this->SetTextColor(60, 60, 60);
+            $this->SetFont('arialce', '', 9.5);
+            $this->SetX(-95);
+            $this->Cell(80, 5, $this->faculty, 0, 1, 'C');
+            $this->SetX(-95);
+            $this->Cell(80, 5, $this->filiere, 0, 1, 'C');
+
+            // Thin rule under the header (faster and sharper than writeHTML('<hr>'))
+            $m = $this->getMargins();
+            $this->SetDrawColor(143, 188, 143);               // #8FBC8F, same green as the banner
+            $this->SetLineWidth(0.5);
+            $this->Line($m['left'], 27, $this->getPageWidth() - $m['right'], 27);
+            $this->SetTextColor(0, 0, 0);
+        }
+
+        public function Footer()
+        {
+            $m     = $this->getMargins();
+            $left  = $m['left'];
+            $right = $this->getPageWidth() - $m['right'];
+
+            // Place, date and signature
+            $this->SetTextColor(0, 0, 0);
+            $this->SetFont('garamond', 'I', 11);
+            $this->SetY(-75);
+            $this->Cell(0, 6, 'Bangangté, le ________________________', 0, 1, 'C');
+            $this->SetFont('garamond', 'B', 11);
+            $this->SetY(-66);
+            $this->Cell(0, 6, ($this->facultyCode == 'IEASSM') ? 'Le Directeur' : 'Le Doyen / Le Vice-Doyen', 0, 1, 'C');
+
+            // Brand line
+            $this->SetDrawColor(200, 200, 200);
+            $this->SetLineWidth(0.2);
+            $this->Line($left, $this->getPageHeight() - 16, $right, $this->getPageHeight() - 16);
+            $this->SetY(-15);
+            $this->SetFont('helvetica', 'I', 6);
+            $this->SetTextColor(130, 130, 130);
+            $this->Cell(0, 5, 'Report generated with UdMAcademy 2.0 By WTECH (' . date('d-m-Y H:i') . ')', 0, 0, 'C');
+            $this->SetTextColor(0, 0, 0);
+        }
     }
-    function Footer() {
-        $footertext='Report generated with UdMAcademy 2.0 By WTECH (' . date("d-m-Y H:i") . ')';
-        // Position at 15 mm from bottom
-        $this->SetY(-15);
-        $this->SetFont('helvetica', 'I', 5);
-        // Page number
-         
-       // $this->Cell(0, 5, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        //$this->writeHTML($footertext, false, true, false, true);
-        $this->Cell(0, 5, $footertext, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        
-        $this->SetY(-20);
-        $this->SetFont('freesans','I',8);
-        $this->SetTextColor(34,68,136);
-        //$this->Cell(0, 5, 'BP 208-Bangangté Cameroun  Tél. : (237) 243 02 51 41  E-mail : info@udm.aed-cm.org    Site web :  www.udm.aed-cm.org', 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $this->SetTextColor(0,0,0);
-        $this->SetFont('garamond','I',10);
-        $this->SetY(-75);
-        $this->Cell(0, 5, 'Bangangté, le ________________________ ', 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        $this->SetFont('garamond','',10);
-        $this->SetY(-50);
-        if($this->facultyCode=="IEASSM")
-            $this->Cell(0, 5, 'Le Directeur', 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        else $this->Cell(0, 5, 'Le Doyen/Le Vice Doyen', 0, false, 'C', 0, '', 0, false, 'M', 'M');
-        $this->SetY(-25);
-        //$this->Cell(0, 5, $this->personOnChargeOfFaculty, 0, false, 'C', 0, '', 0, false, 'M', 'M');        
-    }  // end of the Footer function
 }
 
-// create new PDF document
-$pdf = new PDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+$e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 
-// set document information
-$pdf->SetCreator(PDF_CREATOR);
-$pdf->SetAuthor('Parfait Pascal Wangun');
-$pdf->SetTitle('Universté des Montagnes');
-$pdf->SetSubject('TCPDF Tutorial');
-$pdf->SetKeywords('TCPDF, PDF, pv , test, guide');
-
-
-// set default header data
-$image_file = "logo.gif";
-$pdf->faculty = $this->faculty;
-$pdf->facultyCode = $this->facultyCode;
-$pdf->personOnChargeOfFaculty = $this->personOnChargeOfFaculty;
-$pdf->filiere = $this->filiere;
-
-//$pdf->SetHeaderData("logo.gif", PDF_HEADER_LOGO_WIDTH, 'Universté des Montagnes', $this->faculty."\n".$this->filiere."\n".$this->acadYr."\n".$this->semestre);
-//$pdf->Image($image_file, 10, 10, 15, '', 'JPG', '', 'T', false, 300, 'R', false, false, 0,     false, false, false);
-// set header and footer fonts
-
-$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP+5, PDF_MARGIN_RIGHT);
-$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM+5);
-
-// set image scale factor
-$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-// set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
-    $pdf->setLanguageArray($l);
-}
+// One file name, used for saving and for the <embed>
+// FIX: the name contained the seconds and was computed twice, so the dialog almost always showed a missing file
+$fileName = preg_replace('/\s+/', '', 'CertificatScolarite' . $this->classe . $this->semestre) . '-' . date('d-m-Y-H-i-s') . '.pdf';
+$filePath = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/impressions/' . $fileName;
 
 // ---------------------------------------------------------
-// add a page
-foreach($this->students as $student)
-{
-$pdf->startPageGroup(); 
-$pdf->AddPage('P','A4');
+// Document
+// ---------------------------------------------------------
+$pdf = new PDF('P', PDF_UNIT, 'A4', true, 'UTF-8', false);
+$pdf->SetCreator(PDF_CREATOR);
+$pdf->SetAuthor('W-TECH');
+$pdf->SetTitle('Université des Montagnes - Certificat de scolarité');   // FIX: "Universté"
+$pdf->SetSubject('Certificat de scolarité');
 
-$pdf->setFont("coopbl",'',16);    
-$stud = $student["student"];
-$html = <<<EOD
-       
-    <div style="width:100%; text-align:center; background-color:#8FBC8F; color:#191970;">CERTIFICAT DE SCOLARITE <br>
-        <span style="font-family:helvetica; font-size: 18px; font-style:I; color: #DC143C;" >SCHOOL ATTENDANCE CERTIFICATE</span>
-    </div>
-EOD;
+$pdf->faculty                 = $this->faculty;
+$pdf->facultyCode             = $this->facultyCode;
+$pdf->personOnChargeOfFaculty = $this->personOnChargeOfFaculty;
+$pdf->filiere                 = $this->filiere;
 
-$pdf->writeHTML($html, true, false,true, false, 'c'); 
+$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
+$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP + 5, PDF_MARGIN_RIGHT);
+$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
+$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
+$pdf->SetAutoPageBreak(true, 80);   // keep the text above the signature block in the footer
+$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
-$pdf->SetFont('arialunicodems', '',12);
+$headOfFaculty = ($this->facultyCode == 'IEASSM')
+    ? ['Le Directeur de', 'The Director of the']
+    : ['Le Doyen de', 'The Dean of the'];   // FIX: IEASSM certificates said "Le doyen" while the signature said "Le Directeur"
 
-$text = '    <table  >
-        <tr><td colspan="4" style=" text-align:center; ">A qui de droit<br> 
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>To whom it may concern</i></span><br>
-        Num Ref:'. $student["referenceNumber"].'</td></tr>
-        
-        <tr><td colspan="4"><br></td></tr>
-        
-        <tr><td colspan="4">Le doyen de:   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'.$this->faculty.'<br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>The Dean of the: 
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'.$this->faculty.'</i></span></td>
-        </tr>
-        
-        <tr style=" margin:0px;"><td colspan="2">certifie que l\'étudiant(e): <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>certifies that the student"</i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$student["nom"].' '.$student["prenom"].'</span></td></tr>
+// Styles (same fonts as your original: Arial Unicode MS for French, Garamond for English and values)
+// No bold on these two fonts: they have no bold file, and fake bold breaks TCPDF's centering.
+$css = '<style>
+    .fr  { font-family: arialunicodems; font-size: 11pt; color: #222222; }
+    .en  { font-family: garamond; font-size: 10.5pt; font-style: italic; color: #6B6B6B; }
+    .val { font-family: garamond; font-size: 12.5pt; color: #191970; }
+    td.l { border-bottom: 0.5px solid #D5DBE3; }
+    td.v { border-bottom: 0.5px solid #D5DBE3; }
+</style>';
 
-        <tr style=" margin:0px;"><td colspan="2">matricule n° : <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>student ID: </i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$student["matricule"].'</span></td></tr>
-            
-        <tr style=" margin:0px;"><td colspan="2">né(e) le : <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>born on: </i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$student["dateOfBirth"].'</span></td></tr>
-            
-        <tr style=" margin:0px;"><td colspan="2">à : <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>at: </i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$student["bornAt"].'</span></td></tr>
-        
-        <tr style=" margin:0px;"><td colspan="2">est inscrit pour l\'année académique : <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>is registered for the academic year: </i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$this->acadYrCode.'</span></td></tr>
-            
-        <tr style=" margin:0px;"><td >au niveau : <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>at study level: </i></span></td>
-        <td colspan=><span > '.$this->niveauEtude.'</span></td>
-        <td colspan="3">de :  '.$this->diplome.' <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>of: </i></span></td></tr>
-            
-        <tr style=" margin:0px;"><td >de la filière : <br>
-        <span colspan="2" style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>in the field of study: </i></span></td>
-        <td colspan="2"><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$this->filiere.'</span></td>
-      </tr>
-      
-        <tr style=" margin:0px;"><td >spécialité: <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>speciality: </i></span></td>
-        <td colspan=><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> </span></td>
-        <td >Option: <br>
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>option: </i></span></td>
-        <td colspan=><span style=" margin: 0px;  font-family:garamond; font-size: 12px;"> '.$this->option.'</span></td></tr>
-            
+// Your layout as ONE flat table, full width, same margins on both sides (centered under the banner):
+//   | 6% | label 26% | value 20% | label 18% | value 24% | 6% |  = 100%
+// A row with one label/value uses the label column + colspan="3" for the value.
+// A row with two pairs (Niveau / De, Spécialité / Option) uses the 4 middle columns.
+$W = ['side' => '6%', 'l1' => '26%', 'v1' => '20%', 'l2' => '18%', 'v2' => '24%'];
 
-        
-        <tr><td colspan="4" >en foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.  <br> 
-        <span style=" margin: 0px;  font-family:garamond; font-size: 12px;"><i>the present certificate is therefore issued to
-        him/her to serve with all the rights and privileges thereonto appartaining.</i></span></td></tr>
-        
-    </table>';
+$lbl = function ($fr, $en) {
+    return '<span class="fr">' . $fr . '</span><br /><span class="en">' . $en . '</span>';
+};
+$val = function ($v) use ($e) {
+    return '<span class="val">' . (($v !== '' && $v !== null) ? $e($v) : '&nbsp;') . '</span>';
+};
 
-$html = <<<EOD
-       
-    <table><tr><td style="width:10%"></td><td style="width:90%">$text</td><td style="width:10%"></td></tr></table>
-EOD;
+// one label + one value
+$row1 = function ($fr, $en, $v) use ($W, $lbl, $val) {
+    return '<tr><td width="' . $W['side'] . '"></td>'
+         . '<td width="' . $W['l1'] . '" class="l">' . $lbl($fr, $en) . '</td>'
+         . '<td width="62%" colspan="3" class="v">' . $val($v) . '</td>'
+         . '<td width="' . $W['side'] . '"></td></tr>';
+};
 
-$pdf->writeHTML($html, true, false,true, false, 'c'); 
+// two labels + two values on the same line
+$row2 = function ($fr1, $en1, $v1, $fr2, $en2, $v2) use ($W, $lbl, $val) {
+    return '<tr><td width="' . $W['side'] . '"></td>'
+         . '<td width="' . $W['l1'] . '" class="l">' . $lbl($fr1, $en1) . '</td>'
+         . '<td width="' . $W['v1'] . '" class="v">' . $val($v1) . '</td>'
+         . '<td width="' . $W['l2'] . '" class="l">' . $lbl($fr2, $en2) . '</td>'
+         . '<td width="' . $W['v2'] . '" class="v">' . $val($v2) . '</td>'
+         . '<td width="' . $W['side'] . '"></td></tr>';
+};
 
-$pdf->SetFont('garamond', '', 8);
+// a sentence across the 4 middle columns
+$para = function ($inner) use ($W) {
+    return '<tr><td width="' . $W['side'] . '"></td>'
+         . '<td width="88%" colspan="4" align="center" style="text-align: center;">' . $inner . '</td>'
+         . '<td width="' . $W['side'] . '"></td></tr>';
+};
 
-$etud ='<tr><td colspan="3">N° Matricule/<i>Registration Number</i> :</td><td>'.$stud["matricule"].'</td><td colspan="2"></td><td colspan="3" >N°REF :</td></tr>';
-$etud.='<tr><td colspan="3">Nom(s) et Prénom(s)/<i>Name and surname</i> :</td><td colspan="4">'.$stud["nom"].' '.$stud["prenom"].'</td></tr>';
-$etud .='<tr><td colspan="3">Né(e) le/<i>Born on</i> :</td><td>'.$stud["dateOfBirth"].'</td><td>à/<i>at</i> :</td><td colspan="2">'.$stud["bornAt"].'</td><td></td></tr>';
-$etud .='<tr><td >Option/<i>Series</i> :</td><td colspan="3"> '.$this->diplome.' </td><td>Niveau/<i>Level</i> : '.$this->studyLevel.'</td><td></td><td colspan="3">Année Académique/<i>Academic Year</i> : '.$this->acadYrCode.' </td></tr>';
-$etud = '<table>'.$etud.'</table>';
+// ---------------------------------------------------------
+// One certificate per student
+// ---------------------------------------------------------
+foreach (($this->students ?: []) as $student) {
+    $pdf->startPageGroup();
+    $pdf->AddPage('P', 'A4');
 
-$etud = <<<EOD
-    $etud
-EOD;
-//$pdf->writeHTML($etud, true, false,true, false, 'c');
+    // ---- Banner + "À qui de droit" + reference number
+    // Drawn with TCPDF cells (not HTML): every line uses the full width between the
+    // page margins and align 'C', so all of them share exactly the same center.
+    $m = $pdf->getMargins();
+    $pdf->SetX($m['left']);
 
+    // ---- "CERTIFICAT DE SCOLARITÉ" box (same fonts and colors, new look)
+    //  - rounded green panel framed by a navy border
+    //  - a thin white inner frame, like an official certificate
+    //  - the English subtitle flanked by two short navy rules
+    $bx = $m['left'];
+    $bw = $pdf->getPageWidth() - $m['left'] - $m['right'];
+    $by = $pdf->GetY();
+    $bh = 18;                                          // box height (mm)
 
+    // Panel + outer frame: sage green panel with a thin, soft green border
+    $pdf->SetLineStyle(['width' => 0.3, 'color' => [183, 211, 186]]);        // #B7D3BA
+    $pdf->SetFillColor(220, 235, 221);                                        // #DCEBDD
+    $pdf->RoundedRect($bx, $by, $bw, $bh, 3, '1111', 'DF');
+
+    // Very thin white inner frame (1.4 mm inside)
+    $pdf->SetLineStyle(['width' => 0.3, 'color' => [255, 255, 255]]);        // #FFFFFF
+    $pdf->RoundedRect($bx + 1.4, $by + 1.4, $bw - 2.8, $bh - 2.8, 2, '1111', 'D');
+
+    // Title
+    $pdf->SetTextColor(25, 25, 112);
+    $pdf->SetFont('coopbl', '', 13);
+    $pdf->SetXY($bx, $by + 2.5);
+    $pdf->Cell($bw, 7, 'CERTIFICAT DE SCOLARITÉ', 0, 1, 'C', false, '', 0, false, 'T', 'M');
+
+    // Subtitle with a short rule on each side
+    $sub = 'SCHOOL ATTENDANCE CERTIFICATE';
+    $pdf->SetFont('helvetica', 'I', 8.5);
+    $sw    = $pdf->GetStringWidth($sub);
+    $cx    = $bx + $bw / 2;
+    $sy    = $by + 12.6;                                // vertical center of the subtitle
+    $gap   = 4;                                         // space between text and rule
+    $rule  = 11;                                        // rule length
+    $pdf->SetLineStyle(['width' => 0.4, 'color' => [127, 175, 134]]);        // #7FAF86 sage rules
+    $pdf->Line($cx - $sw / 2 - $gap - $rule, $sy, $cx - $sw / 2 - $gap, $sy);
+    $pdf->Line($cx + $sw / 2 + $gap, $sy, $cx + $sw / 2 + $gap + $rule, $sy);
+    $pdf->SetTextColor(139, 30, 63);                                          // #8B1E3F burgundy
+    $pdf->SetXY($bx, $sy - 2.5);
+    $pdf->Cell($bw, 5, $sub, 0, 1, 'C', false, '', 0, false, 'T', 'M');
+
+    // Reset and move below the box
+    $pdf->SetLineStyle(['width' => 0.2, 'color' => [0, 0, 0]]);
+    $pdf->SetTextColor(0, 0, 0);
+    $pdf->SetXY($bx, $by + $bh);
+
+    // À qui de droit / To whom it may concern / reference
+    $pdf->Ln(6);
+    $pdf->SetTextColor(25, 25, 112);
+    $pdf->SetFont('arialunicodems', '', 13);
+    $pdf->Cell(0, 7, 'À qui de droit', 0, 1, 'C');
+    $pdf->SetTextColor(107, 107, 107);
+    $pdf->SetFont('garamond', 'I', 11);
+    $pdf->Cell(0, 6, 'To whom it may concern', 0, 1, 'C');
+    $pdf->SetTextColor(85, 85, 85);
+    // Reference line: only "Ref. No." is in italic (Garamond italic, like "To whom it may concern").
+    // The line is drawn in 3 pieces with different fonts, centered by measuring their total width.
+    $refParts = [
+        ['arialunicodems', '',  7.5,  'N° Réf. / '],
+        ['garamond',       'I', 8.5,  'Ref. No.'],
+        ['arialunicodems', '',  7.5,  ' : ' . ($student['referenceNumber'] ?? '')],
+    ];
+    $refWidth = 0;
+    foreach ($refParts as $part) {
+        $pdf->SetFont($part[0], $part[1], $part[2]);
+        $refWidth += $pdf->GetStringWidth($part[3]);
+    }
+    $pdf->SetX($m['left'] + ($pdf->getPageWidth() - $m['left'] - $m['right'] - $refWidth) / 2);
+    foreach ($refParts as $part) {
+        $pdf->SetFont($part[0], $part[1], $part[2]);
+        $pdf->Cell($pdf->GetStringWidth($part[3]), 6, $part[3], 0, 0, 'L', false, '', 0, false, 'T', 'M');
+    }
+    $pdf->Ln(6);
+    $pdf->SetTextColor(0, 0, 0);
+    $pdf->Ln(4);
+
+    // ---- Certificate text: your original rows, in the same order
+    $html = $css
+          . '<table width="100%" cellpadding="4" cellspacing="0">'
+          // invisible first row: fixes the 6 column widths for TCPDF
+          . '<tr><td width="' . $W['side'] . '"></td><td width="' . $W['l1'] . '"></td><td width="' . $W['v1'] . '"></td>'
+          . '<td width="' . $W['l2'] . '"></td><td width="' . $W['v2'] . '"></td><td width="' . $W['side'] . '"></td></tr>'
+
+          . $row1($headOfFaculty[0], $headOfFaculty[1], $this->faculty)
+          . $row1('Certifie que l\'étudiant(e)', 'Certifies that the student', trim(($student['nom'] ?? '') . ' ' . ($student['prenom'] ?? '')))
+          . $row1('Matricule n°', 'Student ID', $student['matricule'] ?? '')
+          . $row1('Né(e) le', 'Born on', $student['dateOfBirth'] ?? '')
+          . $row1('À', 'At', $student['bornAt'] ?? '')
+          . $row1('Est inscrit(e) pour l\'année académique', 'Is registered for the academic year', $this->acadYrCode)
+          . $row2('Au niveau', 'At study level', $this->niveauEtude,
+                  'De', 'Of', $this->diplome)
+          . $row1('De la filière', 'In the field of study', $this->filiere)
+          . $row2('Spécialité', 'Speciality', '',
+                  'Option', 'Option', $this->option ?? '')
+
+          . $para('<br /><span class="fr">En foi de quoi, le présent certificat lui est délivré pour servir et valoir ce que de droit.</span><br />'
+                . '<span class="en">In witness whereof, this certificate is issued to him/her to serve and avail as of right.</span>')
+          . '</table>';
+
+    $pdf->writeHTML($html, true, false, true, false, '');
 }
 
-
-
-ob_end_clean();
-//Close and output PDF document
-
-$pdf->Output($_SERVER["DOCUMENT_ROOT"].'impressions/'.preg_replace('/\s+/', '',"CertificatScolarite".$this->classe.$this->semestre).'-'.date("d-m-Y-H-i-S").'.pdf', 'F');
+if (ob_get_length()) {   // FIX: ob_end_clean() without a buffer raises a notice
+    ob_end_clean();
+}
+$pdf->Output($filePath, 'F');
 ?>
 
-        <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
-
-.md-select-menu-container {z-index: 120000;}
+<style>
+    .md-datepicker-calendar-pane,
+    .md-select-menu-container { z-index: 120000; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression certificat de scolarité</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog style="max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0;" aria-label="Impression certificat de scolarité">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2>Impression certificat de scolarité</h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()" aria-label="Fermer">
+                    <md-icon md-svg-src="img/ic_close_24px.svg"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <embed src="<?= htmlspecialchars($this->serverUrl() . '/impressions/' . $fileName) ?>"
+                       type="application/pdf" style="width:100%; height:80vh;" />
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '',"CertificatScolarite".$this->classe.$this->semestre.'-').date("d-m-Y-H-i-S").'.pdf';?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions layout="row">
+            <span flex></span>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

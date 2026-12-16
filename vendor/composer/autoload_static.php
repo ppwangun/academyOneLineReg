@@ -120,6 +120,7 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
             'Payment\\' => 8,
             'Patrickmaken\\Web2Sms\\' => 21,
             'Patrickmaken\\AvlyText\\' => 22,
+            'PHPMailer\\PHPMailer\\' => 20,
         ),
         'N' =>
         array (
@@ -421,6 +422,10 @@ class ComposerStaticInit46b453efa17ab5fc9d6af1542e744de3
         'Patrickmaken\\AvlyText\\' =>
         array (
             0 => __DIR__ . '/..' . '/patrickmaken/avlytext-client/src',
+        ),
+        'PHPMailer\\PHPMailer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
         ),
         'NumberToWords\\' =>
         array (

@@ -387,7 +387,7 @@ return [
             'printSchedule' => [
                 'type'    => Segment::class,
                 'options' => [
-                    'route'    => '/printSchedule[/:classe][/:fromDate][/:toDate]',
+                    'route'    => '/printSchedule[/:classe][/:fromDate][/:toDate][/:operation]',
                     'defaults' => [
                         'controller' => Controller\IndexController::class,
                         'action'     => 'printSchedule'

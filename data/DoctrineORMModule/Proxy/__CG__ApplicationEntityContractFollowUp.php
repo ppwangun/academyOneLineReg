@@ -67,10 +67,10 @@ class ContractFollowUp extends \Application\Entity\ContractFollowUp implements \
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'id', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'date', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'startTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'endTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'totalTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'description', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'lectureType', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'paymentStatus', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'classOfStudyHasSemester', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'contract', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'teacherPaymentBill'];
+            return ['__isInitialized__', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'id', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'date', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'startTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'endTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'totalTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'description', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'lectureType', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'paymentStatus', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'classOfStudyHasSemester', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'contract', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'teacherPaymentBill', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'courseScheduled'];
         }
 
-        return ['__isInitialized__', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'id', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'date', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'startTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'endTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'totalTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'description', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'lectureType', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'paymentStatus', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'classOfStudyHasSemester', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'contract', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'teacherPaymentBill'];
+        return ['__isInitialized__', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'id', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'date', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'startTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'endTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'totalTime', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'description', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'lectureType', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'paymentStatus', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'classOfStudyHasSemester', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'contract', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'teacherPaymentBill', '' . "\0" . 'Application\\Entity\\ContractFollowUp' . "\0" . 'courseScheduled'];
     }
 
     /**
@@ -399,6 +399,28 @@ class ContractFollowUp extends \Application\Entity\ContractFollowUp implements \
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'setTeacherPaymentBill', [$teacherPaymentBill]);
 
         return parent::setTeacherPaymentBill($teacherPaymentBill);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getCourseScheduled()
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getCourseScheduled', []);
+
+        return parent::getCourseScheduled();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setCourseScheduled(\Application\Entity\CourseScheduled $courseScheduled = NULL)
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setCourseScheduled', [$courseScheduled]);
+
+        return parent::setCourseScheduled($courseScheduled);
     }
 
     /**

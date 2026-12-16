@@ -36,7 +36,7 @@ z-index: 120000}
                 <div class='col-md-12'>
                     <span> <a href="home">[Retour]</a></span>
                     <div ng-show="$ctrl.schedlingUpdate">
-                        <button   ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.update', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="updateSchedule(ev,$ctrl.progressionData.scheduledId)"  class="btn btn-primary" ng-disabled="examForm.$invalid || $ctrl.isScheduleValidated" ><i class="fa fa-pencil-square-o" style="margin-right:6px"></i>Modifier</button>
+                        <button   ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.edit', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="updateSchedule(ev,$ctrl.progressionData.scheduledId)"  class="btn btn-primary" ng-disabled="examForm.$invalid || $ctrl.isScheduleValidated" ><i class="fa fa-pencil-square-o" style="margin-right:6px"></i>Modifier</button>
                         <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.delete', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="deleteSchedule($ctrl.progressionData.scheduledId)" class="btn btn-danger" ng-disabled="examForm.$invalid || $ctrl.isScheduleValidated" ><i class="fa fa-trash" style="margin-right:6px"></i>Supprimer</button>
 
 
@@ -193,7 +193,7 @@ z-index: 120000}
 
 
         <div ng-show="!$ctrl.schedlingUpdate" layout-gt-sm='row' flex="100" style="margin-top:30px">
-            <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="$ctrl.courseSchedulingDialog(ev,$ctrl.times)" class="btn btn-danger" ng-disabled="examForm.$invalid" >Enrégistrer</button>
+            <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="$ctrl.courseSchedulingDialog($ctrl.times)" class="btn btn-danger" ng-disabled="examForm.$invalid" >Enrégistrer</button>
         
         </div>            
                  
@@ -231,9 +231,13 @@ z-index: 120000}
                                                     <span class="caret"></span>
                                                 </button>
                                                 <ul class="dropdown-menu pull-right" role="menu">
-                                                    <li><a href="" ng-click="printSchedule()"><span>Imprimer le planing</span></a>
+                                                    <li 
+                                                        ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.print', null))?true:false?>" >
+                                                        <a href="" ng-click="printSchedule()"><span>Imprimer le planing</span></a>
                                                     </li>
-                                                    <li><a href="" ng-click="saveChoices($ctrl.registeredStd)"><span>Envoyez par mail</span></a>
+                                                    <li 
+                                                        ng-show=" <?=($this->access('global.system.admin', null))||($this->access('schedule.send.mail', null))?true:false?>"
+                                                        ><a href="" ng-click="sendScheduleByMail()"><span>Envoyez par mail</span></a>
                                                     </li>
                                                     <!--<li><a href="" ng-click="$ctrl.clotureCalculNotes($ctrl.selectedUe.ue_class_id)"><span>Imprimer liste étudiants</span></a>
                                                     </li> -->

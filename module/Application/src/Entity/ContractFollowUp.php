@@ -5,6 +5,7 @@ use Application\Entity\TeacherPaymentBill;
 use Application\Entity\ClassOfStudyHasSemester;
 use Application\Entity\Contract;
 use Application\Entity\Teacher;
+use Application\Entity\CourseScheduled;
 
 
 use Doctrine\ORM\Mapping as ORM;
@@ -107,7 +108,15 @@ class ContractFollowUp
      */
     private $teacherPaymentBill;
 
-
+    /**
+     * @var CourseScheduled
+     *
+     * @ORM\ManyToOne(targetEntity="CourseScheduled")
+     * @ORM\JoinColumns({
+     *   @ORM\JoinColumn(name="course_scheduled_id", referencedColumnName="id")
+     * })
+     */
+    private $courseScheduled;
 
     /**
      * Get id.
@@ -350,6 +359,30 @@ class ContractFollowUp
     }
 
     /**
+     * Get courseScheduled.
+     *
+     * @return CourseScheduled||null
+     */
+    public function getCourseScheduled()
+    {
+        return $this->courseScheduled;
+    }
+    
+    /**
+     * Set courseScheduled.
+     *
+     * @param CourseScheduled|null $courseScheduled
+     *
+     * @return ContractFollowUp
+     */
+    public function setCourseScheduled(CourseScheduled $courseScheduled = null)
+    {
+        $this->courseScheduled = $courseScheduled;
+    
+        return $this;
+    }
+
+    /**
      * Get teacherPaymentBill.
      *
      * @return TeacherPaymentBill|null
@@ -357,7 +390,7 @@ class ContractFollowUp
     public function getTeacherPaymentBill()
     {
         return $this->teacherPaymentBill;
-    }
+    }    
     
    
 }

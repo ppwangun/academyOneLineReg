@@ -379,7 +379,7 @@ $scope.printSchedule = function(ev){
          
           controller: DialogControllerPrintSchedule,
           controllerAs: 'ctrl',
-          templateUrl: 'printSchedule/'+$ctrl.selectedClasse.id+'/'+$scope.startOfWeek+'/'+$scope.endOfWeek,
+          templateUrl: 'printSchedule/'+$ctrl.selectedClasse.id+'/'+$scope.startOfWeek+'/'+$scope.endOfWeek+'/printSchedule',
 
           parent: angular.element(document.body),
          // parent: angular.element(document.querySelector('#component-tpl')),
@@ -400,6 +400,32 @@ $scope.printSchedule = function(ev){
         });         
  }
  
+ $scope.sendScheduleByMail = function(ev){
+        $mdDialog.show({
+         
+          controller: DialogControllerPrintSchedule,
+          controllerAs: 'ctrl',
+          templateUrl: 'printSchedule/'+$ctrl.selectedClasse.id+'/'+$scope.startOfWeek+'/'+$scope.endOfWeek+'/sendScheduleByMail',
+
+          parent: angular.element(document.body),
+         // parent: angular.element(document.querySelector('#component-tpl')),
+          scope: $scope,
+          preserveScope: true,
+          autoWrap: false,
+          targetEvent: ev,
+          clickOutsideToClose:false,
+          fullscreen: true, // Only for -xs, -sm breakpoints.
+          
+          
+        })
+        .then(function(answer) {
+          
+          $ctrl.status = 'You said the information was "' + answer + '".';
+        }, function() {
+          $ctrl.status = 'You cancelled the dialog.';
+        });    
+ }
+ 
  
  
   $scope.deleteSchedule = function(idEvent)
@@ -407,16 +433,32 @@ $scope.printSchedule = function(ev){
         var config = {
         params: {id:idEvent},
         headers : {'Accept' : 'application/json'}
-        };      
-        $http.get('deleteScheduledCourse',config).then(function(response){
-         
-            
-            
-            toastr.success("Opération effectuée avec succès");
-            $ctrl.resetSchedule()
+        }; 
+ // Preparing the confirm windows
+      var confirm = $mdDialog.confirm()
+            .title('Voulez vous vraiment supprimer?')
+            .textContent('Toutes les données associées à cette information seront perdues')
+             // .ariaLabel('Lucky day')
+            .targetEvent(idEvent)
+            .ok('Supprimer')
+            .cancel('Annuler');
+//open de confirm window
+        $mdDialog.show(confirm).then(function() {
+            //in case delete is pressee excute  the delete backend 
+            $http.get('deleteScheduledCourse',config).then(function(response){
 
 
-        });     
+
+                toastr.success("Opération effectuée avec succès");
+                //$ctrl.resetSchedule();
+
+
+            }); 
+        }, function() {
+         // $scope.status = 'You decided to keep your debt.';
+        });    
+     
+    
      
  }
  
