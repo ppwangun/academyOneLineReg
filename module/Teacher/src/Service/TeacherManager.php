@@ -23,6 +23,8 @@ use Application\Entity\SubjectRegistrationView;
 use Application\Entity\GradeValueRange;
 use Application\Entity\TeacherPaymentRate;
 use Application\Entity\PaymentTeachingAssignmentMethod;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception as MailException;
 
 use Patrickmaken\Web2Sms\Client as W2SClient;
 use Patrickmaken\AvlyText\Client as AVTClient;
@@ -118,6 +120,53 @@ class TeacherManager {
             }
     
    }
+   
+
+    public function sendMail($sender,$password,$host,$port,$destAddresses,$subject,$mpdfContent)
+    {
+        // --- Build the PDF ---
+        $mpdf = new \Mpdf\Mpdf(['format' => 'A4-L']);
+        $mpdf->WriteHTML($mpdfContent);
+        $mpdf->SetWatermarkText("Université des Montagnes");
+        $mpdf->showWatermarkText = true;
+        $pdfContent = $mpdf->Output('', 'S');          // 'S' = return the PDF as a string, nothing saved on disk
+
+        // --- Send the email ---
+        $mail = new PHPMailer(true);                   // true = throw exceptions on errors
+        try {
+            $mail->isSMTP();
+            $mail->Host       = $host;      // your SMTP server
+            $mail->SMTPAuth   = true;
+            $mail->Username   = $sender;
+            $mail->Password   = $password;   // never write the password in the code
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port       = $port;
+            $mail->CharSet    = 'UTF-8';               // accents in subject and body
+
+            $mail->setFrom($sender, 'Université des Montagnes');
+            foreach($destAddresses as $email):
+                $mail->addAddress($email);
+            endforeach;
+            
+            // $mail->addCC('...');  $mail->addBCC('...');
+
+            $mail->isHTML(true);
+            $mail->Subject = $subject;
+            $mail->Body    = '<p><b>Bonjour,</b></p><p>Veuillez trouver ci-joint votre emploi du temps.</p>'
+                    . '<p>Cordialement</p>'
+                    . '<p><b>Le service de  scolarité</b></p>';
+            $mail->AltBody = "Bonjour,\nVeuillez trouver ci-joint votre emploi du temps.";
+
+            // Attach the PDF directly from memory
+            $mail->addStringAttachment($pdfContent, 'emploi-du-temps.pdf', PHPMailer::ENCODING_BASE64, 'application/pdf');
+
+            $mail->send();
+            echo 'Email envoyé';
+        } catch (MailException $e) {
+            error_log('Email error: ' . $mail->ErrorInfo);
+            echo 'Erreur lors de l\'envoi : ' . $mail->ErrorInfo;
+        } 
+    }
 
   
    

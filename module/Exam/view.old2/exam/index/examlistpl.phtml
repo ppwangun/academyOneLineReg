@@ -1,0 +1,127 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
+<style>
+/* ============================================================
+   Liste des examens – same look as the other pages
+   ============================================================ */
+.ex-page          { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.ex-header        { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.ex-header h4     { margin: 0; color: #1F2933; font-weight: 600; font-size: 18px; }
+.ex-header small  { color: #6B7480; font-weight: normal; margin-left: 8px; }
+.ex-toolbar       { display: flex; gap: 8px; flex-wrap: wrap; }
+.ex-toolbar .btn  { border-radius: 6px; }
+
+.ex-card          { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.ex-card-head     { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; }
+.ex-card-head h5  { margin: 0; font-size: 13px; font-weight: 600; color: #1F2933; text-transform: uppercase; letter-spacing: .4px; }
+.ex-legend        { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: #6B7480; }
+.ex-card-body     { padding: 10px 16px 16px; }
+
+/* DataTables controls */
+.ex-card .dataTables_wrapper .dataTables_filter input,
+.ex-card .dataTables_wrapper .dataTables_length select { border: 1px solid #DCE2EA; border-radius: 6px; height: 32px; padding: 0 10px; box-shadow: none; }
+.ex-card .dataTables_wrapper .dataTables_filter input:focus { border-color: #1B6B3A; outline: none; }
+.ex-card .dataTables_wrapper .dataTables_info { color: #6B7480; font-size: 12px; }
+
+/* Table */
+.ex-table                 { width: 100% !important; font-size: 13px; border-collapse: collapse !important; margin: 8px 0 !important; }
+.ex-table thead th        { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            border: 0 !important; border-bottom: 1px solid #E3E7ED !important; padding: 10px !important; white-space: nowrap; }
+.ex-table tbody td        { border: 0 !important; border-top: 1px solid #EEF1F5 !important; padding: 9px 10px !important; vertical-align: middle !important; color: #1F2933; }
+.ex-table tbody tr        { cursor: pointer; }
+.ex-table tbody tr:hover td { background: #F4F6F8; }
+.ex-table tr.is-cancelled td { color: #9AA0A6; }
+.ex-table tr.is-cancelled .ex-subject { text-decoration: line-through; }
+.ex-num                   { color: #9AA0A6; width: 36px; text-align: right; }
+.ex-code                  { font-family: Consolas, Menlo, monospace; font-size: 12px; font-weight: 600; color: #1F2933; white-space: nowrap; }
+.ex-subject               { font-weight: 600; }
+.ex-pill                  { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #F1F3F6; color: #374151; font-size: 12px; white-space: nowrap; }
+.ex-type                  { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EEF3F9; color: #1E7A44; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.ex-date                  { white-space: nowrap; }
+.ex-time                  { display: block; font-size: 11.5px; color: #6B7480; }
+.ex-empty                 { color: #C0C6CF; }
+
+/* Status badges (one per stage of the marks workflow) */
+.ex-status                { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.ex-status.cancelled      { background: #FDEEEE; color: #B42318; }
+.ex-status.pending        { background: #FBF1DC; color: #8A5A00; }
+.ex-status.registered     { background: #EEF3F9; color: #1E7A44; }
+.ex-status.validated      { background: #E3F2EA; color: #1E6B42; }
+.ex-status.confirmed      { background: #2E7D4F; color: #FFFFFF; }
+</style>
+
+<div class="ex-page" ng-init="$ctrl.init()">
+
+    <!-- Title + toolbar -->
+    <div class="ex-header">
+        <h4>Liste des examens <small>{{$ctrl.exams.length || 0}} évaluations</small></h4>
+        <div class="ex-toolbar">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.loadData()">
+                <i class="fa fa-upload"></i>&nbsp; Importer
+            </button>
+            <a href="#!/newexam" class="btn btn-danger btn-sm" id="newacadyr">
+                <i class="fa fa-plus"></i>&nbsp; Nouvel examen
+            </a>
+        </div>
+    </div>
+
+    <div class="ex-card">
+        <div class="ex-card-head">
+            <h5>Évaluations</h5>
+            <div class="ex-legend">
+                <span>Statut des notes :</span>
+                <span class="ex-status pending">En attente</span>
+                <span class="ex-status registered">Enregistrées</span>
+                <span class="ex-status validated">Validées</span>
+                <span class="ex-status confirmed">Confirmées</span>
+                <span class="ex-status cancelled">Annulée</span>
+                <span>· double-cliquez sur une ligne pour ouvrir l'examen</span>
+            </div>
+        </div>
+        <div class="ex-card-body">
+            <table datatable="ng" dt-options="$ctrl.dtOptions" dt-column-defs="$ctrl.dtColumnDefs" class="table ex-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Code</th>
+                    <th>Matière</th>
+                    <th>Type</th>
+                    <th>Classe</th>
+                    <th>Sem.</th>
+                    <th>Session</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="exam in $ctrl.exams" ng-dblclick="$ctrl.redirect(exam.id)" ng-class="{'is-cancelled': exam.status === 0}">
+                    <td class="ex-num">{{$index + 1}}</td>
+                    <td><span class="ex-code">{{exam.code}}</span></td>
+                    <td><span class="ex-subject">{{exam.subject}}</span></td>
+                    <td><span class="ex-type">{{exam.type}}</span></td>
+                    <td><span class="ex-pill">{{exam.classe}}</span></td>
+                    <td>{{exam.semester}}</td>
+                    <td>
+                        <!-- the API sends "sessionNormal", "sessionRattrapage"…: show only the readable part -->
+                        <span class="ex-pill" ng-if="exam.session">{{exam.session.replace('session', '')}}</span>
+                        <span class="ex-empty" ng-if="!exam.session">—</span>
+                    </td>
+                    <td class="ex-date">
+                        {{$ctrl.formatDate(exam.date) | date:'dd/MM/yyyy'}}
+                        <span class="ex-time">{{$ctrl.formatDate(exam.date) | date:'HH:mm'}}</span>
+                    </td>
+                    <td>
+                        <!-- Workflow: cancelled → pending → registered → validated → confirmed -->
+                        <span class="ex-status cancelled"  ng-if="exam.status === 0"><i class="fa fa-ban"></i> Évaluation annulée</span>
+                        <span class="ex-status pending"    ng-if="exam.status !== 0 && exam.isMarkRegistered != 1"><i class="fa fa-clock-o"></i> Notes en attente</span>
+                        <span class="ex-status registered" ng-if="exam.status !== 0 && exam.isMarkRegistered == 1 && exam.isMarkValidated != 1"><i class="fa fa-pencil"></i> Notes enregistrées</span>
+                        <span class="ex-status validated"  ng-if="exam.status !== 0 && exam.isMarkRegistered == 1 && exam.isMarkValidated == 1 && exam.isMarkConfirmed != 1"><i class="fa fa-check"></i> Notes validées</span>
+                        <span class="ex-status confirmed"  ng-if="exam.status !== 0 && exam.isMarkRegistered == 1 && exam.isMarkValidated == 1 && exam.isMarkConfirmed == 1"><i class="fa fa-check-circle"></i> Notes confirmées</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

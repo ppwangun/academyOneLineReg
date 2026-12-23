@@ -10,6 +10,7 @@ namespace Teacher\Controller\Factory;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Interop\Container\ContainerInterface;
 use Teacher\Controller\IndexController;
+use Teacher\Service\TeacherManager;
 
 class IndexControllerFactory implements FactoryInterface
 {
@@ -18,9 +19,10 @@ class IndexControllerFactory implements FactoryInterface
 
         $sessionContainer = $container->get('LoggedInUser');
         $entityManager = $container->get('doctrine.entitymanager.orm_default');
+        $teacherManager = $container->get(TeacherManager::class);
        
 
-        return new IndexController($entityManager,$sessionContainer);
+        return new IndexController($entityManager,$sessionContainer,$teacherManager);
     }
 
 }

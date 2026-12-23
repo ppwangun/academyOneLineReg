@@ -1,0 +1,335 @@
+<?php
+//============================================================+
+// PV de l'UE – official university model (mPDF)
+// Sober, print/photocopy friendly: black & grey grid, one navy accent,
+// serif titles + sans table, reference number, jury, stamp, QR code.
+//
+// Data used (same as before): school, faculty, filiere, logo, brandInfo, classe, acadYr,
+//   semestre, credits, cycle_level, subjects, students, exams, codeUe/nomUe.
+// Optional extra values from the controller (the PV works without them):
+//   reference        e.g. 'PV-UE/2026/0142'
+//   sessionName      e.g. 'Normale' / 'Rattrapage'
+//   niveau           e.g. 'L2'
+//   deliberationDate DateTime or 'd/m/Y' string
+//   place            e.g. 'Bangangté'
+//   jury             ['president' => 'Pr X', 'members' => ['Dr Y', 'Dr Z'], 'rapporteur' => 'Dr W']
+//   weights          ['CC' => 30, 'EXAM' => 70] (or per subject: $subject['weights'])
+//   verifyUrl        URL encoded in the QR code (needs: composer require mpdf/qrcode)
+//============================================================+
+
+$e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+$n = function ($v) { return is_numeric($v) ? number_format((float) $v, 2, ',', '') : '–'; };   // French decimal comma
+$opt = function ($name, $default = '') { return isset($this->$name) && $this->$name !== null && $this->$name !== '' ? $this->$name : $default; };
+
+$gradesOfFailure = ($this->cycle_level == 1) ? ['F', 'E', 'D', 'D+', 'C-'] : ['F', 'E', 'D', 'D+', 'C-', 'C', 'C+'];
+$passMark = 10;
+
+$subjects     = $this->subjects ?: [];
+$rows         = $this->students ?: [];
+$exams        = $this->exams ?: [];
+$manySubjects = count($subjects) > 1;
+
+$first  = $rows ? reset($rows) : [];
+$codeUe = $opt('codeUe', $first['codeUe'] ?? '');
+$nomUe  = $opt('nomUe', $first['nomUe'] ?? '');
+
+$reference = $opt('reference');
+$session   = $opt('sessionName');
+$niveau    = $opt('niveau');
+$place     = $opt('place', 'Bangangté');
+$delib     = $opt('deliberationDate');
+if ($delib instanceof \DateTimeInterface) {
+    $delib = $delib->format('d/m/Y');
+}
+$jury      = $opt('jury', []);
+$verifyUrl = $opt('verifyUrl');
+$hasQr     = $verifyUrl !== '' && class_exists('\Mpdf\QrCode\QrCode');
+
+// ------------------------------------------------------------
+// Summary statistics
+// ------------------------------------------------------------
+$finals = [];
+foreach ($rows as $row) {
+    if (is_numeric($row['final'] ?? null)) {
+        $finals[] = (float) $row['final'];
+    }
+}
+$inscrits = count($rows);
+$presents = count($finals);                       // a student with no final mark is counted absent
+$decision = fn($r) => strtoupper(trim((string) ($r['result_status'] ?? '')));
+$admis    = count(array_filter($rows, fn($r) => $decision($r) === 'PASSED'));
+$ajournes = count(array_filter($rows, fn($r) => $decision($r) === 'FAILED'));
+// Printed decision: PASSED -> ADM (admis), FAILED -> AJR (ajourné)
+$decisionLabel = function ($status) {
+    $map = ['PASSED' => 'ADM', 'FAILED' => 'AJR'];
+    $key = strtoupper(trim((string) $status));
+    return $map[$key] ?? (string) $status;
+};
+$taux     = $presents ? number_format($admis / $presents * 100, 1, ',', '') . ' %' : '–';
+$moyUe    = $presents ? $n(array_sum($finals) / $presents) : '–';
+$minUe    = $presents ? $n(min($finals)) : '–';
+$maxUe    = $presents ? $n(max($finals)) : '–';
+
+// One file name for saving and for the <embed>
+$fileName = preg_replace('/[^A-Za-z0-9_-]+/', '', 'PV_UE_' . $this->classe . '_' . $codeUe) . '_' . date('d-m-Y_H-i-s') . '.pdf';
+$filePath = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/impressions/' . $fileName;
+
+// ------------------------------------------------------------
+// Stylesheet
+// ------------------------------------------------------------
+$navy = '#1F3A5F';   // the only accent color: title and rules
+$html = '
+<html>
+<head>
+<style>
+body  { font-family: freesans; font-size: 8pt; color: #111111; line-height: 1.3; }
+.serif { font-family: dejavuserif; }
+
+/* Document title */
+.doc-title { text-align: center; font-family: dejavuserif; font-size: 12.5pt; font-weight: bold;
+             color: ' . $navy . '; letter-spacing: 1px; margin-top: 2mm; }
+.doc-sub   { text-align: center; font-family: dejavuserif; font-size: 10pt; color: #222222; margin-top: 1mm; }
+.doc-ref   { text-align: right; font-size: 8pt; color: #444444; }
+
+/* Key / value metadata */
+.meta    { width: 100%; border-collapse: collapse; margin: 4mm 0 4mm 0; border-top: 0.2mm solid ' . $navy . '; border-bottom: 0.1mm solid #C8C8C8; }
+.meta td { padding: 1.5px 4px; font-size: 8pt; vertical-align: top; }
+.meta td.k { color: #555555; width: 22%; }
+.meta td.v { font-weight: bold; width: 28%; }
+
+/* Results grid: thin dark lines, light grey header */
+.grid    { width: 100%; border-collapse: collapse; border: 0.15mm solid #9A9A9A; }
+.grid th { background-color: #EDEDED; color: #111111; font-weight: bold; font-size: 7.5pt;
+           border: 0.1mm solid #BDBDBD; padding: 2.5px 2px; text-align: center; vertical-align: middle; }
+.grid th.sub { background-color: #F6F6F6; font-weight: normal; }
+.grid th .wt { font-size: 6pt; color: #666666; font-weight: normal; }
+.grid th.rot { text-rotate: 90; }
+.grid td { border: 0.12mm solid #BDBDBD; padding: 2px 2px; text-align: center; vertical-align: middle; font-size: 7.5pt; }
+.grid td.l   { text-align: left; padding-left: 4px; }
+.grid td.name { font-family: dejavusanscondensed; font-size: 7.5pt; }   /* Nom et prénom(s): condensed, long names fit on one line */
+.grid td.num { color: #555555; font-size: 7pt; }
+.grid td.mat { font-size: 7pt; }
+.grid td.fin { font-weight: bold; }
+.grid td.nv  { font-weight: bold; }                  /* failed: bold, readable in black & white */
+.grid th.res { background-color: #DCE6F2; }                                  /* results block header */
+.grid td.res { background-color: #F1F5FA; }                                  /* results block: Moy. UE, Grade, Pts, Décision */
+.grid td.ko  { background-color: #E57373; color: #FFFFFF; font-weight: bold; }   /* failed results (overrides .res) */
+.grid td.empty { color: #999999; }
+.grid th.g, .grid td.g { border-left: 0.2mm solid #8A8A8A; }   /* start of each subject / results */
+
+/* Summary and legend */
+.recap    { width: 100%; border-collapse: collapse; margin-top: 3mm; border: 0.1mm solid #BDBDBD; }
+.recap td { padding: 2px 5px; font-size: 7.5pt; text-align: center; border: 0.1mm solid #D0D0D0; }
+.recap td.h { background-color: #F3F3F3; font-size: 6.5pt; color: #333333; }
+.recap td.v { font-weight: bold; font-size: 8.5pt; }
+.legend   { font-size: 7pt; color: #333333; margin-top: 1.5mm; }
+.evals    { font-size: 7pt; color: #333333; margin-top: 1mm; }
+
+/* Jury */
+.place    { margin-top: 6mm; font-family: dejavuserif; font-size: 8.5pt; }
+.jury     { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+.jury th  { font-family: dejavuserif; font-size: 8pt; text-align: center; padding: 3px; border-bottom: 0.15mm solid ' . $navy . '; color: ' . $navy . '; }
+.jury td  { font-size: 7.5pt; text-align: center; vertical-align: top; padding: 3px; height: 24mm; }
+.jury td.name { height: auto; font-weight: bold; }
+.stamp    { border: 0.15mm dashed #AAAAAA; color: #999999; font-size: 6.5pt; text-align: center; vertical-align: middle; }
+</style>
+</head>
+<body>
+<!--mpdf
+<htmlpageheader name="myheader">
+<table width="100%" style="border-bottom: 0.6mm double ' . $navy . ';"><tr>
+<td width="14%" style="vertical-align: middle; padding-bottom: 2mm;">'
+    . ($this->logo ? '<img src="' . $e($this->logo) . '" height="16mm" />' : '') . '</td>
+<td width="56%" style="vertical-align: middle; padding-bottom: 2mm;">
+    <div style="font-family: dejavuserif; font-size: 12pt; font-weight: bold; color: ' . $navy . '; letter-spacing: 0.5px;">' . $e(mb_strtoupper((string) $this->school, 'UTF-8')) . '</div>
+    <div style="font-size: 8.5pt; color: #333333;">' . $e($this->faculty) . ' – ' . $e($this->filiere) . '</div>
+</td>
+<td width="30%" style="vertical-align: middle; text-align: right; padding-bottom: 2mm; font-size: 8pt; color: #333333;">'
+    . ($reference !== '' ? 'Réf. : <b>' . $e($reference) . '</b><br />' : '')
+    . 'Année académique ' . $e($this->acadYr) . '</td>
+</tr></table>
+</htmlpageheader>
+
+<htmlpagefooter name="myfooter">
+<table width="100%" style="border-top: 0.2mm solid #999999; font-size: 7pt; color: #444444;"><tr>
+<td width="70%" style="padding-top: 1.5mm;">Document généré le ' . date('d/m/Y à H:i') . ' · ' . $e($this->brandInfo)
+    . ($reference !== '' ? ' · ' . $e($reference) : '') . '</td>
+<td width="18%" style="padding-top: 1.5mm; text-align: right;">Page {PAGENO}/{nbpg}</td>
+<td width="12%" style="text-align: right;">'
+    . ($hasQr ? '<barcode code="' . $e($verifyUrl) . '" type="QR" size="0.55" error="M" disableborder="1" />' : '') . '</td>
+</tr></table>
+</htmlpagefooter>
+
+<sethtmlpageheader name="myheader" value="on" show-this-page="1" />
+<sethtmlpagefooter name="myfooter" value="on" />
+mpdf-->
+
+<div class="doc-title">PROCÈS-VERBAL DES RÉSULTATS</div>
+<div class="doc-sub">Unité d\'enseignement ' . $e($codeUe) . ($nomUe !== '' ? ' – ' . $e($nomUe) : '') . '</div>
+
+<table class="meta">
+<tr><td class="k">Année académique</td><td class="v">' . $e($this->acadYr) . '</td>
+    <td class="k">Niveau / Classe</td><td class="v">' . $e(trim($niveau . ($niveau !== '' ? ' – ' : '') . $this->classe)) . '</td></tr>
+<tr><td class="k">Semestre</td><td class="v">' . $e($this->semestre) . '</td>
+    <td class="k">Session</td><td class="v">' . ($session !== '' ? $e($session) : '–') . '</td></tr>
+<tr><td class="k">Crédits</td><td class="v">' . (!empty($this->credits) ? $e($this->credits) : '–') . '</td>
+    <td class="k">Date de délibération</td><td class="v">' . ($delib !== '' ? $e($delib) : '____ / ____ / ________') . '</td></tr>
+</table>
+';
+
+// ------------------------------------------------------------
+// Results grid
+// ------------------------------------------------------------
+$row1 = '<th rowspan="2" width="4%">N°</th><th rowspan="2" width="9%">Matricule</th><th rowspan="2">Nom et prénom(s)</th>';
+$row2 = '';
+$globalWeights = $opt('weights', []);   // optional: ['CC' => 30, 'TP' => 20, 'EXAM' => 50]
+foreach ($subjects as $subject) {
+    $colspan = count($subject['types']) + ($manySubjects ? 1 : 0);
+    $row1 .= '<th class="g" colspan="' . max(1, $colspan) . '">' . $e($subject['name']) . '</th>';
+    $firstType = true;
+    foreach ($subject['types'] as $type) {
+        // Weight: per subject ($subject['weights']['CC'] = 30) or global ($this->weights['CC'] = 30)
+        $w = $subject['weights'][$type] ?? ($globalWeights[$type] ?? null);
+        $row2 .= '<th class="sub' . ($firstType ? ' g' : '') . '">' . $e($type)
+               . (is_numeric($w) ? '<br /><span class="wt">' . $e(rtrim(rtrim(number_format((float) $w, 2, ',', ''), '0'), ',')) . ' %</span>' : '')
+               . '</th>';
+        $firstType = false;
+    }
+    if ($manySubjects) {
+        $row2 .= '<th class="sub' . ($firstType ? ' g' : '') . '">Moy.</th>';
+    }
+}
+$row1 .= '<th rowspan="2" class="g res">Moy.<br />UE</th><th rowspan="2" class="res">Grade</th><th rowspan="2" class="res">Pts</th><th rowspan="2" class="res">Décision</th>';
+
+$body = '';
+$i    = 0;
+foreach ($rows as $row) {
+    $i++;
+    $cells = '<td class="num">' . $i . '</td><td class="mat">' . $e($row['matricule'] ?? '') . '</td>'
+           . '<td class="l name">' . $e($row['name'] ?? '') . '</td>';
+
+    foreach ($subjects as $subject) {
+        $firstType = true;
+        foreach ($subject['types'] as $type) {
+            $v = $row['values'][$subject['id'] . '_' . $type] ?? null;
+            $cells .= '<td class="' . trim(($firstType ? 'g ' : '') . (is_numeric($v) ? '' : 'empty')) . '">' . $n($v) . '</td>';
+            $firstType = false;
+        }
+        if ($manySubjects) {
+            $v = $row['values'][$subject['id'] . '_FINAL'] ?? null;
+            $cells .= '<td class="' . trim(($firstType ? 'g ' : '') . (is_numeric($v) ? '' : 'empty')) . '">' . $n($v) . '</td>';
+        }
+    }
+
+    $final  = $row['final'] ?? null;
+    $grade  = (string) ($row['grade'] ?? '');
+    // Failed is decided by the decision only: FAILED or PASSED
+    $failed = strtoupper(trim((string) ($row['result_status'] ?? ''))) === 'FAILED';
+
+    // mPDF: inline style on each cell (more reliable than combined classes on <td>)
+    $tint  = $failed ? ' style="background-color: #C62828; color: #FFFFFF; font-weight: bold; border: 0.3mm solid #7F1414;"'
+                     : ' style="background-color: #F1F5FA;"';
+    $cells .= '<td class="g fin"' . $tint . '>' . $n($final) . '</td>'
+            . '<td' . $tint . '>' . $e($grade) . '</td>'
+            . '<td' . $tint . '>' . $e($row['points'] ?? '') . '</td>'
+            . '<td' . $tint . '>' . $e($decisionLabel($row['result_status'] ?? '')) . '</td>';
+
+    $body .= '<tr>' . $cells . '</tr>';
+}
+
+$html .= '<table class="grid"><thead><tr>' . $row1 . '</tr><tr>' . $row2 . '</tr></thead><tbody>' . $body . '</tbody></table>';
+
+// ------------------------------------------------------------
+// Summary, legend, evaluations taken into account
+// ------------------------------------------------------------
+$html .= '<table class="recap" style="page-break-inside: avoid;"><tr>'
+       . '<td class="h">Inscrits</td><td class="h">Présents</td><td class="h">Admis</td><td class="h">Ajournés</td>'
+       . '<td class="h">Taux de réussite</td><td class="h">Moyenne de l\'UE</td><td class="h">Note min.</td><td class="h">Note max.</td></tr><tr>'
+       . '<td class="v">' . $inscrits . '</td><td class="v">' . $presents . '</td><td class="v">' . $admis . '</td><td class="v">' . $ajournes . '</td>'
+       . '<td class="v">' . $taux . '</td><td class="v">' . $moyUe . '</td><td class="v">' . $minUe . '</td><td class="v">' . $maxUe . '</td>'
+       . '</tr></table>';
+
+$html .= '<div class="legend"><b>Légende :</b> ADM = admis · AJR = ajourné · Moy. UE sur 20 · validation à partir de ' . $n($passMark)
+       . ' · notes en <b>gras</b> = UE non validée · – = sans note (absent) · CC = contrôle continu · TP = travaux pratiques · EXAM = examen</div>';
+
+if ($exams) {
+    $list = [];
+    foreach ($exams as $x) {
+        $date   = ($x['date'] ?? null) instanceof \DateTimeInterface ? $x['date']->format('d/m/Y') : (string) ($x['date'] ?? '');
+        $list[] = $e(($x['type'] ?? '') . ' ' . ($x['subject'] ?? '') . ($date !== '' ? ' (' . $date . ')' : ''));
+    }
+    $html .= '<div class="evals"><b>Évaluations prises en compte :</b> ' . implode(' · ', $list) . '</div>';
+}
+
+// ------------------------------------------------------------
+// Jury, signatures and stamp (kept together on one page)
+// ------------------------------------------------------------
+$members = $jury['members'] ?? [];
+$html .= '<div style="page-break-inside: avoid;">'
+       . '<div class="place">Fait à ' . $e($place) . ', le ____________________</div>'
+       . '<table class="jury"><tr>'
+       . '<th width="27%">Le Président du jury</th><th width="27%">Les Membres du jury</th>'
+       . '<th width="27%">Le Rapporteur</th><th width="19%"></th></tr>'
+       . '<tr><td class="name">' . $e($jury['president'] ?? '') . '</td>'
+       . '<td class="name">' . implode('<br />', array_map($e, $members)) . '</td>'
+       . '<td class="name">' . $e($jury['rapporteur'] ?? '') . '</td><td rowspan="2" class="stamp">Cachet de l\'établissement</td></tr>'
+       . '<tr><td></td><td></td><td></td></tr>'
+       . '</table></div>'
+       . '</body></html>';
+
+// ------------------------------------------------------------
+// PDF
+// ------------------------------------------------------------
+$mpdf = new \Mpdf\Mpdf([
+    'mode'          => 'utf-8',
+    'format'        => 'A4',
+    'orientation'   => (count($subjects) > 2 ? 'L' : 'P'),
+    'default_font'  => 'freesans',
+    'margin_left'   => 14,
+    'margin_right'  => 14,
+    'margin_top'    => 30,
+    'margin_bottom' => 22,
+    'margin_header' => 8,
+    'margin_footer' => 6,
+    'packTableData' => true,
+]);
+$mpdf->SetProtection(['print']);
+$mpdf->SetTitle('Procès-verbal – ' . $codeUe . ' – ' . $this->classe . ' – ' . $this->semestre);
+$mpdf->SetAuthor((string) $this->school);
+$mpdf->SetDisplayMode('fullpage');
+$mpdf->WriteHTML($html);
+
+if (ob_get_length()) {
+    ob_end_clean();
+}
+$mpdf->Output($filePath, 'F');
+?>
+
+<style>
+    .md-datepicker-calendar-pane,
+    .md-select-menu-container { z-index: 120000; }
+</style>
+
+<md-dialog style="max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0;" aria-label="Impression PV de l'UE">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2>Impression PV de l'UE</h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()" aria-label="Fermer">
+                    <md-icon md-svg-src="img/ic_close_24px.svg"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <embed src="<?= htmlspecialchars($this->serverUrl() . '/impressions/' . $fileName) ?>"
+                       type="application/pdf" style="width:100%; height:80vh;" />
+            </div>
+        </md-dialog-content>
+        <md-dialog-actions layout="row">
+            <span flex></span>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
+</md-dialog>

@@ -364,7 +364,7 @@ class ExamManager {
    }
    
    //return  an array of exam perform for a given cours
-   public function getExamList($ueID,$subjectID,$semID,$classeID,$acadYrId)
+   public function getExamList($ueID,$subjectID,$semID,$sessionID,$classeID,$acadYrId)
    {
                    
         $classe= $this->entityManager->getRepository(ClassOfStudy::class)->findOneById($classeID);
@@ -376,7 +376,7 @@ class ExamManager {
             $ueID = null;
             $subject = array(["id"=>$subjectID]);
         }
-            $ueExams = $this->entityManager->getRepository(CurrentYearUeExamsView::class)->findBy(array("subjectId"=>$ueID,"classe"=>$classe->getCode(),"acadYrId"=>$acadYrId,"status"=>1),array('type'=>'ASC'));
+            $ueExams = $this->entityManager->getRepository(CurrentYearUeExamsView::class)->findBy(array("subjectId"=>$ueID,"classe"=>$classe->getCode(),"acadYrId"=>$acadYrId,"sessionId"=>[$sessionID,NULL," "],"status"=>1),array('type'=>'ASC'));
             foreach($ueExams as $key=>$value)
             {
                 

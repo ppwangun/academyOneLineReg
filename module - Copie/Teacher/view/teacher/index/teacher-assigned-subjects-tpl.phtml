@@ -1,0 +1,162 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
+<style>
+/* ============================================================
+   Grille des attributions des cours – same look as the teacher pages
+   ============================================================ */
+.ga-page          { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.ga-header        { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.ga-header h4     { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.ga-header small  { color: #6B7480; font-weight: normal; margin-left: 8px; }
+.ga-toolbar       { display: flex; gap: 6px; flex-wrap: wrap; }
+.ga-toolbar .btn  { border-radius: 6px; }
+
+/* Summary tiles */
+.ga-stats         { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.ga-stat          { background: #FFFFFF; border: 1px solid #E3E7ED; border-left: 4px solid #CBD2DC; border-radius: 8px; padding: 10px 14px; }
+.ga-stat-label    { font-size: 11px; font-weight: 600; color: #6B7480; text-transform: uppercase; letter-spacing: .4px; }
+.ga-stat-value    { font-size: 22px; font-weight: 600; color: #1F2933; margin-top: 2px; }
+.ga-stat-value small { font-size: 13px; color: #6B7480; font-weight: normal; }
+.ga-stat.ue       { border-left-color: #1F3A5F; }
+.ga-stat.total    { border-left-color: #A4262C; }
+.ga-stat.cm       { border-left-color: #2E5C8A; }
+.ga-stat.td       { border-left-color: #D29A1E; }
+.ga-stat.tp       { border-left-color: #2E7D4F; }
+
+/* Card */
+.ga-card          { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.ga-card-head     { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #EEF1F5; flex-wrap: wrap; gap: 6px; }
+.ga-card-head h5  { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.ga-hint          { font-size: 12px; color: #9AA0A6; }
+.ga-card-body     { padding: 8px 14px 14px; }
+
+/* DataTables controls */
+.ga-card .dataTables_wrapper .dataTables_filter input,
+.ga-card .dataTables_wrapper .dataTables_length select { border: 1px solid #DCE2EA; border-radius: 6px; height: 32px; padding: 0 10px; box-shadow: none; }
+.ga-card .dataTables_wrapper .dataTables_filter input:focus { border-color: #2E5C8A; outline: none; }
+.ga-card .dataTables_wrapper .dataTables_info { color: #6B7480; font-size: 12px; }
+
+/* Table */
+.ga-table                 { width: 100% !important; font-size: 13px; border-collapse: collapse !important; margin: 8px 0 !important; }
+.ga-table thead th        { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            border: 0 !important; border-bottom: 1px solid #E3E7ED !important; padding: 8px 10px !important; vertical-align: middle !important; white-space: nowrap; }
+.ga-table thead tr.ga-sub th { background: #FBFCFE; font-size: 11px; text-align: center; padding-top: 5px !important; padding-bottom: 5px !important; }
+.ga-table thead th.ga-group  { text-align: center; border-bottom: 1px solid #E3E7ED !important; }
+.ga-table tbody td        { border: 0 !important; border-top: 1px solid #EEF1F5 !important; padding: 8px 10px !important; vertical-align: middle !important; color: #1F2933; }
+.ga-table tbody tr        { cursor: pointer; }
+.ga-table tbody tr:hover td { background: #F4F8FD; }
+.ga-table .num            { text-align: center; white-space: nowrap; }
+.ga-table .ga-hours       { border-left: 1px solid #EEF1F5 !important; }
+
+.ga-ue-name               { font-weight: 600; color: #1F2933; }
+.ga-multi                 { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; font-weight: 600;
+                            background: #EEF3F9; color: #2E5C8A; vertical-align: 1px; }
+.ga-code                  { font-family: Consolas, Menlo, monospace; font-size: 12px; color: #1F3A5F; font-weight: 600; white-space: nowrap; }
+.ga-pill                  { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #F1F3F6; color: #374151; font-size: 12px; white-space: nowrap; }
+.ga-total                 { font-weight: 700; color: #1F2933; }
+.ga-zero                  { color: #C0C6CF; }
+
+.ga-teacher               { display: flex; align-items: center; gap: 8px; }
+.ga-avatar                { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #E3EBF5; color: #1F3A5F;
+                            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+.ga-unassigned            { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 10px;
+                            background: #FDEEEE; color: #B42318; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 1100px) { .ga-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+
+<div class="ga-page" ng-init="$ctrl.init()">
+
+    <!-- Title + toolbar -->
+    <div class="ga-header">
+        <h4>Grille des attributions des cours <small>{{$ctrl.ue.length || 0}} unités d'enseignement</small></h4>
+        <div class="ga-toolbar">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.printWorkloadFollowUp($event)">
+                <i class="fa fa-print"></i>&nbsp; Fiche de suivi des volumes horaires
+            </button>
+            <a href="#!/teacher-follow-up" class="btn btn-danger btn-sm" id="newacadyr">
+                <i class="fa fa-plus"></i>&nbsp; Nouvelle attribution
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="ga-stats">
+        <div class="ga-stat ue">
+            <div class="ga-stat-label">Unités d'enseignement</div>
+            <div class="ga-stat-value">{{$ctrl.ue.length || 0}}</div>
+        </div>
+        <div class="ga-stat total">
+            <div class="ga-stat-label">Volume horaire total</div>
+            <div class="ga-stat-value">{{$ctrl.ue | sumByKey:'hoursVolume'}} <small>h</small></div>
+        </div>
+        <div class="ga-stat cm">
+            <div class="ga-stat-label">Cours magistraux</div>
+            <div class="ga-stat-value">{{$ctrl.ue | sumByKey:'cm_hrs'}} <small>h</small></div>
+        </div>
+        <div class="ga-stat td">
+            <div class="ga-stat-label">Travaux dirigés</div>
+            <div class="ga-stat-value">{{$ctrl.ue | sumByKey:'td_hrs'}} <small>h</small></div>
+        </div>
+        <div class="ga-stat tp">
+            <div class="ga-stat-label">Travaux pratiques</div>
+            <div class="ga-stat-value">{{$ctrl.ue | sumByKey:'tp_hrs'}} <small>h</small></div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="ga-card">
+        <div class="ga-card-head">
+            <h5>Attributions</h5>
+            <span class="ga-hint">
+                <span class="ga-multi">*</span> UE à plusieurs matières &nbsp;·&nbsp;
+                <i class="fa fa-info-circle"></i> Double-cliquez sur une ligne pour gérer l'attribution
+            </span>
+        </div>
+        <div class="ga-card-body">
+            <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table ga-table">
+                <thead>
+                <tr>
+                    <th rowspan="2">Unité d'enseignement</th>
+                    <th rowspan="2">Code</th>
+                    <th rowspan="2">Classe</th>
+                    <th rowspan="2" class="num">Sem.</th>
+                    <th rowspan="2" class="num">Crédits</th>
+                    <th colspan="4" class="ga-group ga-hours">Volume horaire (h)</th>
+                    <th rowspan="2">Enseignant</th>
+                </tr>
+                <tr class="ga-sub">
+                    <th class="ga-hours">Total</th>
+                    <th>CM</th>
+                    <th>TD</th>
+                    <th>TP</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="ue in $ctrl.ue" ng-dblclick="$ctrl.redirect(ue.id, ue.ue_class_id, ue.sem_id)">
+                    <td>
+                        <span class="ga-ue-name">{{ue.name}}</span>
+                        <span class="ga-multi" ng-if="ue.subjects > 0" title="UE composée de plusieurs matières">*</span>
+                    </td>
+                    <td><span class="ga-code">{{ue.code}}</span></td>
+                    <td><span class="ga-pill">{{ue.class}}</span></td>
+                    <td class="num">{{ue.sem_code}}</td>
+                    <td class="num">{{ue.credits}}</td>
+                    <td class="num ga-hours ga-total">{{ue.hoursVolume}}</td>
+                    <td class="num" ng-class="{'ga-zero': !ue.cm_hrs}">{{ue.cm_hrs || 0}}</td>
+                    <td class="num" ng-class="{'ga-zero': !ue.td_hrs}">{{ue.td_hrs || 0}}</td>
+                    <td class="num" ng-class="{'ga-zero': !ue.tp_hrs}">{{ue.tp_hrs || 0}}</td>
+                    <td>
+                        <div class="ga-teacher" ng-if="ue.lecturer">
+                            <span class="ga-avatar">{{ue.lecturer.charAt(0)}}</span>
+                            <span>{{ue.lecturer}}</span>
+                        </div>
+                        <span class="ga-unassigned" ng-if="!ue.lecturer"><i class="fa fa-exclamation-circle"></i> Non attribuée</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

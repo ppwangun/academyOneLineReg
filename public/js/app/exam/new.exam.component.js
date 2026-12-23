@@ -106,6 +106,7 @@ function newexamCtrl($timeout,$http,$location,$mdDialog,$routeParams,$scope,toas
     $ctrl.selectedExamSession = null;
     $scope.sem = null;
     $scope.searchClasse = null;
+    $ctrl.showExamSession = false;
 
     $ctrl.registeredStd = [];
     $ctrl.selectedSem = null;
@@ -380,8 +381,8 @@ $ctrl.asignedExamSession =function(semId){
         $ctrl.examSessions = response.data[0]; 
         
 
-    })    
-}
+    });    
+};
 
 $ctrl.cancelExam = function(ev)
 
@@ -682,6 +683,7 @@ $ctrl.setTsubjectToNull = function(){
     {
       $scope.students[i].attend = $ctrl.registeredStd[i].attendance;
       $scope.students[i].anonym= $ctrl.registeredStd[i].anonymat;
+      $scope.students[i].tpMark= $ctrl.registeredStd[i].note;
       $scope.students[i].mark= $ctrl.registeredStd[i].note;
       
      };

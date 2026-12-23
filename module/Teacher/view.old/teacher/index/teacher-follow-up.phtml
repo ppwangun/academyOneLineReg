@@ -1,0 +1,396 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
+<style>
+/* ============================================================
+   Suivi des enseignements – layout
+   Palette: navy #1F3A5F (titles), blue #2E5C8A (actions),
+   light #F4F6FA (page), borders #E3E7ED, green / amber / red for progress
+   ============================================================ */
+.md-dialog-container { z-index: 1000; }
+.dataTables_filter   { position: relative; }
+
+.se-page         { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.se-header       { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px 0; }
+.se-header h4    { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.se-header small { color: #6B7480; font-weight: normal; margin-left: 8px; }
+
+.se-card         { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.se-card-head    { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #EEF1F5; }
+.se-card-head h5 { margin: 0; font-size: 13px; font-weight: 600; color: #A4262C; text-transform: uppercase; letter-spacing: .4px; }
+.se-card-body    { padding: 12px 14px; }
+
+.se-layout       { display: flex; gap: 12px; align-items: flex-start; }
+.se-list         { flex: 0 0 300px; max-width: 300px;
+                   position: sticky; top: 12px;                       /* stays visible while the details scroll */
+                   max-height: calc(100vh - 140px);                   /* never taller than the screen (adjust 140px to your top bar) */
+                   display: flex; flex-direction: column; }
+.se-list-body    { padding: 8px; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.se-list-scroll  { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.se-list-scroll::-webkit-scrollbar       { width: 8px; }
+.se-list-scroll::-webkit-scrollbar-thumb { background: #CBD2DC; border-radius: 4px; }
+.se-list-scroll::-webkit-scrollbar-track { background: transparent; }
+.se-list-scroll  { scrollbar-width: thin; scrollbar-color: #CBD2DC transparent; }
+.se-list-scroll thead th { position: sticky; top: 0; z-index: 1; }   /* header stays on top while scrolling */
+.se-detail       { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* Teacher list */
+.se-list table.dataTable       { margin: 0 !important; border: 0; font-size: 12.5px; }
+.se-list table.dataTable th    { background: #F7F9FC; color: #4A5A70; font-weight: 600; border-color: #E3E7ED !important; }
+.se-list table.dataTable td    { border-color: #EEF1F5 !important; vertical-align: middle; padding: 7px 8px; color: #1F2933; }
+.se-list tr.teacher-item       { cursor: pointer; }
+.se-list tr.teacher-item:hover td { background: #EEF3F9; }
+.se-list tr.is-selected td     { background: #1F3A5F !important; color: #FFFFFF !important; }
+
+/* Search box */
+.se-search                 { position: relative; margin: 0 0 8px 0; }
+.se-search .fa             { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #9AA0A6; font-size: 13px; }
+.se-search input           { width: 100%; height: 34px; padding: 0 30px 0 30px; border: 1px solid #DCE2EA; border-radius: 6px;
+                             font-size: 13px; color: #1F2933; background: #FFFFFF; outline: none; box-sizing: border-box; }
+.se-search input:focus     { border-color: #2E5C8A; box-shadow: 0 0 0 3px rgba(46, 92, 138, .12); }
+.se-search-clear           { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none;
+                             color: #9AA0A6; font-size: 18px; line-height: 1; cursor: pointer; }
+.se-list .dataTables_filter { display: none; }   /* the box above replaces the DataTables one */
+
+/* Empty / loading / error states */
+.se-state        { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+                   padding: 48px 16px; color: #6B7480; text-align: center; }
+.se-state img    { width: 48px; opacity: .55; }
+.se-state.error  { color: #B42318; }
+
+/* Teacher profile */
+.se-profile         { display: flex; align-items: center; gap: 14px; padding: 14px; }
+.se-avatar          { flex: 0 0 52px; height: 52px; border-radius: 50%; background: #E3EBF5; color: #1F3A5F;
+                      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+.se-profile-main    { flex: 1 1 auto; min-width: 0; }
+.se-profile-name    { font-size: 17px; font-weight: 600; color: #1F2933; margin: 0; }
+.se-profile-sub     { color: #6B7480; font-size: 12.5px; margin-top: 2px; }
+.se-chips           { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.se-chip            { display: inline-flex; align-items: center; gap: 5px; background: #F4F6FA; border: 1px solid #E3E7ED;
+                      border-radius: 14px; padding: 2px 10px; font-size: 12px; color: #374151; }
+.se-chip .fa        { color: #2E5C8A; }
+.se-actions         { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.se-actions .btn    { border-radius: 6px; }
+
+/* Info grid */
+.se-info            { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
+.se-info dt         { font-size: 11px; color: #6B7480; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; }
+.se-info dd         { margin: 2px 0 0 0; font-size: 13px; color: #1F2933; word-break: break-word; }
+.se-info dd.empty   { color: #B0B7C3; }
+
+/* Teaching units */
+.se-ue-table              { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.se-ue-table th           { background: #F7F9FC; color: #4A5A70; font-weight: 600; padding: 7px 8px; border-bottom: 1px solid #E3E7ED; text-align: left; }
+.se-ue-table td           { padding: 7px 8px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; }
+.se-ue-table th.num, .se-ue-table td.num { text-align: right; white-space: nowrap; }
+.se-ue-table tbody tr     { cursor: pointer; }
+.se-ue-table tbody tr:hover td { background: #F4F8FD; }
+.se-ue-table tr.is-selected td { background: #EAF1FB; }
+.se-ue-table tr.is-selected td:first-child { box-shadow: inset 3px 0 0 #2E5C8A; }
+.se-ue-table td.nowrap    { white-space: nowrap; }
+.se-ue-table tfoot td     { font-weight: 700; background: #F4F6FA; border-top: 2px solid #E3E7ED; border-bottom: 0; }
+.se-ue-code               { font-weight: 600; color: #1F3A5F; }
+.se-ue-name               { color: #6B7480; display: block; font-size: 11.5px; }
+.se-gap-pos               { color: #B42318; }
+.se-gap-zero              { color: #1E7B4F; }
+
+.se-bar                   { height: 6px; background: #EEF1F5; border-radius: 3px; overflow: hidden; min-width: 70px; }
+.se-bar > div             { height: 100%; border-radius: 3px; background: #2E7D4F; transition: width .3s; }
+.se-bar.mid > div         { background: #D29A1E; }
+.se-bar.low > div         { background: #C0392B; }
+.se-pct                   { font-size: 11px; color: #6B7480; margin-left: 6px; }
+
+/* Selected UE stats */
+.se-stats                 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.se-stat                  { border: 1px solid #E3E7ED; border-radius: 6px; padding: 8px 10px; }
+.se-stat-label            { font-size: 11px; font-weight: 700; color: #4A5A70; letter-spacing: .4px; }
+.se-stat-value            { font-size: 16px; font-weight: 600; color: #1F2933; margin: 2px 0 6px; }
+.se-stat-value small      { font-size: 12px; color: #6B7480; font-weight: normal; }
+.se-total                 { margin-top: 12px; }
+.se-total-head            { display: flex; justify-content: space-between; font-size: 12.5px; color: #374151; margin-bottom: 4px; }
+.se-total .se-bar         { height: 10px; border-radius: 5px; }
+.se-ue-actions            { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+.se-icon-btn              { border: 1px solid #E3E7ED; background: #FFFFFF; border-radius: 6px; padding: 4px 8px; color: #4A5A70; }
+.se-icon-btn:hover        { border-color: #2E5C8A; color: #2E5C8A; }
+.se-btn-danger            { color: #B42318 !important; border-color: #F1C8C4 !important; border-radius: 6px; }
+.se-btn-danger:hover:not([disabled]) { background: #FDEEEE !important; }
+
+@media (max-width: 1200px) {
+    .se-layout { flex-direction: column; }
+    .se-list   { flex: 1 1 auto; max-width: none; width: 100%; position: static; max-height: 60vh; }
+    .se-info   { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<div class="se-page" ng-init="init()">
+
+    <!-- Page title -->
+    <div class="se-header">
+        <h4>Suivi des enseignements <small ng-if="hasSucceededLoadingTeachers()">{{teachers.length}} enseignants</small></h4>
+        <a href="#!/new-teacher/-1" class="btn btn-primary btn-sm" id="newacadyr">
+            <i class="fa fa-user-plus"></i>&nbsp; Créer un enseignant
+        </a>
+    </div>
+
+    <!-- Loading / error for the teacher list -->
+    <div class="se-card" ng-if="!hasSucceededLoadingTeachers()">
+        <div class="se-state error" ng-if="hasFailedLoadingTeachers()">
+            <img src="assets/images/warning_752755.png" alt=""/>
+            <span>Une erreur s'est produite lors du chargement des données.</span>
+            <md-button class="md-raised md-warn" ng-click="loadTeachers()">Réessayer</md-button>
+        </div>
+        <div class="se-state" ng-if="isLoadingTeachers()">
+            <md-progress-circular md-mode="indeterminate" md-diameter="36"></md-progress-circular>
+            <span>Chargement des enseignants…</span>
+        </div>
+    </div>
+
+    <div class="se-layout" id="container" ng-if="hasSucceededLoadingTeachers()">
+
+        <!-- ============ Teacher list ============ -->
+        <div class="se-list se-card">
+            <div class="se-card-head"><h5>Enseignants</h5></div>
+            <div class="se-card-body se-list-body">
+                <!-- Search box (filters the list by name) -->
+                <div class="se-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text" ng-model="teacherSearch" placeholder="Rechercher un enseignant…" autocomplete="off"/>
+                    <button type="button" class="se-search-clear" ng-if="teacherSearch" ng-click="teacherSearch = ''" title="Effacer">&times;</button>
+                </div>
+                <div class="se-list-scroll">
+                <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table table-condensed">
+                    <thead>
+                    <tr>
+                        <th>Noms &amp; prénoms</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="teacher in teachers | filter:{name: teacherSearch}" class="teacher-item"
+                        ng-class="{'is-selected': teacher.id === selectedTeacherId}"
+                        ng-click="onSelectTeacher(teacher.id)">
+                        <td>{{teacher.name}}</td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Details ============ -->
+        <div class="se-detail" id="teacher_details_container">
+
+            <!-- Nothing selected -->
+            <div class="se-card" ng-if="!selectedTeacherId">
+                <div class="se-state">
+                    <img src="assets/images/pointer_178432.png" alt=""/>
+                    <span>Sélectionnez un enseignant dans la liste pour afficher son dossier.</span>
+                </div>
+            </div>
+
+            <!-- Loading / error for the selected teacher -->
+            <div class="se-card" ng-if="selectedTeacherId && !hasSucceededLoadingCurrentTeacher()">
+                <div class="se-state error" ng-if="hasFailedLoadingCurrentTeacher()">
+                    <img src="assets/images/warning_752755.png" alt=""/>
+                    <span>Une erreur s'est produite lors du chargement des données.</span>
+                    <md-button class="md-raised md-warn" ng-click="loadCurrentTeacher()">Réessayer</md-button>
+                </div>
+                <div class="se-state" ng-if="isLoadingCurrentTeacher()">
+                    <md-progress-circular md-mode="indeterminate" class="md-accent md-hue-1" md-diameter="30"></md-progress-circular>
+                </div>
+            </div>
+
+            <!-- Teacher loaded -->
+            <div id="teacher_details" ng-if="hasSucceededLoadingCurrentTeacher()" style="display: flex; flex-direction: column; gap: 12px;">
+
+                <!-- Profile header -->
+                <div class="se-card se-profile">
+                    <div class="se-avatar">{{(currentTeacher.name || '?').charAt(0)}}</div>
+                    <div class="se-profile-main">
+                        <p class="se-profile-name">{{currentTeacher.name}}</p>
+                        <div class="se-profile-sub">
+                            {{currentTeacher.grade.name || 'Grade non renseigné'}}
+                            <span ng-if="currentTeacher.speciality.name"> · {{currentTeacher.speciality.name}}</span>
+                        </div>
+                        <div class="se-chips">
+                            <span class="se-chip" ng-if="currentTeacher.phone"><i class="fa fa-phone"></i>{{currentTeacher.phone}}</span>
+                            <span class="se-chip" ng-if="currentTeacher.email"><i class="fa fa-envelope"></i>{{currentTeacher.email}}</span>
+                            <span class="se-chip" ng-if="currentTeacher.country.name.fr"><i class="fa fa-flag"></i>{{currentTeacher.country.name.fr}}</span>
+                        </div>
+                    </div>
+                    <div class="se-actions">
+                        <button class="btn btn-primary btn-sm" ng-click="openAffectTeachingUnitDialog()">
+                            <i class="fa fa-plus"></i>&nbsp; Affecter une UE
+                        </button>
+                        <button class="btn btn-default btn-sm">
+                            <i class="fa fa-file-text-o"></i>&nbsp; Générer la convention
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Information -->
+                <div class="se-card">
+                    <div class="se-card-head"><h5>Informations</h5></div>
+                    <div class="se-card-body">
+                        <dl class="se-info">
+                            <div><dt>Date de naissance</dt>
+                                <!-- PHP sends "1981-04-18 00:00:00.000000": keep only the date part, shown as dd/mm/yyyy -->
+                                <dd ng-if="currentTeacher.birthDate.date">{{currentTeacher.birthDate.date.substr(8, 2)}}/{{currentTeacher.birthDate.date.substr(5, 2)}}/{{currentTeacher.birthDate.date.substr(0, 4)}}</dd>
+                                <dd class="empty" ng-if="!currentTeacher.birthDate.date">Non renseigné</dd></div>
+                            <div><dt>Lieu de naissance</dt>
+                                <dd ng-class="{empty: !currentTeacher.birthplace}">{{currentTeacher.birthplace || 'Non renseigné'}}</dd></div>
+                            <div><dt>Nationalité</dt>
+                                <dd ng-class="{empty: !currentTeacher.country.name.fr}">{{currentTeacher.country.name.fr || 'Non renseigné'}}</dd></div>
+                            <div><dt>État civil</dt>
+                                <dd>{{(currentTeacher.maritalStatus || currentTeacher.maritalSStatus) === 'single' ? 'Célibataire' : 'Marié(e)'}}</dd></div>
+                            <div><dt>Diplôme le plus élevé</dt>
+                                <dd ng-class="{empty: !currentTeacher.highest_degree.name}">{{currentTeacher.highest_degree.name || 'Non renseigné'}}</dd></div>
+                            <div><dt>Spécialité</dt>
+                                <dd ng-class="{empty: !currentTeacher.speciality.name}">{{currentTeacher.speciality.name || 'Non renseigné'}}</dd></div>
+                            <div><dt>Grade</dt>
+                                <dd ng-class="{empty: !currentTeacher.grade.name}">{{currentTeacher.grade.name || 'Non renseigné'}}</dd></div>
+                            <div><dt>Employeur actuel</dt>
+                                <dd ng-class="{empty: !currentTeacher.actual_employer}">{{currentTeacher.actual_employer || 'Non renseigné'}}</dd></div>
+                            <div><dt>Établissement sollicité</dt>
+                                <dd ng-class="{empty: !currentTeacher.requested_establishement.name}">{{currentTeacher.requested_establishement.name || 'Non renseigné'}}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Teaching units + selected UE -->
+                <div class="se-layout">
+
+                    <div class="se-card" style="flex: 1 1 62%; min-width: 0;">
+                        <div class="se-card-head">
+                            <h5>Unités d'enseignement</h5>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 12px; color: #6B7480;">{{currentTeacher.teaching_units.length || 0}} UE</span>
+                                <button class="btn btn-default btn-sm se-btn-danger" ng-disabled="!selectedContractId"
+                                        title="{{selectedContractId ? 'Retirer l\'UE sélectionnée à l\'enseignant' : 'Sélectionnez d\'abord une UE'}}"
+                                        ng-click="unAssignSubjectToTeacher(selectedTeachingUnitId)">
+                                    <i class="fa fa-undo"></i>&nbsp; Retirer l'UE
+                                </button>
+                            </div>
+                        </div>
+                        <div class="se-card-body" style="padding: 0;">
+                            <table class="se-ue-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 30px;">#</th>
+                                    <th>UE</th>
+                                    <th>Sem.</th>
+                                    <th>Classe</th>
+                                    <th class="num">Prévu</th>
+                                    <th class="num">Réalisé</th>
+                                    <th class="num">Écart</th>
+                                    <th style="width: 120px;">Avancement</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr ng-repeat="contract in currentTeacher.teaching_units"
+                                    ng-class="{'is-selected': contract.id === selectedContractId}"
+                                    ng-click="onSelectContract(contract.id)">
+                                    <td style="color: #9AA0A6;">{{$index + 1}}</td>
+                                    <td><span class="se-ue-code">{{contract.codeUe}}</span><span class="se-ue-name">{{contract.nomUe}}</span></td>
+                                    <td class="nowrap">{{contract.semester}}</td>
+                                    <td class="nowrap">{{contract.classe}}</td>
+                                    <td class="num">{{contract.totalHrs}} h</td>
+                                    <td class="num">{{contract.totalHrsDone}} h</td>
+                                    <td class="num" ng-class="contract.ecart > 0 ? 'se-gap-pos' : 'se-gap-zero'">{{contract.ecart}} h</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="se-bar" style="flex: 1;"
+                                                 ng-class="{low: (contract.totalHrsDone / contract.totalHrs) < 0.4,
+                                                            mid: (contract.totalHrsDone / contract.totalHrs) >= 0.4 && (contract.totalHrsDone / contract.totalHrs) < 0.8}">
+                                                <div ng-style="{width: (contract.totalHrs ? (100 * contract.totalHrsDone / contract.totalHrs > 100 ? 100 : 100 * contract.totalHrsDone / contract.totalHrs) : 0) + '%'}"></div>
+                                            </div>
+                                            <span class="se-pct">{{(contract.totalHrs ? 100 * contract.totalHrsDone / contract.totalHrs : 0) | number:0}}%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr ng-if="!currentTeacher.teaching_units.length">
+                                    <td colspan="8" style="text-align: center; color: #9AA0A6; padding: 24px; cursor: default;">
+                                        Aucune UE affectée. Utilisez « Affecter une UE ».
+                                    </td>
+                                </tr>
+                                </tbody>
+                                <tfoot ng-if="currentTeacher.teaching_units.length">
+                                <tr>
+                                    <td colspan="4">Total volume horaire</td>
+                                    <td class="num">{{currentTeacher.teaching_units | sumByKey:'totalHrs'}} h</td>
+                                    <td class="num">{{currentTeacher.teaching_units | sumByKey:'totalHrsDone'}} h</td>
+                                    <td class="num">{{currentTeacher.teaching_units | sumByKey:'ecart'}} h</td>
+                                    <td></td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Selected UE -->
+                    <div class="se-card" style="flex: 1 1 38%; min-width: 280px;" id="teaching_unit_details_container">
+                        <div class="se-card-head">
+                            <h5>Progression de l'UE</h5>
+                        </div>
+                        <div class="se-card-body">
+
+                            <div class="se-state" ng-if="!selectedContractId" style="padding: 28px 8px;">
+                                <img src="assets/images/pointer_178432.png" alt=""/>
+                                <span>Sélectionnez une UE pour voir sa progression.</span>
+                            </div>
+
+                            <div ng-if="selectedTeachingUnitId && !hasSucceededLoadingCurrentProgressionStats()">
+                                <div class="se-state error" ng-if="hasFailedLoadingCurrentProgressionStats()" style="padding: 20px 8px;">
+                                    <span>Une erreur s'est produite lors du chargement des données.</span>
+                                    <md-button class="md-raised md-warn" ng-click="loadCurrentProgressionStats()">Réessayer</md-button>
+                                </div>
+                                <div class="se-state" ng-if="isLoadingCurrentProgressionStats()" style="padding: 20px 8px;">
+                                    <md-progress-circular md-mode="indeterminate" class="md-accent md-hue-1" md-diameter="30"></md-progress-circular>
+                                </div>
+                            </div>
+
+                            <div id="teaching_unit_details" ng-if="selectedContractId && hasSucceededLoadingCurrentProgressionStats()">
+                                <div class="se-stats">
+                                    <div class="se-stat" ng-repeat="part in [{label: 'CM', key: 'cm'}, {label: 'TD', key: 'td'}, {label: 'TP', key: 'tp'}]">
+                                        <div class="se-stat-label">{{part.label}}</div>
+                                        <div class="se-stat-value">{{currentProgressionStats[part.key].progress || 0}} h <small>/ {{currentProgressionStats[part.key].total || 0}} h</small></div>
+                                        <div class="se-bar" ng-class="{low: currentProgressionStats[part.key].total && currentProgressionStats[part.key].progress / currentProgressionStats[part.key].total < 0.4,
+                                                                      mid: currentProgressionStats[part.key].total && currentProgressionStats[part.key].progress / currentProgressionStats[part.key].total >= 0.4 && currentProgressionStats[part.key].progress / currentProgressionStats[part.key].total < 0.8}">
+                                            <div ng-style="{width: (currentProgressionStats[part.key].total ? (100 * currentProgressionStats[part.key].progress / currentProgressionStats[part.key].total > 100 ? 100 : 100 * currentProgressionStats[part.key].progress / currentProgressionStats[part.key].total) : 0) + '%'}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="se-total">
+                                    <div class="se-total-head">
+                                        <span>Progression globale</span>
+                                        <strong>{{getRoundedPercentage(currentProgressionStats.percentage)}}%</strong>
+                                    </div>
+                                    <div class="se-bar" ng-class="{low: getRoundedPercentage(currentProgressionStats.percentage) < 40,
+                                                                  mid: getRoundedPercentage(currentProgressionStats.percentage) >= 40 && getRoundedPercentage(currentProgressionStats.percentage) < 80}">
+                                        <div ng-style="{width: getRoundedPercentage(currentProgressionStats.percentage) + '%'}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="se-ue-actions">
+                                    <button class="btn btn-primary btn-sm" ng-click="openNewProgressionDialog($event)">
+                                        <i class="fa fa-plus-circle"></i>&nbsp; Ajouter une progression
+                                    </button>
+                                    <button class="btn btn-default btn-sm" ng-click="openProgressionsTimelineDialog($event)">
+                                        <i class="fa fa-list"></i>&nbsp; Détails
+                                    </button>
+                                    <button class="se-icon-btn" title="Rechercher dans les progressions"
+                                            ng-click="openSearchProgressionsTimelineDialog(teachingnUnit, $event)">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,606 @@
+<?= $this->doctype() ?>
+
+<html lang="fr" >
+    <head>
+        <meta http-equiv="Content-Type" content="text/html" charset="utf-8">
+    
+       
+        <?= $this->headTitle('UdMAcademy Apps')->setSeparator(' - ')->setAutoEscape(false) ?>
+
+        <?= $this->headMeta()
+            ->appendName('viewport', 'width=device-width, initial-scale=1.0')
+            ->appendHttpEquiv('X-UA-Compatible', 'IE=edge')
+        ?>
+
+        <!-- Le styles -->
+        <?= $this->headLink()
+            ->prependStylesheet($this->basePath('css/style.css'))
+            //
+        ->prependStylesheet($this->basePath('bower_components/angular-ui-select/dist/select.min.css'))
+        ->prependStylesheet($this->basePath('bower_components/select2/dist/css/select2.min.css'))
+        ->prependStylesheet($this->basePath('css/angular-toastr.min.css'))
+        ->prependStylesheet($this->basePath('css/loading-bar.css'))
+        ->prependStylesheet($this->basePath('css/sb-admin-2.css'))
+        ->prependStylesheet($this->basePath('assets/css/styles.css'))
+     
+        ->prependStylesheet($this->basePath('css/buttons.datables.min.css'))
+        ->prependStylesheet($this->basePath('css/jquery.dataTables.min.css'))
+        
+        ->prependStylesheet($this->basePath('css/datatables.bootstrap.css'))
+        
+        ->prependStylesheet($this->basePath('js/datatables-responsive/dataTables.responsive.css'))
+        ->prependStylesheet($this->basePath('js/datatables-plugins/dataTables.bootstrap.css'))
+       // ->prependStylesheet($this->basePath('js/angular-dataTable/plugins/bootstrap/datatables.bootstrap.min.css'))
+        ->prependStylesheet($this->basePath('js/metisMenu/metisMenu.min.css'))
+        //->prependStylesheet($this->basePath('css/bootstrap-theme.min.css'))
+       // ->prependStylesheet($this->basePath('css/bootstrap5/bootstrap.min.css'))
+        ->prependStylesheet($this->basePath('css/bootstrap.min.css'))
+        ->prependStylesheet($this->basePath('bower_components/angular-animate/angular-animate.min.css'))
+        ->prependStylesheet($this->basePath('bower_components/angular-material/angular-material.min.css'))
+        
+           // ->prependStylesheet($this->basePath('../vendor/onokumus/metismenu/dist/metisMenu.min.css'))
+        
+        
+        //->prependStylesheet($this->basePath('js/morris.js-0.5.1/morris.css'))
+        ->prependStylesheet($this->basePath('css/font-awesome/css/font-awesome.css'))
+        ?>
+     <link rel="stylesheet" href="assets/css/new-teacher/new-teacher.css"/>
+    <link rel="stylesheet" href="assets/css/teachers-list/teachers-list.css"/>
+    <link rel="stylesheet" href="assets/css/affect-teaching-unit/affect-teaching-unit.css"/>
+    <link rel="stylesheet" href="assets/css/progressions-timeline/progressions-timeline.css"/>       
+
+    <!-- ===================== UdMAcademy layout theme – green & white (design only) ===================== -->
+    <style>
+    :root { --ua-green: #1B6B3A; --ua-green-dark: #145A30; --ua-text: #1F2933; --ua-muted: #6B7480; --ua-bg: #F4F6FA; --ua-line: #E3E7ED; --ua-hover: #F4F6F8; --ua-side: 250px;
+            --ua-side-bg: #EEF5F0; --ua-side-bg-2: #E4EFE8; --ua-side-line: #D6E6DC; }
+    body                         { background: var(--ua-bg); color: var(--ua-text); }
+    .ua-topline                  { height: 3px; position: relative; z-index: 5; background: var(--ua-green); }
+
+    /* ---------- Top bar ---------- */
+    .navbar-static-top           { background: #FFFFFF; border: 0; border-bottom: 1px solid var(--ua-line); box-shadow: 0 1px 3px rgba(16,24,40,.05); margin-bottom: 0; min-height: 56px; }
+    .navbar-header               { position: relative; z-index: 3; }
+    .navbar-brand                { display: flex !important; align-items: center; gap: 8px; height: 56px; padding: 0 16px !important; float: left;
+                                   font-size: 16px; line-height: 1; font-weight: 700; color: var(--ua-text) !important; letter-spacing: .2px;
+                                   white-space: nowrap; overflow: hidden; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; }
+    .navbar-brand:hover, .navbar-brand:focus { color: var(--ua-text) !important; }
+    .ua-brand-name               { display: inline-block; color: inherit; }
+    .ua-brand-logo               { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 6px; background: var(--ua-green); color: #FFFFFF; font-size: 14px; }
+    .ua-year                     { display: inline-block; flex: none; padding: 3px 8px; border-radius: 10px; background: #FFFFFF; color: var(--ua-text); font-size: 11px; font-weight: 700; }
+    .navbar-top-links            { margin-right: 8px; }
+    .navbar-top-links > li       { display: inline-block; vertical-align: middle; }
+    .navbar-top-links > li > a   { min-height: 56px; padding: 18px 14px; color: #4A5A70; }
+    .navbar-top-links > li > a:hover, .navbar-top-links > li > a:focus { background: var(--ua-hover); color: var(--ua-text); }
+    .navbar-top-links .dropdown-menu { border-radius: 8px; border-color: var(--ua-line); box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; }
+    .navbar-top-links .dropdown-menu > li > a { padding: 8px 16px; color: var(--ua-text); }
+    .navbar-top-links .dropdown-menu > li > a .fa { width: 18px; color: var(--ua-muted); }
+    .navbar-top-links .dropdown-menu > li > a:hover .fa { color: var(--ua-green); }
+    .ua-clock                    { padding: 6px 16px; text-align: right; line-height: 1.15; border-right: 1px solid var(--ua-line); margin-right: 4px; }
+    .ua-clock .t                 { display: block; font-family: 'Oswald', 'Roboto Mono', Consolas, monospace; font-size: 20px; font-weight: 600; color: var(--ua-text); letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+    .ua-clock .d                 { display: block; font-size: 11.5px; color: var(--ua-muted); text-transform: capitalize; }
+    .ua-user                     { display: inline-flex !important; align-items: center; gap: 8px; }
+    .ua-avatar                   { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #F1F4F8; color: var(--ua-text); font-size: 13px; border: 1px solid var(--ua-line); }
+    .ua-user-name                { font-weight: 600; color: var(--ua-text); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- Sidebar (white) ---------- */
+    .sidebar                     { background: transparent; }
+    .sidebar .sidebar-nav.navbar-collapse { padding: 0; }
+    .sidebar ul li               { border-bottom: 0; }
+    .sidebar .nav > li > a       { color: #374151; padding: 11px 18px; font-size: 13.5px; border-left: 3px solid transparent; }
+    .sidebar .nav > li > a .fa-fw, .sidebar .nav > li > a > .fa:first-child { width: 20px; margin-right: 6px; color: #8A94A3; }
+    .sidebar .nav > li > a:hover,
+    .sidebar .nav > li > a:focus { background: var(--ua-side-bg-2); color: var(--ua-text); }
+    .sidebar .nav > li.active > a { background: #DCEBE1; color: var(--ua-text); font-weight: 600; border-left-color: var(--ua-green); }
+    .sidebar .nav > li.active > a .fa:first-child { color: var(--ua-green); }
+    .sidebar .fa.arrow           { color: #9AA0A6; }
+    .sidebar .nav-second-level   { background: var(--ua-side-bg-2); border-top: 1px solid var(--ua-side-line); border-bottom: 1px solid var(--ua-side-line); }
+    .sidebar .nav-second-level li a { padding: 8px 18px 8px 47px !important; font-size: 13px; color: #4A5A70; border-left: 3px solid transparent; }
+    .sidebar .nav-second-level li a:hover,
+    .sidebar .nav-second-level li a:focus { background: #D6E6DC; color: var(--ua-text); }
+    .sidebar .nav-second-level li.active > a,
+    .sidebar .nav-second-level li a.active { color: var(--ua-green); font-weight: 600; }
+    .sidebar .nav-third-level li a { padding-left: 64px !important; }
+
+    /* Academic year search */
+    .sidebar .sidebar-search     { padding: 16px 14px 12px; border-bottom: 1px solid var(--ua-side-line); }
+    .sidebar .sidebar-search md-autocomplete md-input-container label { white-space: nowrap; }
+    .sidebar .sidebar-search .custom-search-form { display: block; width: 100%; }
+    .sidebar .sidebar-search md-autocomplete { display: block; background: #FFFFFF; border: 1px solid var(--ua-line); border-radius: 6px; padding: 2px 10px 0; min-width: 0; }
+    .sidebar .sidebar-search md-autocomplete md-input-container { margin: 18px 0 2px; }
+    .sidebar .sidebar-search md-autocomplete label { color: var(--ua-muted); }
+
+    /* White column behind the sidebar (desktop) */
+    @media (min-width: 768px) {
+        #wrapper                 { position: relative; }
+        #wrapper::before         { content: ""; position: fixed; top: 0; bottom: 0; left: 0; width: var(--ua-side); background: var(--ua-side-bg); border-right: 1px solid var(--ua-side-line); z-index: 0; }
+        .navbar-static-top       { position: relative; z-index: 2; }
+        .navbar-header           { width: var(--ua-side); min-height: 56px; background: var(--ua-side-bg); border-right: 1px solid var(--ua-side-line); border-bottom: 1px solid var(--ua-side-line); }
+        .navbar-brand            { width: 100%; }
+        .sidebar                 { width: var(--ua-side); margin-top: 56px; z-index: 1; }   /* starts under the 56px top bar */
+        #page-wrapper            { margin-left: var(--ua-side); }
+        .ua-footer               { margin-left: var(--ua-side); }
+    }
+    @media (max-width: 767px) {
+        .sidebar                 { background: var(--ua-side-bg); }
+        .ua-clock                { display: none !important; }
+    }
+
+    /* ---------- Content ---------- */
+    #page-wrapper                { background: var(--ua-bg); border-left: 0; padding: 16px 24px 24px; min-height: calc(100vh - 59px); }
+
+    /* ---------- Footer ---------- */
+    .ua-footer                   { position: relative; z-index: 1; padding: 12px 24px; border-top: 1px solid var(--ua-line); background: #FFFFFF; color: var(--ua-muted); font-size: 12px; }
+    </style>
+
+        <!-- Scripts -->
+        <?= $this->headScript()
+        
+        ->prependFile($this->basePath('js/morris.js-0.5.1/morris.min.js'))
+        ->prependFile($this->basePath('js/raphael-js/raphaeljs.js'))
+        ->prependFile($this->basePath('bower_components/tree-select.component.js'))
+       //
+        
+        ->prependFile($this->basePath('js/datatables/js/buttons/buttons.colVis.min.js'))
+        ->prependFile($this->basePath('js/datatables/js/buttons/buttons.flash.min.js'))
+        ->prependFile($this->basePath('js/datatables/js/buttons/buttons.html5.min.js'))
+        ->prependFile($this->basePath('js/datatables/js/buttons/buttons.print.min.js'))
+        ->prependFile($this->basePath('js/datatables/js/buttons/dataTables.buttons.min.js'))
+        ->prependFile($this->basePath('js/datatables/js/dataTables.fixedHeader.js'))
+        ->prependFile($this->basePath('js/datatables/js/jquery.dataTables.js'))
+        ->prependFile($this->basePath('js/angular-dataTable/plugins/fixedheader/angular-datatables.fixedheader.min.js'))
+        ->prependFile($this->basePath('js/angular-dataTable/plugins/buttons/angular-datatables.buttons.min.js'))
+        ->prependFile($this->basePath('js/angular-dataTable/angular-datatables.min.js'))
+        ->prependFile($this->basePath('js/angular-dataTable/angular-datatables.min.js'))
+        ->prependFile($this->basePath('js/datatables-responsive/dataTables.responsive.js'))
+        ->prependFile($this->basePath('js/datatables/js/jquery.dataTables.min.js'))
+        
+        ->prependFile($this->basePath('js/metisMenu/metisMenu.min.js'))
+        ->prependFile($this->basePath('js/angular-toastr.min.js'))
+        ->prependFile($this->basePath('bower_components/angular-sanitize/angular-sanitize.js'))
+        ->prependFile($this->basePath('bower_components/angular-ui-select/dist/select.js'))
+        ->prependFile($this->basePath('bower_components/select2/dist/js/select2.js'))
+        ->prependFile($this->basePath('js/sb-admin-2.js'))
+        ->prependFile($this->basePath('js/ui.utils.js'))
+        
+        ->prependFile($this->basePath('bower_components/angular-material/angular-material.min.js'))
+        ->prependFile($this->basePath('bower_components/angular-messages/angular-messages.min.js'))
+        ->prependFile($this->basePath('bower_components/angular-animate/angular-animate.min.js'))
+        ->prependFile($this->basePath('bower_components/angular-aria/angular-aria.min.js'))
+        
+               
+            
+          ->prependFile($this->basePath('js/loading-bar.js'))   
+         ->prependFile($this->basePath('js/my_js/globalconfig/angulartest.js')) 
+        
+        ->prependFile($this->basePath('js/angular-animate.js'))
+        ->prependFile($this->basePath('js/angular-route.js'))
+          
+       // ->prependFile($this->basePath('js/boostrap5/bootstrap.min.js'))
+        
+        
+        ->prependFile($this->basePath('js/bootstrap.min.js'))
+        ->prependFile($this->basePath('js/calendar.js'))
+        ->prependFile($this->basePath('js/moment.min.js'))
+        ->prependFile($this->basePath('js/ui-bootstrap-tpls-2.5.0.min.js'))
+        ->prependFile($this->basePath('js/angular-1.6.7/angular.js'))
+        ->prependFile($this->basePath('js/jquery-3.1.0.min.js'))
+        
+        
+         
+           
+        //->prependFile($this->basePath('../vendor/onokumus/metismenu/dist/metisMenu.min.js'))
+        
+
+        ?>
+    
+    <script src="js/app/usersandgroups/users.module.js"></script>
+    <script src="js/app/usersandgroups/users.component.js"></script>     
+    <script src="js/app/usersandgroups/new.user.component.js"></script>  
+    <script src="js/app/usersandgroups/groups.component.js"></script> 
+    <script src="js/app/usersandgroups/new.group.component.js"></script> 
+    
+    <script src="js/app/usersandgroups/settings.js"></script> 
+    <script src="js/app/exam/exam.module.js"></script>
+    <script src="js/app/exam/exam.component.js"></script>  
+    <script src="js/app/exam/suivi.parcourt.component.js"></script>
+    <script src="js/app/exam/new.exam.component.js"></script>
+    <script src="js/app/exam/calcul.notes.component.js"></script>
+    <script src="js/app/exam/calcul.mps.component.js"></script>
+    <script src="js/app/exam/delib.component.js"></script>
+    <script src="js/app/exam/deliberation.component.js"></script>
+    <script src="js/app/exam/grade.component.js"></script> 
+    <script src="js/app/exam/eval.weight.component.js"></script> 
+    <script src="js/app/exam/new.grade.component.js"></script>
+    <script src="js/app/dashboard/dashboard.module.js"></script>
+    <script src="js/app/dashboard/dashboard.component.js"></script>
+    <script src="js/app/payment/payment.module.js"></script>
+    <script src="js/app/payment/payment.component.js"></script>
+    <script src="js/app/payment/paymentdetails.component.js"></script>
+    <script src="js/app/payment/moratorium/moratorium.component.js"></script>
+    <script src="js/app/payment/moratorium/newmoratorium.component.js"></script>
+    <script src="js/app/faculty/faculty.module.js"></script>
+    <script src="js/app/faculty/faculty.component.js"></script>
+    <script src="js/app/filiere/specialite.component.js"></script>
+    <script src="js/app/department/department.component.js"></script>   
+    <script src="js/app/filiere/cycle.component.js"></script>
+    <script src="js/app/filiere/filiere.component.js"></script>
+    <script src="js/app/degree/degree.module.js"></script>
+    <script src="js/app/degree/degree.component.js"></script>
+    <script src="js/app/degree/new.degree.component.js"></script>
+    <script src="js/app/classes/classes.module.js"></script>
+    <script src="js/app/classes/classes.component.js"></script>
+    <script src="js/app/classes/new.classe.component.js"></script>
+    
+    <script src="js/app/teachingunit/teachingunit.module.js"></script>
+    
+    <script src="js/app/teachingunit/teachingunit.component.js"></script>
+    <script src="js/app/teachingunit/new.teachingunit.component.js"></script> 
+  <script src="js/app/teachingunit/teacher.component.js"></script> 
+  <script src="js/app/teachingunit/teacher.details.component.js"></script>
+  <script src="js/app/teachingunit/affect-teaching-unit.controller.js"></script>
+  <script src="js/app/teachingunit/progressions-timeline.controller.js"></script> 
+  <script src="js/app/teachingunit/new-teaching-unit-progression.controller.js"></script> 
+  <script src="js/app/teachingunit/course.programming.component.js"></script>
+    
+    <script src="js/app/student/student.module.js"></script>
+    <script src="js/app/student/student.component.js"></script>
+    <script src="js/app/student/studentDetails.component.js"></script>
+    <script src="js/app/student/stdPedagogicalReg.component.js"></script>
+    <script src="js/app/student/registration.reports.component.js"></script>
+    
+    <script src="js/app/student/admission.component.js"></script>
+    <script src="js/app/student/print.student.component.js"></script>
+    <script src="js/app/student/subjectregistration.component.js"></script>
+    <script src="js/app/teacher_payments/teacher.payment.component.js"></script>
+    <script src="js/app/app.js"></script>
+  <script src="js/app/acadyr-list/acadyr-list.js"></script>
+  <script src="js/app/acadyr/acadyr.js"></script>
+  <script src="js/app/acadyr/teachingunit.component.js"></script>
+  <script src="js/app/acadyr/newteachingunit.component.js"></script>
+  <script src="js/app/components/version/version.js"></script>
+  <script src="js/app/components/version/version-directive.js"></script>
+  <script src="js/app/components/version/interpolate-filter.js"></script>
+
+    </head>
+<body ng-app="myApp" ng-controller="testCtrl as $ctrl" ng-init="$ctrl.init1()" ng-cloak >
+    <div class="ua-topline"></div>
+    
+<div class="loading-overlay" ng-show="$root.isLoading">
+  <md-progress-circular md-mode="indeterminate" md-diameter="60"></md-progress-circular>
+</div>    
+<div id="wrapper" >
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-default navbar-static-top" role="navigation">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="index"><span class="ua-brand-logo"><i class="fa fa-graduation-cap"></i></span><span class="ua-brand-name">UdMAcademy</span><span class="ua-year" ng-if="acadyr.code">{{acadyr.code}}</span></a>
+            </div>
+            <!-- /.navbar-header -->
+
+            <ul class="nav navbar-top-links navbar-right">
+
+                <li class="ua-clock">
+                    <span class="t">{{$ctrl.date | date:"HH:mm:ss" }}</span>
+                    <span class="d">{{$ctrl.date | date:"EEEE dd.MM.yyyy" }}</span>
+                </li>
+
+                <li class="dropdown">
+                    <a class="dropdown-toggle ua-user" data-toggle="dropdown" href="">
+                        <span class="ua-avatar"><i class="fa fa-user"></i></span>
+                        <span class="ua-user-name"><?=$this->identity()?></span>
+                        <i class="fa fa-caret-down"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-user dropdown-menu-right">
+                        <li><a href="#"><i class="fa fa-user fa-fw"></i> Profil utilisateur</a>
+                        </li>
+                        <li><a href="#"><i class="fa fa-gear fa-fw"></i> Paramètres</a>
+                        </li>
+                        <li class="divider"></li>
+                        <li><a href="logout"><i class="fa fa-sign-out fa-fw"></i> Se déconnecter</a>
+                        </li>
+                    </ul>
+                    <!-- /.dropdown-user -->
+                </li>
+                <!-- /.dropdown -->
+            </ul>
+            <!-- /.navbar-top-links -->
+
+            <div   class="navbar-default sidebar" role="navigation">
+                <div class="sidebar-nav navbar-collapse">
+                    <ul class="nav" id="side-menu">
+                        <li class="sidebar-search">
+                            <div class="input-group custom-search-form" >
+                                <md-autocomplete  md-search-text="$ctrl.academicYear" 
+                                                 md-selected-item="$ctrl.selectedAcadYr"  
+                                                 md-items="acadYrItem in $ctrl.queryAcademicYear($ctrl.academicYear)" 
+                                                 md-item-text="acadYrItem.code" 
+                                                 md-min-length="0"
+
+                                                 md-selected-item-change="$ctrl.selectedYearChange(acadYrItem)"
+                                                 md-input-name="academicYear"
+
+                                                 required 
+
+                                                md-escape-options="clear"
+                                                md-require-match=""
+                                                md-floating-label="Année académique"
+                                                input-aria-describedby="academicYear"                                 
+                                                 >
+                                    <md-item-template>
+                                      <span md-highlight-text="$ctrl.academicYear" md-highlight-flags="^i">{{acadYrItem.code}}</span>
+
+                                    </md-item-template>
+                                    <md-not-found>
+                                      Aucun élément correspondant à "{{$ctrl.academicYear}}" n'a été trouvé.
+
+                                    </md-not-found>
+                                </md-autocomplete>                                
+
+                            
+                            </div>
+                            <!-- /input-group -->
+                        </li>
+                        <li>
+                            <a href="home"><i class="fa fa-dashboard fa-fw"></i> Dashboard</a>
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.students', null)))?true:false?>">
+                            <a href="#"><i class="fa fa-graduation-cap fa-fw"></i> Étudiants<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('student.prospective.registration', null)))?true:false?>">
+                                    <a href="#!/prospects">Gérer les prospects</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('student.new.admitted', null)))?true:false?>">
+                                    <a href="#!/admission">Admission</a>
+                                </li>                                
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('student.academical.registration', null)))?true:false?>">
+                                    <a href="#!/students">Inscription/Réinscription</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('student.academical.registration', null)))?true:false?>">
+                                    <a href="#!/pedagogicalReg">Inscription pédagogique</a>
+                                </li>                                 
+                                <li>
+                                    <a href="#!/stdList">Impression liste des étudiants</a>
+                                </li> 
+                               
+                                 <li>
+                                    <a href="#!/registrationStat">Statistiques d'inscription</a>
+                                </li> 
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.scholarship.certificates', null)))?true:false?>">
+                                    <a href="#!/scholarshipCertificates">Certificats de scolarité</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.sutdent.cards', null)))?true:false?>">
+                                    <a href="#!/studendCards">Cartes d'étudiant</a>
+                                </li>
+                                <li>
+                                    <a href="">Diplômés</a>
+                                </li>
+                                <li>
+                                    <a href="">Parents</a>
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.payments', null)))?true:false?>">
+                            <a href=""><i class="fa fa-credit-card fa-fw"></i> Paiements<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('manage.payment', null)))?true:false?>">
+                                    <a href="#!/payments">Gérer les créances</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('manage.payment', null)))?true:false?>">
+                                    <a href="#!/newStdRegistrationFeesMgt">Frais inscription nouveaux</a>
+                                </li>                                
+                                <li>
+                                    <a href="">Dotation des frais</a>
+                                </li>
+                                <li>
+                                    <a href="#!/moratorium">Moratoires</a>
+                                </li>
+                                <li>
+                                    <a href="">Alerte SMS</a>
+                                </li>
+                                <li>
+                                    <a href="">États</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.lecturers', null)))?true:false?>">
+                            <a href="#"><i class="fa fa-pencil-square-o fa-fw"></i> Enseignants <span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturers.managment', null)))?true:false?>">
+                                    <a href="#!/teacher-list">Gérer les enseignants</a>
+                                </li>   
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturers.managment', null)))?true:false?>">
+                                    <a href="#!/teacherAssignedSubjectsTpl">Grilles d'attribution des UE</a>
+                                </li>                                
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.follow.up', null)))?true:false?>">
+                                    <a href="#!/teacher-follow-up">Suivi des cours</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.billing', null)))?true:false?>">
+                                    <a href="#!/subjectBilling">Facturation des frais de vacation</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
+                                    <a href="#!/academicRankConfig">Gestion des grades</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
+                                    <a href="#!/vacationPaymentMethod">Méthodes de règlement des frais de vacation</a>
+                                </li>                               
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
+                                    <a href="#!/paymentsgrid">Grilles de facturation des frais de vacation</a>
+                                </li>  
+                               
+                            </ul>                            
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.exams', null)))?true:false?>">
+                            <a href="#"><i class="fa fa-envelope fa-fw"></i> Évaluations<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.managment', null)))?true:false?>">
+                                    <a href="#!/examlist">Gérer les évaluations</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.marks.edit', null)))?true:false?>">
+                                    <a href="#!/calculnotes">Édition des notes</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.mark.summary.edit', null)))?true:false?>">
+                                    <a href="#!/calculmps">Édition des procès-verbaux</a>
+                                </li>
+                                <li>
+                                    <a href="#!/suiviparcourt">Suivi du parcours étudiant</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.delib.criteria.mgt', null)))?true:false?>">
+                                    <a href="#!/deliberation">Délibération</a>
+                                </li>                                
+
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.reports', null)))?true:false?>">
+                            <a href="#"><i class="fa fa-wrench fa-fw"></i> États et rapports<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                               
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.transcripts', null)))?true:false?>">
+                                    <a href="#!/transcripts">Relevés de notes</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.scholarship.certificates', null)))?true:false?>">
+                                    <a href="#!/scholarshipCertificates">Certificats de scolarité</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.financial.statement', null)))?true:false?>">
+                                    <a href="#!/financialStatements">États financiers</a>
+                                </li>                                
+                             </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.courses', null)))?true:false?>">
+                            <a href="#"><i class="fa fa-cogs"></i> Gestion des enseignements<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.edit', null)))?true:false?>">
+                                    <a href="#!/assignedteachingunit">Unités d'enseignement</a>
+                                </li>
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.planing', null)))?true:false?>">
+                                    <a href="#!/courseProgramming">Programmation</a>
+                                </li>    
+                                <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.resource.edit', null)))?true:false?>">
+                                    <a href="#!/classroom">Gestion des salles de cours</a>
+                                </li>                                 
+                            </ul>
+                        </li>
+
+                        <li ng-show="<?=($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())])==1)?true:false?>">
+                            <a href="#"><i class="fa fas fa-cogs"></i> Configurations<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li>
+                                    <a href="#"><i class="fa fas fa-calendar-o"></i>&nbsp;Année académique<span class="fa arrow"></span></a>
+                                        <ul class="nav nav-third-level">
+                                            <li>
+                                                <a href="#!/acadyr-list">Gérer année académique</a>
+                                            </li>
+
+                                            <li>
+                                                <a href="#!/assignedteachingunit">Affecter les UEs</a>
+                                            </li>
+
+                                        </ul>
+                                        <!-- /.nav-second-level -->
+                                </li>
+                                <li>
+                                    <a href="#!/faculty">Écoles</a>
+                                </li>
+                                <li>
+                                    <a href="#!/department">Départements</a>
+                                </li>                                
+                                <li>
+                                    <a href="#!/filiere">Filières</a>
+                                </li>
+                                <li>
+                                    <a href="#!/specialite">Spécialités</a>
+                                </li>  
+                                
+                                <li>
+                                    <a href="#!/cycleFormation">Cycle de formation</a>
+                                </li>                                
+                                
+                                <li>
+                                    <a href="#!/degree">Offres de formation</a>
+                                </li>
+                                <li>
+                                    <a href="#!/classes">Niveaux d'études</a>
+                                </li>
+                                <li>
+                                    <a href="#!/teachingunit">Unités d'enseignement</a>
+                                </li>
+                                <li>
+                                    <a href="#!/gradeconfig">Configuration des grades</a>
+                                </li>
+                                <li>
+                                    <a href="#!/evalWeightMgt">Gérer les poids des évaluations</a>
+                                </li>                                
+                                <li>
+                                    <a href="#!/settings"><i class="fa fa-cog"></i>&nbsp;Paramètres</a>
+                                 <!--   <ul class="nav nav-third-level">
+                                        <li>
+                                            <a href="#">Gérer les frais de scolarité</a>
+                                        </li>
+                                        <li>
+                                            <a href="#">Structure de frais</a>
+                                        </li>
+                                        <li>
+                                            <a href="#">Third Level Item</a>
+                                        </li>
+                                        <li>
+                                            <a href="#">Third Level Item</a>
+                                        </li>
+                                    </ul> -->
+                                    <!-- /.nav-third-level -->
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li ng-show="<?=($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())])==1)?true:false?>">
+                            <a href="#"><i class="fa fa-users fa-fw"></i> Gestion des utilisateurs<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li>
+                                    <a href="#!/usermanagement">Utilisateurs</a>
+                                </li>
+                                <li>
+                                    <a href="#!/groupmanagement">Groupes</a>
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                    </ul>
+                </div>
+                <!-- /.sidebar-collapse -->
+            </div>
+            <!-- /.navbar-static-side -->
+        </nav>
+
+        <div id="page-wrapper" >
+            
+            <div ng-view id="component-tpl"></div>
+            
+            <?php //$this->content ?>
+
+         </div>
+        
+        
+        </div>
+        <!-- /#page-wrapper -->
+        <div class="ua-footer">
+            <footer>
+                &copy; 2023 - <?= date('Y') ?> UdMAcademy
+            </footer>
+
+        <?= $this->inlineScript() ?>
+  
+    </div>
+    <!-- /#wrapper -->
+
+    </body>          
+        
+     
+  
+
+</html>

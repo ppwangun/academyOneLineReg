@@ -1,6 +1,6 @@
 
 <link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
-<link rel="stylesheel" type="text/css" href="css/buttons.datables.min.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datables.min.css">
 <style>
 /*md-dialog{
 max-width: 900px;
@@ -50,7 +50,7 @@ max-width: 900px;
         <div layout="row" id="container" ng-if="hasSucceededLoadingTeachers()">
             <div class="panel " flex="30"  flex-gt-sm>
                 <div class="panel-body">
-                    <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table table-bordered bordered table-striped table-condensed   " style="font-size:0.8em; color: #0c2461;" >
+                    <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table table-bordered bordered table-striped table-condensed   " style="font-size:0.8em; color: #1F2933;" >
                         <thead>
                         <tr>
                             <th></th>
@@ -89,7 +89,7 @@ max-width: 900px;
                     <div class="panel-body gap-1" layout="column">
                         <div layout="row" class="gap-1">
                             <div class="flex-gt-sm gap-0-5" flex="50" layout="column">
-                                <table class="table table-bordered bordered table-striped table-condensed" style="font-size:0.8em;  color: #0c2461;">
+                                <table class="table table-bordered bordered table-striped table-condensed" style="font-size:0.8em;  color: #1F2933;">
                                     <tr><td>Noms & Prenoms</td><td>{{currentTeacher.name}}</td></tr>
                                     <tr><td>Date de naissance</td><td>{{currentTeacher.birthDate.date | date}}</td></tr>
                                     <tr><td>Lieu de naissance</td><td>{{currentTeacher.birthplace}}</td></tr>
@@ -196,7 +196,7 @@ max-width: 900px;
                         <br/>
                         <div layout="row" class="gap-1">
                             <div flex-gt-sm flex="65">
-                                <table class="table table-bordered bordered table-striped table-condensed datatable" style="font-size:0.8em; background-color: #dfe4ea; color: #0c2461;" ui-jq="dataTable" ui-options="dataTableOpt">
+                                <table class="table table-bordered bordered table-striped table-condensed datatable" style="font-size:0.8em; background-color: #F7F9FA; color: #1F2933;" ui-jq="dataTable" ui-options="dataTableOpt">
                                     <thead>
                                     <tr>
                                         <th>#</th>
@@ -221,7 +221,7 @@ max-width: 900px;
                                         <td>{{contract.ecart}}H</td>
                                        
                                     </tr>
-                                    <tr style="text-align:center;font-weight : bold; color: #fff; background-color:#708090;"><td  colspan="4">Total Volume Horaire</td>
+                                    <tr style="text-align:center;font-weight: bold; color: #fff; background-color:#708090;"><td  colspan="4">Total Volume Horaire</td>
                                         <td align="left">{{currentTeacher.teaching_units|sumByKey:'totalHrs'}}H</td>
                                         <td align="left">{{currentTeacher.teaching_units|sumByKey:'totalHrsDone'}}H</td>
                                         <td align="left">{{currentTeacher.teaching_units|sumByKey:'ecart'}}H</td>
@@ -246,7 +246,7 @@ max-width: 900px;
                                     </div>
                                 </div>
                                 <div id="teaching_unit_details" ng-if="selectedContractId && hasSucceededLoadingCurrentProgressionStats()">
-                                    <table class="table table-bordered" style="font-size:0.8em; background-color: #dfe4ea; color: #0c2461;">
+                                    <table class="table table-bordered" style="font-size:0.8em; background-color: #F7F9FA; color: #1F2933;">
                                         <tr>
                                             <th colspan="6" scope="row" class="text-align-center uppercase">Cours magistraux</th>
                                         </tr>

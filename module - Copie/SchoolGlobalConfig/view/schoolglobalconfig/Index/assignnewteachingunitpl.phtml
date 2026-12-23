@@ -1,0 +1,315 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Fiche unité d'enseignement – same look as the other pages
+   ============================================================ */
+.ue-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.ue-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.ue-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.ue-back:hover      { color: #1F3A5F; }
+.ue-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.ue-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+.ue-mode            { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; vertical-align: middle; }
+.ue-mode.new        { background: #E6F4EC; color: #1E6B42; }
+.ue-mode.edit       { background: #EAF1F8; color: #1F3A5F; }
+.ue-toolbar         { display: flex; gap: 8px; flex-wrap: wrap; }
+.ue-toolbar .btn    { border-radius: 6px; }
+
+/* Cards */
+.ue-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.ue-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.ue-card-head h5    { margin: 0 24px 0 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.ue-card-head .fa-title { color: #1F3A5F; }
+.ue-right           { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.ue-card-body       { padding: 6px 16px 12px; }
+.ue-card-body md-input-container { margin-top: 26px; margin-bottom: 8px; }
+
+.ue-row             { display: grid; gap: 0 20px; }
+.ue-row.r1          { grid-template-columns: 1fr 1fr; }
+.ue-row.r2          { grid-template-columns: 3fr 1fr 1fr; }
+.ue-row.r3          { grid-template-columns: repeat(4, 1fr); }
+.ue-sublabel        { font-size: 11px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px;
+                      margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dashed #E3E7ED; }
+
+/* Hours check */
+.ue-sum             { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; padding: 9px 12px; border-radius: 6px; font-size: 12.5px; }
+.ue-sum.ok          { background: #E6F4EC; color: #1E6B42; }
+.ue-sum.warn        { background: #FBF1DC; color: #8A5A00; }
+.ue-sum.err         { background: #FDEEEE; color: #B42318; }
+.ue-sum b           { font-size: 13px; }
+
+/* Checkboxes */
+.ue-checks          { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 0 6px; }
+.ue-check           { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border: 1px solid #E3E7ED; border-radius: 6px; background: #FBFCFE; font-size: 13px; color: #374151; }
+.ue-check md-checkbox { margin: 0; }
+
+/* Subjects table */
+.ue-table                       { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.ue-table thead th              { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
+                                  padding: 8px; border-bottom: 1px solid #E3E7ED; vertical-align: middle; white-space: nowrap; }
+.ue-table thead th.ue-group     { text-align: center; color: #1F3A5F; }
+.ue-table thead tr.ue-sub th    { font-size: 10.5px; text-align: center; background: #FBFCFE; }
+.ue-table tbody td              { padding: 8px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.ue-table tbody tr:hover td     { background: #F4F8FD; }
+.ue-table .c                    { text-align: center; }
+.ue-table .ue-total             { font-weight: 700; color: #1F3A5F; background: #F2F6FB; }
+.ue-table .ue-hrs               { background: #FAFBFD; }
+.ue-code                        { font-family: Consolas, monospace; color: #2E5C8A; font-weight: 600; }
+.ue-class                       { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 11.5px; font-weight: 600; }
+.ue-act                         { text-align: right; white-space: nowrap; }
+.ue-act .btn                    { border-radius: 6px; padding: 2px 9px; }
+.ue-act .ue-del:hover           { background: #FDEEEE; color: #B42318; border-color: #F0C6C3; }
+.ue-empty                       { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 16px; color: #9AA0A6; text-align: center; }
+.ue-empty .fa                   { font-size: 24px; color: #CBD2DC; }
+
+/* Action bar */
+.ue-actions         { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+                      background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 -2px 8px rgba(16,24,40,.06); }
+.ue-actions .btn    { border-radius: 6px; }
+.ue-spacer          { margin-left: auto; }
+.ue-delete          { color: #B42318 !important; border-color: #F0C6C3 !important; }
+.ue-delete:hover    { background: #FDEEEE !important; }
+
+@media (max-width: 992px) { .ue-row.r1, .ue-row.r2, .ue-row.r3, .ue-checks { grid-template-columns: 1fr; } }
+</style>
+
+<form name="teachingUnitForm" novalidate ng-cloak class="ue-page md-inline-form" ng-init="$ctrl.init()">
+
+    <!-- ============ Header ============ -->
+    <div class="ue-header">
+        <div>
+            <a class="ue-back" href="#!/assignedteachingunit"><i class="fa fa-arrow-left"></i> Retour à la grille des enseignements</a>
+            <h4>
+                {{$ctrl.isUpdate && $ctrl.ue.name ? $ctrl.ue.name : 'Unité d\'enseignement'}}
+                <span class="ue-mode edit" ng-if="$ctrl.isUpdate">Modification</span>
+                <span class="ue-mode new" ng-if="!$ctrl.isUpdate">Nouvelle</span>
+            </h4>
+            <small ng-if="$ctrl.selectedItem || $ctrl.ue.code">
+                {{$ctrl.ue.code}}<span ng-if="$ctrl.ue.code && $ctrl.selectedItem"> · </span>{{$ctrl.selectedItem.code}}<span ng-if="$ctrl.semester"> · {{$ctrl.semester.name}}</span>
+            </small>
+        </div>
+        <div class="ue-toolbar" ng-show="$ctrl.isUpdate">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.duplicateUe()">
+                <i class="fa fa-copy"></i>&nbsp; Dupliquer
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ General ============ -->
+    <div class="ue-card">
+        <div class="ue-card-head">
+            <i class="fa fa-book fa-title"></i><h5>Informations générales</h5>
+        </div>
+        <div class="ue-card-body">
+            <div class="ue-row r1">
+                <md-input-container class="md-block">
+                    <label>Classe</label>
+                    <md-autocomplete md-search-text="$ctrl.searchText"
+                                     md-selected-item="$ctrl.selectedItem"
+                                     md-items="item in $ctrl.query($ctrl.searchText)"
+                                     md-item-text="item.code"
+                                     md-min-length="0"
+                                     placeholder="Rechercher une classe…"
+                                     md-selected-item-change="$ctrl.selectedItemChange(item)"
+                                     md-input-name="classe"
+                                     md-no-asterisk
+                                     required>
+                        <md-item-template>
+                            <span md-highlight-text="$ctrl.searchText" md-highlight-flags="^i">{{item.code}}</span>
+                        </md-item-template>
+                        <md-not-found>Aucune classe ne correspond à « {{$ctrl.searchText}} ».</md-not-found>
+                    </md-autocomplete>
+                    <div ng-messages="teachingUnitForm.classe.$error">
+                        <div ng-message="required">Choisissez une classe.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block">
+                    <label>Semestre</label>
+                    <md-select name="semester" ng-model="$ctrl.semester" ng-model-options="{trackBy: '$value.code'}"
+                               md-on-open="$ctrl.asignedSemToClasse($ctrl.selectedItem.code);" required md-no-asterisk>
+                        <md-option ng-repeat="sem in $ctrl.semesters" ng-value="sem">{{sem.name}}</md-option>
+                    </md-select>
+                    <div ng-messages="teachingUnitForm.semester.$error">
+                        <div ng-message="required">Le semestre est obligatoire.</div>
+                    </div>
+                </md-input-container>
+            </div>
+
+            <div class="ue-row r2">
+                <md-input-container class="md-block">
+                    <label>Nom de l'UE</label>
+                    <input name="name" ng-model="$ctrl.ue.name" md-no-asterisk required>
+                    <div ng-messages="teachingUnitForm.name.$error">
+                        <div ng-message="required">Le nom de l'UE est obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block">
+                    <label>Code UE</label>
+                    <input name="code" ng-model="$ctrl.ue.code" required md-no-asterisk minlength="3">
+                    <div ng-messages="teachingUnitForm.code.$error">
+                        <div ng-message="required">Le code est obligatoire.</div>
+                        <div ng-message="minlength">Au moins 3 caractères.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block">
+                    <label>Crédits</label>
+                    <input name="credits" type="number" min="0" ng-model="$ctrl.ue.credits" required md-no-asterisk>
+                    <div ng-messages="teachingUnitForm.credits.$error">
+                        <div ng-message="required">Le nombre de crédits est obligatoire.</div>
+                        <div ng-message="min">Valeur invalide.</div>
+                    </div>
+                </md-input-container>
+            </div>
+
+            <div class="ue-sublabel">Type d'UE</div>
+            <div class="ue-checks">
+                <div class="ue-check">
+                    <md-checkbox class="md-primary" ng-model="$ctrl.ue.isCompulsory" ng-true-value="1" ng-false-value="0" aria-label="UE obligatoire"></md-checkbox>
+                    UE obligatoire
+                </div>
+                <div class="ue-check">
+                    <md-checkbox class="md-primary" ng-model="$ctrl.ue.isEndDegreeTraining" ng-true-value="1" ng-false-value="0" aria-label="UE optionnelle"></md-checkbox>
+                    UE optionnelle
+                </div>
+                <div class="ue-check">
+                    <md-checkbox class="md-primary" ng-model="$ctrl.ue.isPreviousYearSubject" ng-true-value="1" ng-false-value="0" aria-label="UE antérieure de rattrapage"></md-checkbox>
+                    UE antérieure de rattrapage
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Hours ============ -->
+    <div class="ue-card">
+        <div class="ue-card-head">
+            <i class="fa fa-clock-o fa-title"></i><h5>Volume horaire</h5>
+        </div>
+        <div class="ue-card-body">
+            <div class="ue-row r3">
+                <md-input-container class="md-block">
+                    <label>Volume total (h)</label>
+                    <input name="vol_horaire" type="number" min="0" ng-model="$ctrl.ue.hours_vol" required md-no-asterisk>
+                    <div ng-messages="teachingUnitForm.vol_horaire.$error">
+                        <div ng-message="required">Le volume horaire est obligatoire.</div>
+                        <div ng-message="min">Valeur invalide.</div>
+                    </div>
+                </md-input-container>
+                <md-input-container class="md-block">
+                    <label>CM (h)</label>
+                    <input name="cm" type="number" min="0" ng-model="$ctrl.ue.cm_hrs" required md-no-asterisk>
+                    <div ng-messages="teachingUnitForm.cm.$error">
+                        <div ng-message="required">Les heures de CM sont obligatoires.</div>
+                        <div ng-message="min">Valeur invalide.</div>
+                    </div>
+                </md-input-container>
+                <md-input-container class="md-block">
+                    <label>TD (h)</label>
+                    <input name="td" type="number" min="0" ng-model="$ctrl.ue.td_hrs" required md-no-asterisk>
+                    <div ng-messages="teachingUnitForm.td.$error">
+                        <div ng-message="required">Les heures de TD sont obligatoires.</div>
+                        <div ng-message="min">Valeur invalide.</div>
+                    </div>
+                </md-input-container>
+                <md-input-container class="md-block">
+                    <label>TP (h)</label>
+                    <input name="tp" type="number" min="0" ng-model="$ctrl.ue.tp_hrs" required md-no-asterisk>
+                    <div ng-messages="teachingUnitForm.tp.$error">
+                        <div ng-message="required">Les heures de TP sont obligatoires.</div>
+                        <div ng-message="min">Valeur invalide.</div>
+                    </div>
+                </md-input-container>
+            </div>
+
+            <div ng-if="$ctrl.ue.hours_vol">
+                <div class="ue-sum ok"   ng-if="($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0) === $ctrl.ue.hours_vol">
+                    <i class="fa fa-check-circle"></i> Répartition complète : CM + TD + TP = <b>{{$ctrl.ue.hours_vol}} h</b>
+                </div>
+                <div class="ue-sum warn" ng-if="($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0) < $ctrl.ue.hours_vol">
+                    <i class="fa fa-info-circle"></i> CM + TD + TP = <b>{{($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0)}} h</b>
+                    sur {{$ctrl.ue.hours_vol}} h · reste {{$ctrl.ue.hours_vol - (($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0))}} h à répartir
+                </div>
+                <div class="ue-sum err"  ng-if="($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0) > $ctrl.ue.hours_vol">
+                    <i class="fa fa-exclamation-triangle"></i> CM + TD + TP = <b>{{($ctrl.ue.cm_hrs || 0) + ($ctrl.ue.td_hrs || 0) + ($ctrl.ue.tp_hrs || 0)}} h</b>,
+                    soit plus que le volume total de {{$ctrl.ue.hours_vol}} h.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Subjects ============ -->
+    <div class="ue-card">
+        <div class="ue-card-head">
+            <i class="fa fa-list-ul fa-title"></i><h5>Matières</h5>
+            <div class="ue-right">
+                <span style="font-size: 12px; color: #6B7480;" ng-if="subjects.length">{{subjects.length}} matière(s)</span>
+                <button type="button" class="btn btn-primary btn-sm" style="border-radius: 6px;" ng-click="$ctrl.addSubject()">
+                    <i class="fa fa-plus"></i>&nbsp; Ajouter une matière
+                </button>
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;" ng-if="subjects.length">
+            <table class="ue-table">
+                <thead>
+                <tr>
+                    <th rowspan="2">Matière</th>
+                    <th rowspan="2" style="width: 13%;">Code</th>
+                    <th rowspan="2" style="width: 10%;">Classe</th>
+                    <th rowspan="2" style="width: 7%;" class="c">Poids</th>
+                    <th colspan="4" class="ue-group">Volume horaire (h)</th>
+                    <th rowspan="2" style="width: 90px;"></th>
+                </tr>
+                <tr class="ue-sub">
+                    <th>Total</th>
+                    <th>CM</th>
+                    <th>TD</th>
+                    <th>TP</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="sub in subjects">
+                    <td style="font-weight: 600;" ng-bind="sub.subjectName"></td>
+                    <td class="ue-code" ng-bind="sub.subjectCode"></td>
+                    <td><span class="ue-class" ng-bind="sub.classCode"></span></td>
+                    <td class="c" ng-bind="sub.subjectWeight"></td>
+                    <td class="c ue-total" ng-bind="sub.subjectHours"></td>
+                    <td class="c ue-hrs" ng-bind="sub.subjectCmHours"></td>
+                    <td class="c ue-hrs" ng-bind="sub.subjectTdHours"></td>
+                    <td class="c ue-hrs" ng-bind="sub.subjectTpHours"></td>
+                    <td class="ue-act">
+                        <button type="button" class="btn btn-default btn-xs" title="Modifier" ng-click="$ctrl.showSubject(sub)"><i class="fa fa-pencil"></i></button>
+                        <button type="button" class="btn btn-default btn-xs ue-del" title="Supprimer" ng-click="deleteSubject(sub)"><i class="fa fa-trash-o"></i></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ue-empty" ng-if="!subjects.length">
+            <i class="fa fa-list-ul"></i>
+            Aucune matière dans cette UE.
+        </div>
+    </div>
+
+    <!-- ============ Action bar ============ -->
+    <div class="ue-actions">
+        <button type="button" class="btn btn-default btn-sm ue-delete" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteUe()">
+            <i class="fa fa-trash"></i>&nbsp; Supprimer l'UE
+        </button>
+        <span class="ue-spacer"></span>
+        <a href="#!/assignedteachingunit" class="btn btn-default btn-sm">Annuler</a>
+        <button type="button" class="btn btn-danger btn-sm" ng-show="$ctrl.isUpdate" ng-disabled="teachingUnitForm.$invalid" ng-click="$ctrl.updateUe()">
+            <i class="fa fa-check"></i>&nbsp; Modifier
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="teachingUnitForm.$invalid" ng-click="$ctrl.addUe()">
+            <i class="fa fa-save"></i>&nbsp; Enregistrer
+        </button>
+    </div>
+</form>

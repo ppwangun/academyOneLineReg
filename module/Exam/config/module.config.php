@@ -374,7 +374,7 @@ return [
             'printpvindiv' => [
                 'type'    => Segment::class,
                 'options' => [
-                    'route'    => '/printpvindiv[/:isAggregatePv][/:id][/:subjectId][/:classID][/:semID][/:examSessionID][/:isModularComputation][/:data]',
+                    'route'    => '/printpvindiv[/:isAggregatePv][/:id][/:subjectId][/:classID][/:semID][/:examSessionID][/:isModularComputation][/:orderingType][/:data]',
                     'defaults' => [
                         'controller' => Controller\ExamReportsController::class,
                         'action'     => 'printpvindiv'
@@ -439,7 +439,7 @@ return [
             'printdetailedmps' => [
                 'type'    => Segment::class,
                 'options' => [
-                    'route'    => '/printdetailedmps[/:classe_code][/:sem_id][/:printinOption]',
+                    'route'    => '/printdetailedmps[/:classe_code][/:sem_id][/:printingOption]',
                     'defaults' => [
                         'controller' => Controller\ExamReportsController::class,
                         'action'     => 'printdetailedmps'

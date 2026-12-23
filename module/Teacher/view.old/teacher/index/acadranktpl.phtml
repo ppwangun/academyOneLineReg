@@ -1,0 +1,83 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
+<style>
+/* ============================================================
+   Liste des grades d'enseignants – same look as the teacher pages
+   ============================================================ */
+.lg-page          { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.lg-header        { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.lg-header h4     { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.lg-header small  { color: #6B7480; font-weight: normal; margin-left: 8px; }
+.lg-header .btn   { border-radius: 6px; }
+
+.lg-card          { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.lg-card-head     { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #EEF1F5; }
+.lg-card-head h5  { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.lg-hint          { font-size: 12px; color: #9AA0A6; }
+.lg-card-body     { padding: 8px 14px 14px; }
+
+/* DataTables controls */
+.lg-card .dataTables_wrapper .dataTables_filter input,
+.lg-card .dataTables_wrapper .dataTables_length select { border: 1px solid #DCE2EA; border-radius: 6px; height: 32px; padding: 0 10px; box-shadow: none; }
+.lg-card .dataTables_wrapper .dataTables_filter input:focus { border-color: #2E5C8A; outline: none; }
+.lg-card .dataTables_wrapper .dataTables_info { color: #6B7480; font-size: 12px; }
+
+/* Table */
+.lg-table                 { width: 100% !important; font-size: 13px; border-collapse: collapse !important; margin: 8px 0 !important; }
+.lg-table thead th        { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            border: 0 !important; border-bottom: 1px solid #E3E7ED !important; padding: 9px 10px !important; white-space: nowrap; }
+.lg-table tbody td        { border: 0 !important; border-top: 1px solid #EEF1F5 !important; padding: 9px 10px !important; vertical-align: middle !important; color: #1F2933; }
+.lg-table tbody tr        { cursor: pointer; }
+.lg-table tbody tr:hover td { background: #F4F8FD; }
+.lg-num                   { color: #9AA0A6; width: 36px; text-align: right; }
+.lg-name                  { font-weight: 600; }
+.lg-code                  { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #EEF3F9; color: #1F3A5F;
+                            font-family: Consolas, Menlo, monospace; font-size: 12px; font-weight: 600; }
+.lg-table .lg-amount      { text-align: right; white-space: nowrap; font-weight: 700; color: #1F2933; }
+.lg-currency              { font-weight: normal; color: #6B7480; font-size: 11.5px; margin-left: 3px; }
+.lg-empty                 { color: #B0B7C3; font-weight: normal; }
+</style>
+
+<div class="lg-page" ng-init="$ctrl.init()">
+
+    <!-- Title + action -->
+    <div class="lg-header">
+        <h4>Grades d'enseignants <small>{{grades.length || 0}} grades</small></h4>
+        <a href="#!/newAcademicRank" class="btn btn-danger btn-sm" id="newacadyr">
+            <i class="fa fa-plus"></i>&nbsp; Nouveau grade
+        </a>
+    </div>
+
+    <div class="lg-card">
+        <div class="lg-card-head">
+            <h5>Grades et barèmes</h5>
+            <span class="lg-hint"><i class="fa fa-info-circle"></i> Double-cliquez sur un grade pour modifier son barème</span>
+        </div>
+        <div class="lg-card-body">
+            <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table lg-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Intitulé du grade</th>
+                    <th>Code</th>
+                    <th style="text-align: right;">Montant</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="grd in grades" ng-dblclick="redirectBareme(grd.id)">
+                    <td class="lg-num">{{$index + 1}}</td>
+                    <td class="lg-name">{{grd.name}}</td>
+                    <td><span class="lg-code" ng-if="grd.code">{{grd.code}}</span><span class="lg-empty" ng-if="!grd.code">—</span></td>
+                    <td class="lg-amount">
+                        <span ng-if="grd.paymentRate !== null && grd.paymentRate !== undefined && grd.paymentRate !== ''">
+                            {{grd.paymentRate | number:0}}<span class="lg-currency">FCFA</span>
+                        </span>
+                        <span class="lg-empty" ng-if="grd.paymentRate === null || grd.paymentRate === undefined || grd.paymentRate === ''">Non défini</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

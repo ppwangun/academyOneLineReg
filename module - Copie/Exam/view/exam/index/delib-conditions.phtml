@@ -1,0 +1,193 @@
+<link rel="stylesheet" href="js/datatables-plugins/dataTables.bootstrap.css">
+
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Fiche condition de délibération – same look as the other pages
+   ============================================================ */
+.dc-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.dc-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dc-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.dc-back:hover      { color: #1F3A5F; }
+.dc-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.dc-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+.dc-mode            { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; vertical-align: middle; }
+.dc-mode.new        { background: #E6F4EC; color: #1E6B42; }
+.dc-mode.edit       { background: #EAF1F8; color: #1F3A5F; }
+
+/* Cards */
+.dc-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.dc-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.dc-card-head h5    { margin: 0 24px 0 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.dc-card-head .fa-title { color: #1F3A5F; }
+.dc-right           { margin-left: auto; font-size: 12px; color: #6B7480; }
+.dc-card-body       { padding: 6px 16px 12px; }
+.dc-card-body md-input-container { margin-top: 26px; margin-bottom: 8px; }
+.dc-grid            { display: grid; grid-template-columns: 2fr 1fr; gap: 0 24px; }
+
+/* Scope (classes / cycle) */
+.dc-scope           { margin-top: 6px; padding: 4px 16px 14px; background: #F7F9FC; border: 1px solid #EEF1F5; border-radius: 8px; }
+.dc-sublabel        { font-size: 11px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px;
+                      margin: 14px 0 0; padding-bottom: 6px; border-bottom: 1px dashed #E3E7ED; }
+.dc-add             { display: flex; align-items: flex-end; gap: 12px; }
+.dc-add md-input-container { flex: 1 1 auto; }
+.dc-add .btn        { border-radius: 6px; margin-bottom: 30px; white-space: nowrap; }
+.dc-chips           { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 2px; }
+.dc-chip            { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 16px;
+                      background: #FFFFFF; border: 1px solid #C9D6E5; color: #1F3A5F; font-size: 12.5px; font-weight: 600; }
+.dc-chip button     { border: 0; background: #F1F4F8; color: #6B7480; width: 22px; height: 22px; border-radius: 50%; padding: 0; line-height: 22px; font-size: 11px; }
+.dc-chip button:hover { background: #FDEEEE; color: #B42318; }
+.dc-none            { font-size: 12.5px; color: #9AA0A6; padding: 6px 0; }
+
+/* Condition text */
+.dc-textarea        { width: 100%; min-height: 220px; box-sizing: border-box; padding: 12px 14px; font-family: Consolas, "Courier New", monospace; font-size: 13px;
+                      line-height: 1.55; color: #1F2933; background: #FBFCFE; border: 1px solid #D5DBE3; border-radius: 6px; resize: vertical; }
+.dc-textarea:focus  { outline: 0; border-color: #2E5C8A; box-shadow: 0 0 0 3px rgba(46,92,138,.12); background: #FFFFFF; }
+.dc-textarea.ng-invalid.ng-touched { border-color: #B42318; }
+.dc-error           { color: #B42318; font-size: 12px; margin-top: 6px; }
+
+/* Action bar */
+.dc-actions         { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+                      background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 -2px 8px rgba(16,24,40,.06); }
+.dc-actions .btn    { border-radius: 6px; }
+.dc-spacer          { margin-left: auto; }
+.dc-delete          { color: #B42318 !important; border-color: #F0C6C3 !important; }
+.dc-delete:hover    { background: #FDEEEE !important; }
+
+@media (max-width: 992px) { .dc-grid { grid-template-columns: 1fr; } }
+</style>
+
+<form name="delibForm" novalidate ng-cloak class="dc-page" ng-init="$ctrl.init()">
+
+    <!-- ============ Header ============ -->
+    <div class="dc-header">
+        <div>
+            <a class="dc-back" href="#!/deliberation"><i class="fa fa-arrow-left"></i> Retour à la liste des conditions</a>
+            <h4>
+                Condition de délibération
+                <span class="dc-mode edit" ng-if="$ctrl.isUpdate">Modification</span>
+                <span class="dc-mode new" ng-if="!$ctrl.isUpdate">Nouvelle</span>
+            </h4>
+            <small>Définissez l'intitulé, la portée et la règle de la condition.</small>
+        </div>
+    </div>
+
+    <!-- ============ General ============ -->
+    <div class="dc-card md-inline-form">
+        <div class="dc-card-head">
+            <i class="fa fa-info-circle fa-title"></i><h5>Informations générales</h5>
+        </div>
+        <div class="dc-card-body">
+            <div class="dc-grid">
+                <md-input-container class="md-block">
+                    <label>Intitulé</label>
+                    <input name="name" ng-model="$ctrl.delibName" required>
+                    <div ng-messages="delibForm.name.$error">
+                        <div ng-message="required">L'intitulé est obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block">
+                    <label>Critère d'application</label>
+                    <md-select name="criteria" ng-model="$ctrl.selectedCriteria" ng-change="$ctrl.showElement()" md-no-asterisk required>
+                        <md-option value="cycle" ng-disabled="true">Par cycle</md-option>
+                        <md-option value="classe">Par classe</md-option>
+                    </md-select>
+                    <div ng-messages="delibForm.criteria.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+            </div>
+
+            <!-- Scope: classes -->
+            <div class="dc-scope" ng-show="$ctrl.showClasseElement">
+                <div class="dc-sublabel">Classes concernées</div>
+                <div class="dc-add">
+                    <md-input-container class="md-block">
+                        <label>Classe</label>
+                        <md-autocomplete md-search-text="$ctrl.searchClasse"
+                                         md-selected-item="$ctrl.selectedClasse"
+                                         md-items="item in $ctrl.query($ctrl.searchClasse)"
+                                         md-item-text="item.code"
+                                         md-min-length="0"
+                                         placeholder="Rechercher une classe…"
+                                         md-selected-item-change="$ctrl.selectedItemChange(item)"
+                                         md-input-name="classe"
+                                         md-no-asterisk
+                                         ng-required="$ctrl.showClasseElement && !$ctrl.classes.length">
+                            <md-item-template>
+                                <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
+                            </md-item-template>
+                            <md-not-found>Aucune classe ne correspond à « {{$ctrl.searchClasse}} ».</md-not-found>
+                        </md-autocomplete>
+                        <div ng-messages="delibForm.classe.$error">
+                            <div ng-message="required">Ajoutez au moins une classe.</div>
+                        </div>
+                    </md-input-container>
+                    <button type="button" class="btn btn-primary btn-sm" ng-disabled="!$ctrl.selectedClasse" ng-click="$ctrl.addClasse()">
+                        <i class="fa fa-plus"></i>&nbsp; Ajouter
+                    </button>
+                </div>
+
+                <div class="dc-chips" ng-if="$ctrl.classes.length">
+                    <span class="dc-chip" ng-repeat="classe in $ctrl.classes">
+                        {{classe}}
+                        <button type="button" title="Retirer" ng-click="$ctrl.removeClasse(classe)"><i class="fa fa-times"></i></button>
+                    </span>
+                </div>
+                <div class="dc-none" ng-if="!$ctrl.classes.length">Aucune classe ajoutée.</div>
+            </div>
+
+            <!-- Scope: cycle -->
+            <div class="dc-scope" ng-show="$ctrl.showCycleElement">
+                <div class="dc-sublabel">Cycle concerné</div>
+                <md-input-container class="md-block">
+                    <label>Cycle</label>
+                    <md-select name="cycle" ng-model="$ctrl.selectedCycle" md-no-asterisk ng-required="$ctrl.showCycleElement">
+                        <md-option value="1">Premier cycle</md-option>
+                        <md-option value="2">Deuxième cycle</md-option>
+                        <md-option value="3">Troisième cycle</md-option>
+                        <md-option value="-1">Tous les cycles</md-option>
+                    </md-select>
+                    <div ng-messages="delibForm.cycle.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Condition ============ -->
+    <div class="dc-card">
+        <div class="dc-card-head">
+            <i class="fa fa-gavel fa-title"></i><h5>Règle de délibération</h5>
+            <span class="dc-right" ng-if="$ctrl.delibCondition">{{$ctrl.delibCondition.length}} caractère(s)</span>
+        </div>
+        <div class="dc-card-body" style="padding-top: 14px;">
+            <textarea class="dc-textarea" name="delibCondition" ng-model="$ctrl.delibCondition" rows="10" required
+                      placeholder="Saisissez la condition de délibération…"></textarea>
+            <div class="dc-error" ng-if="delibForm.delibCondition.$touched && delibForm.delibCondition.$error.required">
+                La condition de délibération est obligatoire.
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Action bar ============ -->
+    <div class="dc-actions">
+        <button type="button" class="btn btn-default btn-sm dc-delete" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteDelib()">
+            <i class="fa fa-trash"></i>&nbsp; Supprimer
+        </button>
+        <span class="dc-spacer"></span>
+        <a href="#!/deliberation" class="btn btn-default btn-sm">Annuler</a>
+        <button type="button" class="btn btn-danger btn-sm" ng-show="$ctrl.isUpdate" ng-disabled="delibForm.$invalid" ng-click="$ctrl.updateDelib()">
+            <i class="fa fa-check"></i>&nbsp; Appliquer
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="delibForm.$invalid" ng-click="$ctrl.newDelib()">
+            <i class="fa fa-save"></i>&nbsp; Enregistrer
+        </button>
+    </div>
+</form>

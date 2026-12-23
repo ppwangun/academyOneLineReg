@@ -45,7 +45,8 @@ function calculnotesCtrl($timeout,$http,$scope, toastr,$mdDialog){
     $ctrl.markCalculationStatus = 0;
     $ctrl.isModularComputation = 0;
     $ctrl.isModuleComputation = 0;
-    $ctrl.report  = []
+    $ctrl.report  = [];
+    $ctrl.orderingType = 'ALPHABETICAL_ORDER';
    // $ctrl.selectedExamSession = "null";
    
     var id,ue_class_id;
@@ -195,7 +196,7 @@ $ctrl.asignedSemToClasse = function(class_code){
         var i;
         if($ctrl.selectedClasse)
         {
-        var data = { id: {classe_id:$ctrl.selectedClasse.id,sem_id:$ctrl.selectedSem.id,ue_id: ueId,subject_id:subjectID}};
+        var data = { id: {classe_id:$ctrl.selectedClasse.id,sem_id:$ctrl.selectedSem.id,session_id:$ctrl.selectedExamSession.id,ue_id: ueId,subject_id:subjectID}};
         var config = {
         params: data,
         headers : {'Accept' : 'application/json'}
@@ -296,7 +297,7 @@ $ctrl.asignedSemToClasse = function(class_code){
     
   
         
-var gneratePvInDiv = function(data,isAggregatePV,ev){
+var gneratePvInDiv = function(data,orderingType,isAggregatePV,ev){
     
         //var data = {id: $ctrl.selectedUe.id};
         var subjectId= -1
@@ -310,7 +311,7 @@ var gneratePvInDiv = function(data,isAggregatePV,ev){
 
           $mdDialog.show({
           controller: DialogController,
-          templateUrl: 'printpvindiv/'+isAggregatePV+'/'+$ctrl.selectedUe.id+'/'+subjectId+'/'+$ctrl.selectedClasse.id+'/'+$ctrl.selectedSem.id+'/'+$ctrl.selectedExamSession.id+'/'+$ctrl.isModularComputation,
+          templateUrl: 'printpvindiv/'+isAggregatePV+'/'+$ctrl.selectedUe.id+'/'+subjectId+'/'+$ctrl.selectedClasse.id+'/'+$ctrl.selectedSem.id+'/'+$ctrl.selectedExamSession.id+'/'+$ctrl.isModularComputation+'/'+$ctrl.orderingType,
           parent: angular.element(document.body),
          // parent: angular.element(document.querySelector('#component-tpl')),
           scope: $scope,
@@ -367,7 +368,7 @@ $ctrl.calculNotes = function(isAggregatePV,ev){
                 
                 return;
             }
-            else if(response.data[0] === "ERROR_NO_RULE_DEFINE")
+            if(response.data[0] === "ERROR_NO_RULE_DEFINE")
             {
                     $mdDialog.show(
                     $mdDialog.alert()
@@ -382,7 +383,7 @@ $ctrl.calculNotes = function(isAggregatePV,ev){
                 
                 return;
             }            
-            else if(response.data[0] === "ERROR_PED_REGISTRATION")
+            if(response.data[0] === "ERROR_PED_REGISTRATION")
             {
                     $mdDialog.show(
                     $mdDialog.alert()
@@ -390,6 +391,21 @@ $ctrl.calculNotes = function(isAggregatePV,ev){
                       .clickOutsideToClose(true)
                       .title('Erreur lors du calcul des notes')
                       .textContent("Erreur sur inscription pédagogique\n")
+                      .ariaLabel('Alert Dialog Demo')
+                      .ok('Fermer!')
+                      .targetEvent(ev)
+                  );
+                
+                return;
+            } 
+            if(response.data[0] === "ERROR_ALL_MARK_NOT_AVAILABLE")
+            {
+                    $mdDialog.show(
+                    $mdDialog.alert()
+                      .parent(angular.element(document.querySelector('#popupContainer')))
+                      .clickOutsideToClose(true)
+                      .title('Erreur lors du calcul des notes')
+                      .textContent("Vérifiez que toutes les notes sont disponibles\n")
                       .ariaLabel('Alert Dialog Demo')
                       .ok('Fermer!')
                       .targetEvent(ev)

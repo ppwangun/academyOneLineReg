@@ -120,9 +120,26 @@ class ExamReportsController extends AbstractActionController
             ->getQuery()
             ->getArrayResult(); 
             var_dump($students); exit;*/
-            $students = $this->parseStdInfo($stdData,$isModularComputation);
-            $subjects = $this->parseSubject($students);
-            $rows = $this->parseSubjectValue($students);
+            $students = $this->parseStdInfo($stdData,$isModularComputation);           
+            $subjects = $this->parseSubject($students);            
+            $rows = $this->parseSubjectValue($students); 
+            $collator = new \Collator('fr_FR');   // needs the intl extension (enabled in XAMPP by default)
+            if($data["orderingType"]==="ALPHABETICAL_ORDER")
+            {
+                usort($rows, fn($a, $b) => $collator->compare($a['name'], $b['name']));            
+
+            }
+            if($data["orderingType"]==="RANKING_ORDER")
+            {
+                usort($rows, function ($a, $b) {
+                            $na = is_numeric($a['final'] ?? null) ? (float) $a['final'] : -1;   // no mark → last
+                            $nb = is_numeric($b['final'] ?? null) ? (float) $b['final'] : -1;
+                            return $nb <=> $na;                                                  // best mark first
+                        });           
+                
+            }             
+            
+            
  
         /*   
                        
@@ -712,20 +729,23 @@ public function printdetailedmpsAction()
             if(($niveauEtude==5)) $msge="AUCUN CHANGEMENT DE CYCLE N'EST AUTORISE AVEC DES UNITES D'ENSEIGNEMENT NON VALIDEES";
 
 // $semRanking = $this->computeSemRanking($semRanking);
-
-            $this->entityManager->getConnection()->commit();
-            
-           /* switch($printingOption)
+           
+            $this->entityManager->getConnection()->commit(); 
+            $collator = new \Collator('fr_FR');
+            if($printingOption==="ALPHABETICAL_ORDER")
             {
-                case 1: function invenDescSort($item1,$item2)
-                        {
-                            if ($item1['MPC'] == $item2['MPC']) return 0;
-                            return ($item1['MPC'] < $item2['MPC']) ? 1 : -1;
-                        }
-                        usort($students,'invenDescSort');
-                       
+                usort($students, fn($a, $b) => $collator->compare($a['nom'], $b['nom']));            
 
-            }*/
+            }
+            if($printingOption==="RANKING_ORDER")
+            {
+                
+                usort($students, function ($a, $b) use ($collator) {
+                    $cmp = (float) ($b['MPC'] ?? 0) <=> (float) ($a['MPC'] ?? 0);   // descending
+                    return $cmp ?: $collator->compare(trim($a['nom']), trim($b['nom']));
+                });          
+                
+            }  
             
             //$output = json_encode($output,$depth=1000000); 
             $view = new ViewModel([
@@ -1876,53 +1896,49 @@ public function printTranscriptsAction()
            return $examR->getConfirmedMark();       
    }  
    
-   private function parseStdInfo($stds,$isModularComputation)
-   {
-        $students = [];        
-        $index = 0;       
-        foreach ($stds as $std)
-        {
 
-            foreach($std["unitReportPerSession"] as $stdSessionSumary)
-            {
+/**
+ * Flattens the students' session reports into one row per student × exam type.
+ * Each row: student_id, student_name, subject_id, subject_name, type, avg_value, final
+ *
+ * $isModularComputation is no longer used (the subject/UE choice is made per row),
+ * kept in the signature so existing calls still work.
+ */
+private function parseStdInfo(array $stds, $isModularComputation = null): array
+{
+    $students = [];
 
-                foreach($stdSessionSumary["unitReportPerExamType"] as $stdExamTypeSummary)
-                {
-                    $students[$index]["student_id"] = $std["student"]["matricule"];  
-                    $students[$index]["student_name"] = $std["student"]["nom"];
-                    $students[$index]["student_name"] .= " ".$std["student"]["prenom"]; 
-                    if(isset($stdExamTypeSummary["subject"]))
-                    {
-                        $students[$index]["subject_id"] = $stdExamTypeSummary["subject"]["id"];
-                        $students[$index]["subject_name"] = $stdExamTypeSummary["subject"]["subjectCode"];
-                    } 
-                    else {
-                        $students[$index]["subject_id"] = $stdExamTypeSummary["teachingUnit"]["id"];
-                        $students[$index]["subject_name"] = $stdExamTypeSummary["teachingUnit"]["code"];                        
-                    }
-                    $students[$index]["type"] = $stdExamTypeSummary["examType"]["code"];
-                    $students[$index]["avg_value"] = $stdExamTypeSummary["note"];
-                    
-                    $students[$index]["final"] = $stdSessionSumary["note"];
-                    $index ++;
-                }
-                
+    foreach ($stds as $std) {
+        // Student details: computed once per student, not once per row
+        $matricule = $std['student']['matricule'] ?? '';
+        $name      = trim(($std['student']['nom'] ?? '') . ' ' . ($std['student']['prenom'] ?? ''));
+
+        foreach ($std['unitReportPerSession'] ?? [] as $session) {                  
+            foreach ($session['unitReportPerExamType'] ?? [] as $typeSummary) {
+                // Subject if the mark is per subject, otherwise the teaching unit
+                $unit = !empty($typeSummary['subject'])
+                    ? ['id' => $typeSummary['subject']['id'],      'name' => $typeSummary['subject']['subjectCode']]
+                    : ['id' => $typeSummary['teachingUnit']['id'], 'name' => $typeSummary['teachingUnit']['code']];
+
+                $students[] = [
+                    'student_id'   => $matricule,
+                    'matricule' => $matricule,
+                    'student_name' => $name,
+                    'subject_id'   => $unit['id'],
+                    'subject_name' => $unit['name'],
+                    'type'         => $typeSummary['examType']['code'] ?? '',
+                    'avg_value'    => $typeSummary['note'] ?? null,
+                    'final'        => $session['note'] ?? null,
+                    'grade'        => $session['grade'] ?? null,
+                    'points'        => $session['points'] ?? null,
+                    'result_status' => $session['resultStatus'] ?? null
+                ];
             }
-            /*if(!$isModularComputation)
-            {
-                $students[$index]["subject_id"] = $std["unitReportPerSession"]["teachingUnit"]["id"];
-                $students[$index]["subject_name"] = $std["unitReportPerSession"]["unitRegistration"]["teachingUnit"]["code"];
-            }
-            else{
-                $students[$index]["subject_id"] = $std["unitReportPerSession"][0]["unitReportPerExamType"][0]["subject"]["id"];
-                $students[$index]["subject_name"] = $std["unitReportPerSession"][0]["unitReportPerExamType"][0]["subject"]["subjectCode"];                
-            }*/
-            
-
-            
         }
-        return $students;
-   }
+    }
+
+    return $students;
+}
    
    private function parseSubject($data)
    {
@@ -1944,6 +1960,7 @@ public function printTranscriptsAction()
                 
             }
        }
+       
        return $subjects;
    }
    
@@ -1957,6 +1974,10 @@ public function printTranscriptsAction()
 
                 $rows[$row['student_id']] =[
                     'name'=> $row['student_name'],
+                    'matricule'=> $row['student_id'],
+                    'grade'=> $row['grade'],
+                    'points'=> $row['points'],
+                    'result_status'=> $row['result_status'],
                     'values'=> []
                  ];
             }
@@ -1964,7 +1985,8 @@ public function printTranscriptsAction()
 
             $key = $row['subject_id'].'_'.$row['type'];
             $rows[$row['student_id']]['values'][$key] = round($row['avg_value'],2);
-            
+            $key = $row['subject_id'].'_'.'FINAL';
+            $rows[$row['student_id']]['values'][$key] = round($row['final'],2);
             $rows[$row['student_id']]['final'] =  round($row['final'],2); 
 
 

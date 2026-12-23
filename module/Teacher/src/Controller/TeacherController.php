@@ -54,16 +54,16 @@ class TeacherController extends AbstractRestfulController
         
         if(is_numeric($id))
         {
-           
+            
             $teacher = $this->entityManager->getRepository(Teacher::class)->find($id); 
             $documents = $this->entityManager->getRepository(FileDocument::class)->findOneByTeacher($id); 
-             
+            
             $taxes = [];
             $teacherTaxes = $this->entityManager->getRepository(TeacherAssociatedTaxes::class)->findBy(array("teacher"=>$teacher));
             foreach($teacherTaxes as $key=>$value)
                   $taxes[$key] = $value->getTaxes()->getId();
 
-                   
+                     
             if($documents)
                 foreach($documents as $key=>$value)
                 {
@@ -85,16 +85,16 @@ class TeacherController extends AbstractRestfulController
                 $data = $hydrator->extract($teacher); 
                 $teacher = $data;
                 $teacher["names"]=$data["name"];
-                 
-               $country = $this->entityManager->getRepository(Countries::class)->findOneByName($data["livingCountry"]);
-                $nationality = $this->entityManager->getRepository(Countries::class)->findOneByName($data["nationality"]); 
-                $city = $this->entityManager->getRepository(Cities::class)->findOneByName($data["livingCity"]);
+            
+                $country = $this->entityManager->getRepository(Countries::class)->findOneByName($data["livingCountry"]);
+                $nationality = $this->entityManager->getRepository(Countries::class)->findOneByName($data["nationality"]);  
+                $city = $this->entityManager->getRepository(Cities::class)->findOneByName($data["livingCity"]);     
               
-                   
+                
                 if($country)
                     $teacher["living_country"]=$hydrator->extract($country);
                 if($city)
-                    $teacher["living_city"]=$data["livingCity"];
+                    $teacher["living_city"]=$hydrator->extract($city);
                 if($nationality)
                     $teacher["nationality"]= $nationality->getName() ; 
                 
@@ -222,10 +222,10 @@ class TeacherController extends AbstractRestfulController
             if(isset($data['civility']))$teacher->setCivility($data['civility']);
             if(isset($data['names']))$teacher->setName($data['names']);
             if(isset($data['birthdate']))$teacher->setBirthDate(new \DateTime($data['birthdate']));
-            if(isset($data["living_country"]))$teacher->setLivingCountry($data["living_country"]["name"]);
-            if(isset($data["living_city"]))$teacher->setLivingCity($data["living_city"]["name"]);
+            if(isset($data["living_country"]) && !empty($data["living_country"]))$teacher->setLivingCountry($data["living_country"]["name"]); 
+            if(isset($data["living_city"]) && !empty($data["living_city"]))$teacher->setLivingCity($data["living_city"]["name"]); 
             if(isset($data["nationality"]))$teacher->setNationality($data["nationality"]);
-            if(isset($data["marital_status"]))$teacher->setMaritalStatus($data["marital_status"]);
+            if(isset($data["marital_status"]))$teacher->setMaritalStatus($data["marital_status"]); 
             if(isset($data["phone"]))$teacher->setPhoneNumber($data["phone"]);
             if(isset($data["contactInEmergency"]))$teacher->setContactInEmergency($data["contactInEmergency"]);
             if(isset($data["email"]))$teacher->setEmail($data["email"]);
@@ -233,13 +233,15 @@ class TeacherController extends AbstractRestfulController
             if(isset($data["actual_employer"]))$teacher->setCurrentEmployer($data["actual_employer"]);
             if(isset($data["highest_degree"]))$teacher->setHighDegree($data["highest_degree"]); 
             if(isset($data["type"]))$teacher->setType($data["type"]);
-            $teacher->setStatus(1);
             
-            $grade =$this->entityManager->getRepository(AcademicRanck::class)->find($data['grade_id']); 
-            $teacher->setAcademicRanck($grade);
-            $faculty =$this->entityManager->getRepository(Faculty::class)->find($data['requested_establishment_id']);  
+            if(isset($data["status"]))$teacher->setStatus($data["status"]);
             
-            $teacher->setFaculty($faculty);
+            $data['grade_id'] = $data['grade_id']??NULL;
+            ($data['grade_id'])?$grade =$this->entityManager->getRepository(AcademicRanck::class)->find($data['grade_id']):$grade= null; 
+            $teacher->setAcademicRanck($grade);echo 
+            $data['requested_establishment_id'] = $data['requested_establishment_id']??NULL;
+            
+            ($data['requested_establishment_id'])?$faculty =$this->entityManager->getRepository(Faculty::class)->find($data['requested_establishment_id']): $faculty= null;
             
             
             if(isset($data["selectedTaxes"]))
@@ -399,10 +401,10 @@ class TeacherController extends AbstractRestfulController
             if(isset($data['civility']))$teacher->setCivility($data['civility']);
             if(isset($data['names']))$teacher->setName($data['names']);
             if(isset($data['birthdate']))$teacher->setBirthDate(new \DateTime($data['birthdate']));
-            if(isset($data["living_country"]))$teacher->setLivingCountry($data["living_country"]["name"]);
-            if(isset($data["living_city"]))$teacher->setLivingCity($data["living_city"]["name"]);
+            if(isset($data["living_country"]) && !empty($data["living_country"]))$teacher->setLivingCountry($data["living_country"]["name"]); 
+            if(isset($data["living_city"]) && !empty($data["living_city"]))$teacher->setLivingCity($data["living_city"]["name"]); 
             if(isset($data["nationality"]))$teacher->setNationality($data["nationality"]);
-            if(isset($data["marital_status"]))$teacher->setMaritalStatus($data["marital_status"]);
+            if(isset($data["marital_status"]))$teacher->setMaritalStatus($data["marital_status"]); 
             if(isset($data["phone"]))$teacher->setPhoneNumber($data["phone"]);
             if(isset($data["contactInEmergency"]))$teacher->setContactInEmergency($data["contactInEmergency"]);
             if(isset($data["email"]))$teacher->setEmail($data["email"]);
@@ -413,10 +415,12 @@ class TeacherController extends AbstractRestfulController
             
             if(isset($data["status"]))$teacher->setStatus($data["status"]);
             
+            $data['grade_id'] = $data['grade_id']??NULL;
+            ($data['grade_id'])?$grade =$this->entityManager->getRepository(AcademicRanck::class)->find($data['grade_id']):$grade= null; 
+            $teacher->setAcademicRanck($grade);echo 
+            $data['requested_establishment_id'] = $data['requested_establishment_id']??NULL;
             
-            $grade =$this->entityManager->getRepository(AcademicRanck::class)->find($data['grade_id']); 
-            $teacher->setAcademicRanck($grade);
-            $faculty =$this->entityManager->getRepository(Faculty::class)->find($data['requested_establishment_id']);  
+            ($data['requested_establishment_id'])?$faculty =$this->entityManager->getRepository(Faculty::class)->find($data['requested_establishment_id']): $faculty= null;  
             
             if(isset($data["selectedTaxes"]))
             {

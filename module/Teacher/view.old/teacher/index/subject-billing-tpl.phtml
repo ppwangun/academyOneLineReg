@@ -1,0 +1,263 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Facturation des frais de vacation – same look as the teacher pages
+   ============================================================ */
+.fv-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.fv-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.fv-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.fv-back:hover      { color: #1F3A5F; }
+.fv-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.fv-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 2px; }
+.fv-toolbar         { display: flex; gap: 6px; flex-wrap: wrap; }
+.fv-toolbar .btn    { border-radius: 6px; }
+
+/* Cards */
+.fv-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 12px; }
+.fv-card-head       { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #EEF1F5; flex-wrap: wrap; }
+.fv-card-head h5    { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.fv-card-head .fa   { color: #1F3A5F; }
+.fv-card-body       { padding: 10px 16px 4px; }
+.fv-card-body [layout-gt-sm="row"] > md-input-container + md-input-container,
+.fv-card-body [layout-gt-sm="row"] > md-autocomplete + md-input-container { margin-left: 16px; }
+
+/* Bulk mode switch */
+.fv-bulk            { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #374151; }
+.fv-bulk md-checkbox { margin: 0; }
+.fv-bulk-note       { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin: 6px 0 10px;
+                      border-radius: 6px; background: #EEF3F9; color: #1F3A5F; font-size: 13px; }
+
+/* Transport supporting documents */
+.fv-docs            { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; font-size: 13px; color: #374151; }
+.fv-docs md-checkbox { margin: 0; }
+
+/* Action bar */
+.fv-actions         { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid #EEF1F5; background: #FBFCFE; border-radius: 0 0 8px 8px; }
+.fv-actions .btn    { border-radius: 6px; }
+
+/* Tabs */
+.fv-page .nav-tabs              { border-bottom: 1px solid #E3E7ED; }
+.fv-page .nav-tabs > li > a     { border: 0; border-bottom: 3px solid transparent; color: #6B7480; font-weight: 600; padding: 10px 16px; margin: 0; background: none !important; }
+.fv-page .nav-tabs > li > a:hover { color: #1F3A5F; }
+.fv-page .nav-tabs > li.active > a,
+.fv-page .nav-tabs > li.active > a:focus { border: 0; border-bottom: 3px solid #A4262C; color: #A4262C; background: none !important; }
+.fv-page .tab-content           { padding-top: 12px; }
+
+/* Bills table */
+.fv-table                 { width: 100%; font-size: 13px; border-collapse: collapse; margin: 0; }
+.fv-table th              { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            padding: 9px 10px; border-bottom: 1px solid #E3E7ED; white-space: nowrap; text-align: left; }
+.fv-table td              { padding: 8px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.fv-table tbody tr:hover td { background: #F4F8FD; }
+.fv-table .num            { text-align: right; white-space: nowrap; }
+.fv-table md-checkbox     { margin: 0; }
+.fv-ref                   { font-family: Consolas, Menlo, monospace; font-weight: 600; color: #2E5C8A; }
+.fv-amount                { font-weight: 700; }
+.fv-badge                 { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.fv-badge.paid            { background: #E6F4EC; color: #1E6B42; }
+.fv-badge.pending         { background: #FBF1DC; color: #8A5A00; }
+.fv-icon-btn              { border: 1px solid #E3E7ED; background: #FFFFFF; border-radius: 6px; width: 30px; height: 28px; color: #6B7480; padding: 0; }
+.fv-icon-btn.danger:hover { border-color: #B42318; color: #B42318; background: #FDEEEE; }
+
+.fv-empty                 { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px; color: #9AA0A6; text-align: center; }
+.fv-empty .fa             { font-size: 28px; color: #CBD2DC; }
+
+/* Period printing */
+.fv-period                { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 14px 16px 16px; }
+.fv-period label          { display: block; font-size: 11px; font-weight: 600; color: #6B7480; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.fv-period .btn           { border-radius: 6px; }
+</style>
+
+<div class="fv-page" ng-cloak ng-init="$ctrl.init();">
+
+    <!-- ============ Header ============ -->
+    <div class="fv-header">
+        <div>
+            <a class="fv-back" ng-show="$ctrl.showbillDetails" href="#!/subjectBilling"><i class="fa fa-arrow-left"></i> Retour aux factures</a>
+            <a class="fv-back" ng-show="!$ctrl.showbillDetails" href="#!/teacher-follow-up"><i class="fa fa-arrow-left"></i> Retour au suivi des enseignements</a>
+            <h4>Facturation des frais de vacation</h4>
+            <small ng-if="$ctrl.selectedTeacher && !$ctrl.isBulkBilling">{{$ctrl.selectedTeacher.name}}</small>
+            <small ng-if="$ctrl.isBulkBilling">Toutes les factures en attente</small>
+        </div>
+        <div class="fv-toolbar">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.showPrintTeacherBill(1)">
+                <i class="fa fa-print"></i>&nbsp; Imprimer la facture
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ Billing parameters ============ -->
+    <form name="examForm" novalidate class="fv-card">
+        <div class="fv-card-head">
+            <i class="fa fa-sliders"></i><h5>Paramètres de facturation</h5>
+            <div class="fv-bulk" ng-hide="$ctrl.showbillDetails">
+                <md-checkbox class="md-primary" ng-model="$ctrl.isBulkBilling" ng-true-value="1" ng-false-value="0"
+                             aria-label="Générer toutes les factures en attente"
+                             ng-change="$ctrl.loadBills($ctrl.selectedTeacher, $ctrl.isBulkBilling)">
+                </md-checkbox>
+                Générer toutes les factures en attente
+            </div>
+        </div>
+
+        <div class="fv-card-body">
+
+            <div class="fv-bulk-note" ng-if="$ctrl.isBulkBilling">
+                <i class="fa fa-info-circle"></i>
+                Mode groupé : les factures seront générées pour tous les enseignants ayant des heures en attente.
+            </div>
+
+            <div ng-hide="$ctrl.isBulkBilling">
+                <div layout-gt-sm="row">
+                    <md-input-container class="md-block" flex-gt-sm="50">
+                        <label>Enseignant</label>
+                        <md-autocomplete md-search-text="$ctrl.searchTeacher"
+                                         md-selected-item="$ctrl.selectedTeacher"
+                                         md-items="item in $ctrl.queryTeacher($ctrl.searchTeacher)"
+                                         md-item-text="item.name"
+                                         md-min-length="0"
+                                         md-selected-item-change="$ctrl.loadBills($ctrl.selectedTeacher, $ctrl.isBulkBilling)"
+                                         md-input-name="Teacher"
+                                         md-no-asterisk
+                                         placeholder="Rechercher un enseignant…"
+                                         ng-disabled="$ctrl.showbillDetails"
+                                         ng-required="!$ctrl.isBulkBilling">
+                            <md-item-template>
+                                <span md-highlight-text="$ctrl.searchTeacher" md-highlight-flags="^i">{{item.name}}</span>
+                            </md-item-template>
+                            <md-not-found>Aucun enseignant ne correspond à « {{$ctrl.searchTeacher}} ».</md-not-found>
+                        </md-autocomplete>
+                        <div ng-messages="examForm.Teacher.$error">
+                            <div ng-message="required">Choisissez un enseignant.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm>
+                        <label>Coût du transport (FCFA)</label>
+                        <input type="text" inputmode="decimal" name="transport_rate" ng-model="$ctrl.xport.amount" md-no-asterisk required/>
+                        <div ng-messages="examForm.transport_rate.$error">
+                            <div ng-message="required">Le montant est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm>
+                        <label>Nombre de séjours</label>
+                        <md-select name="stay" ng-model="$ctrl.xport.nbStay" md-no-asterisk ng-required="true">
+                            <md-option ng-repeat="nbStay in $ctrl.nbStays" ng-value="nbStay.id">{{nbStay.id}}</md-option>
+                        </md-select>
+                        <div ng-messages="examForm.stay.$error">
+                            <div ng-message="required">Champ obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="fv-docs">
+                    <md-checkbox class="md-primary" ng-model="$ctrl.xport.isXportSupportingDocsAvailable" ng-true-value="1" ng-false-value="0"
+                                 aria-label="Pièces justificatives de transport disponibles">
+                    </md-checkbox>
+                    Pièces justificatives de transport disponibles
+                </div>
+            </div>
+        </div>
+
+        <div class="fv-actions">
+            <button type="button" class="btn btn-default btn-sm" ng-hide="$ctrl.showbillDetails" ng-disabled="examForm.$invalid"
+                    ng-click="$ctrl.loadTeacherBill($ctrl.selectedTeacher, $ctrl.isBulkBilling)">
+                <i class="fa fa-refresh"></i>&nbsp; Générer la facture
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" ng-click="$ctrl.deliberation()">
+                <i class="fa fa-check"></i>&nbsp; Valider le paiement
+            </button>
+        </div>
+    </form>
+
+    <!-- ============ Tabs ============ -->
+    <uib-tabset>
+
+        <!-- Bills -->
+        <uib-tab>
+            <uib-tab-heading><i class="fa fa-file-text-o"></i>&nbsp; Liste des factures</uib-tab-heading>
+
+            <div class="fv-card">
+                <div class="fv-card-head">
+                    <i class="fa fa-list"></i><h5>Factures</h5>
+                    <span style="margin-left: auto; font-size: 12px; color: #6B7480;" ng-if="tableBillsShow === 1">{{bills.length || 0}} facture(s)</span>
+                </div>
+
+                <table class="fv-table" ng-show="tableBillsShow === 1">
+                    <thead>
+                    <tr>
+                        <th style="width: 40px;"></th>
+                        <th>N° facture</th>
+                        <th class="num">Volume alloué</th>
+                        <th class="num">Volume réalisé</th>
+                        <th class="num">Montant</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th style="width: 44px;"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="bill in bills">
+                        <td>
+                            <md-checkbox class="md-primary" ng-model="bill.selected" ng-true-value="'P'" ng-false-value="'A'"
+                                         ng-disabled="isDisabledCheckbox" aria-label="Sélectionner la facture {{bill.refNumber}}">
+                            </md-checkbox>
+                        </td>
+                        <td><a class="fv-ref" ng-href="home#!/subjectBilling/{{bill.refNumber}}">{{bill.refNumber}}</a></td>
+                        <td class="num">{{bill.totalTimeScheduled}} h</td>
+                        <td class="num">{{bill.totalTimePaid}} h</td>
+                        <td class="num fv-amount">{{bill.paymentAmount | number:0}}</td>
+                        <td>{{$ctrl.formatDate(bill.date.date) | date:'dd/MM/yyyy'}}</td>
+                        <td>
+                            <span class="fv-badge paid" ng-if="bill.status === 1"><i class="fa fa-check"></i> Payée</span>
+                            <span class="fv-badge pending" ng-if="bill.status !== 1"><i class="fa fa-clock-o"></i> En cours</span>
+                        </td>
+                        <td>
+                            <button type="button" class="fv-icon-btn danger" title="Supprimer la facture" ng-click="$ctrl.deleteBill(bill.id)">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr ng-if="!bills.length">
+                        <td colspan="8"><div class="fv-empty"><i class="fa fa-inbox"></i>Aucune facture pour cet enseignant.</div></td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="fv-empty" ng-show="tableBillsShow !== 1">
+                    <i class="fa fa-file-text-o"></i>
+                    Choisissez un enseignant (ou le mode groupé) pour afficher ses factures.
+                </div>
+            </div>
+        </uib-tab>
+
+        <!-- Print by period -->
+        <uib-tab>
+            <uib-tab-heading><i class="fa fa-print"></i>&nbsp; Imprimer les factures</uib-tab-heading>
+
+            <div class="fv-card">
+                <div class="fv-card-head"><i class="fa fa-calendar"></i><h5>Choisir une période</h5></div>
+                <div class="fv-period">
+                    <div>
+                        <label>Date de début</label>
+                        <md-datepicker ng-model="$ctrl.billingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate"
+                                       md-placeholder="jj/mm/aaaa"></md-datepicker>
+                    </div>
+                    <div>
+                        <label>Date de fin</label>
+                        <md-datepicker ng-model="$ctrl.billingEndingDate" md-min-date="$ctrl.billingDate || acadyr.startingDate" md-max-date="acadyr.endingDate"
+                                       md-placeholder="jj/mm/aaaa"></md-datepicker>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" ng-disabled="!$ctrl.billingDate || !$ctrl.billingEndingDate"
+                            ng-click="$ctrl.deliberation()">
+                        <i class="fa fa-print"></i>&nbsp; Imprimer
+                    </button>
+                </div>
+            </div>
+        </uib-tab>
+    </uib-tabset>
+</div>

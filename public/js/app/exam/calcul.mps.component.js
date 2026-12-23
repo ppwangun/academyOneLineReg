@@ -40,6 +40,7 @@ function calculmpsCtrl($timeout,$http,$scope, toastr,$mdDialog){
     $ctrl.selectedUe = null;
     $ctrl.examCode = null;
     $ctrl.markCalculationStatus = 0;
+    $ctrl.orderingType = 'ALPHABETICAL_ORDER';
     
     //default value is equal to 0 for printing in alpahbetical order
     $ctrl.printingOption =-1;
@@ -194,6 +195,21 @@ $ctrl.calculNotes = function(ev){
                 
                 return;
             }
+            if(response.data[0] === "ERROR_PED_REGISTRATION")
+            {
+                    $mdDialog.show(
+                    $mdDialog.alert()
+                      .parent(angular.element(document.querySelector('#popupContainer')))
+                      .clickOutsideToClose(true)
+                      .title('Erreur lors du calcul des notes')
+                      .textContent("Erreur sur inscription pédagogique\n")
+                      .ariaLabel('Alert Dialog Demo')
+                      .ok('Fermer!')
+                      .targetEvent(ev)
+                  );
+                
+                return;
+            }              
             toastr.success("Opération effectuée avec succès");
             $ctrl.registeredStd = response.data[0];
             if($ctrl.registeredStd.length>0)
@@ -337,7 +353,7 @@ $ctrl.printMps = function(ev){
 };
 $ctrl.printDetailedMps = function(ev){
     
-        var data = {sem_id: $ctrl.selectedSem.id,classe:$ctrl.selectedClasse.code,printingOption:$ctrl.printingOption};
+        var data = {sem_id: $ctrl.selectedSem.id,classe:$ctrl.selectedClasse.code,printingOption:$ctrl.orderingType};
         var i;
         var config = {
         params: data,
@@ -347,7 +363,7 @@ $ctrl.printDetailedMps = function(ev){
         
           $mdDialog.show({
           controller: DialogController,
-          templateUrl: 'printdetailedmps/'+$ctrl.selectedClasse.code+'/'+$ctrl.selectedSem.id+'/'+$ctrl.printingOption,
+          templateUrl: 'printdetailedmps/'+$ctrl.selectedClasse.code+'/'+$ctrl.selectedSem.id+'/'+$ctrl.orderingType,
           parent: angular.element(document.body),
          // parent: angular.element(document.querySelector('#component-tpl')),
           scope: $scope,

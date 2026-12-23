@@ -162,11 +162,12 @@ function newTeacherController($scope, $http, $location,$routeParams,$timeout,toa
                 };
                 $http.get('teachers',config).then(function(response){
                      $scope.teacher = response.data[0];
-                     $scope.teacher.birthdate = new Date($scope.teacher.birthdate)
+                     $scope.teacher.birthdate = new Date($scope.teacher.birthdate);
+                      $scope.getCities($scope.teacher.living_country.id);
                     // console.log($scope.teacher);
                     })               
            }
-//
+
     };   
 
     $scope.loadAssets = function () {

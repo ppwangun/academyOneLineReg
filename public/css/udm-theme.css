@@ -1,0 +1,129 @@
+/* =====================================================================
+   UdMAcademy – green & white theme (Université des Montagnes)
+   Loaded LAST in the layout: it restyles every page (Bootstrap 3,
+   sb-admin-2, AngularJS Material, DataTables) without touching the
+   templates or their logic. PDF views are not affected.
+   ===================================================================== */
+:root {
+    --udm-green: #1B6B3A;        /* main green: primary buttons, active states   */
+    --udm-green-dark: #145A30;   /* hover                                         */
+    --udm-green-link: #1E7A44;   /* links, focus                                  */
+    --udm-green-soft: #EEF5F0;   /* very light green fills                        */
+    --udm-text: #1F2933;
+    --udm-muted: #6B7480;
+    --udm-line: #E3E7ED;
+    --udm-bg: #F4F6FA;
+    --udm-head: #F7F9FA;         /* table / panel headers                         */
+    --udm-danger: #B42318;
+}
+
+/* ---------- Base ---------- */
+body                                  { color: var(--udm-text); }
+#page-wrapper                         { background: var(--udm-bg); }
+a                                     { color: var(--udm-green-link); }
+a:hover, a:focus                      { color: var(--udm-green-dark); }
+.text-primary                         { color: var(--udm-green) !important; }
+.zf-green                             { color: var(--udm-green) !important; }
+.page-header                          { margin: 8px 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--udm-line); color: var(--udm-text); font-weight: 600; }
+h4.page-header                        { font-size: 18px; }
+
+/* ---------- Buttons ---------- */
+.btn                                  { border-radius: 6px; background-image: none !important; text-shadow: none; box-shadow: none; font-weight: 500; }
+/* red "danger" buttons are the app's main action buttons → green */
+.btn-danger, .btn-success             { background-color: var(--udm-green); border-color: var(--udm-green); color: #FFFFFF; }
+.btn-danger:hover, .btn-danger:focus, .btn-danger:active, .btn-danger.active,
+.btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.active
+                                      { background-color: var(--udm-green-dark); border-color: var(--udm-green-dark); color: #FFFFFF; }
+/* …but the small red trash buttons stay red (delete) */
+.btn-danger:has(> .fa-trash), .btn-danger:has(> .fa-trash-o)
+                                      { background-color: #FFFFFF; border-color: #F0C6C3; color: var(--udm-danger); }
+.btn-danger:has(> .fa-trash):hover, .btn-danger:has(> .fa-trash-o):hover
+                                      { background-color: #FDEEEE; border-color: var(--udm-danger); color: var(--udm-danger); }
+/* blue "primary" and "info" buttons → white with a green / grey border */
+.btn-primary                          { background-color: #FFFFFF; border-color: var(--udm-green); color: var(--udm-green); }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active
+                                      { background-color: var(--udm-green-soft); border-color: var(--udm-green-dark); color: var(--udm-green-dark); }
+.btn-info                             { background-color: #FFFFFF; border-color: #C9CFD8; color: var(--udm-text); }
+.btn-info:hover, .btn-info:focus      { background-color: #F4F6F8; border-color: #9AA6B5; color: var(--udm-text); }
+.btn-inverse                          { background-color: #374151; border-color: #374151; color: #FFFFFF; }
+.btn-inverse:hover, .btn-inverse:focus { background-color: #1F2933; color: #FFFFFF; }
+.btn-default:hover, .btn-default:focus { background-color: #F4F6F8; border-color: #C9CFD8; }
+.btn[disabled], .btn.disabled         { opacity: .5; }
+
+/* ---------- Panels, wells, alerts ---------- */
+.panel                                { border-radius: 8px; border-color: var(--udm-line); box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.panel > .panel-heading               { border-radius: 8px 8px 0 0; background: var(--udm-head) !important; background-image: none !important; border-color: var(--udm-line); color: var(--udm-text); }
+.panel-primary                        { border-color: var(--udm-line); }
+.panel-primary > .panel-heading       { background: #FFFFFF !important; color: var(--udm-text) !important; border-top: 3px solid var(--udm-green); font-weight: 600; }
+.panel-footer                         { background: var(--udm-head); border-color: var(--udm-line); }
+.well                                 { background: #FFFFFF; background-image: none; border: 1px solid var(--udm-line); border-radius: 8px; box-shadow: none; }
+.alert                                { border-radius: 8px; }
+.alert-info                           { background: var(--udm-green-soft); border-color: #D6E6DC; color: var(--udm-green-dark); }
+
+/* ---------- Tabs ---------- */
+.nav-tabs                             { border-bottom-color: var(--udm-line); }
+.nav-tabs > li > a                    { color: var(--udm-muted); font-weight: 600; border-radius: 6px 6px 0 0; }
+.nav-tabs > li > a:hover              { background: #F4F6F8; border-color: transparent; color: var(--udm-text); }
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus
+                                      { color: var(--udm-text); border: 0; border-bottom: 3px solid var(--udm-green); background: transparent; }
+
+/* ---------- Tables ---------- */
+.table > thead > tr > th              { border-bottom: 1px solid var(--udm-line); color: #4A5A70; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.table > thead > tr.bg-primary, .table > thead > tr.bg-primary > th, .table > thead > tr.bg-primary > td,
+th.bg-primary, tr.bg-primary > th     { background: var(--udm-head) !important; color: #4A5A70 !important; }
+.table-striped > tbody > tr:nth-of-type(odd) { background-color: #FAFBFC; }
+.table-hover > tbody > tr:hover       { background-color: #F1F7F3; }
+.table > tbody > tr > td              { border-top-color: #EEF1F5; }
+.bg-warning                           { background-color: #FBF1DC !important; }
+.bg-danger                            { background-color: #FDEEEE !important; }
+.bg-info                              { background-color: var(--udm-green-soft) !important; }
+/* status cells used in the lists */
+.zf-bg-green                          { background-color: #E6F4EC !important; color: #1E6B42 !important; font-weight: 600; }
+.zf-bg-warn                           { background-color: #FBF1DC !important; color: #8A5A00 !important; font-weight: 600; }
+.zf-bg-red                            { background-color: #FDEEEE !important; color: var(--udm-danger) !important; font-weight: 600; }
+
+/* ---------- Forms ---------- */
+.form-control                         { border-radius: 6px; border-color: #D5DBE3; box-shadow: none; }
+.form-control:focus                   { border-color: var(--udm-green-link); box-shadow: 0 0 0 3px rgba(27,107,58,.15); }
+
+/* ---------- DataTables ---------- */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select { border: 1px solid #D5DBE3; border-radius: 6px; height: 30px; padding: 2px 8px; }
+.dataTables_wrapper .dataTables_filter input:focus { border-color: var(--udm-green-link); outline: 0; box-shadow: 0 0 0 3px rgba(27,107,58,.15); }
+.pagination > li > a, .pagination > li > span { color: var(--udm-green); border-color: #D5DBE3; }
+.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > span,
+.pagination > .active > a:focus       { background-color: var(--udm-green); border-color: var(--udm-green); color: #FFFFFF; }
+.dt-buttons .dt-button, .dt-buttons .btn { background: #FFFFFF !important; background-image: none !important; border: 1px solid #D5DBE3 !important; border-radius: 6px !important; color: var(--udm-text) !important; }
+.dt-buttons .dt-button:hover, .dt-buttons .btn:hover { border-color: var(--udm-green) !important; color: var(--udm-green) !important; }
+
+/* ---------- AngularJS Material (primary colour → green) ---------- */
+md-toolbar:not(.md-menu-toolbar)      { background-color: var(--udm-head) !important; color: var(--udm-text) !important;
+                                        border-left: 3px solid var(--udm-green); border-radius: 6px; min-height: 44px; }
+md-toolbar:not(.md-menu-toolbar) .md-toolbar-tools { height: 44px; min-height: 44px; color: var(--udm-text); }
+md-toolbar:not(.md-menu-toolbar) .md-toolbar-tools h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+md-checkbox.md-checked .md-icon,
+md-checkbox.md-primary.md-checked .md-icon { background-color: var(--udm-green) !important; }
+md-checkbox.md-checked .md-ink-ripple { color: var(--udm-green) !important; }
+md-checkbox.md-indeterminate .md-icon { background-color: var(--udm-green) !important; border-color: var(--udm-green) !important; }
+md-radio-button.md-checked .md-off    { border-color: var(--udm-green) !important; }
+md-radio-button .md-on                { background-color: var(--udm-green) !important; }
+md-input-container.md-input-focused label,
+md-input-container.md-input-focused .md-placeholder { color: var(--udm-green) !important; }
+md-input-container.md-input-focused .md-input,
+md-input-container .md-input:focus    { border-color: var(--udm-green) !important; }
+md-select:not([disabled]):focus .md-select-value { border-bottom-color: var(--udm-green) !important; color: var(--udm-text); }
+md-select-menu md-content md-option[selected] { color: var(--udm-green) !important; }
+md-tabs md-ink-bar                    { background-color: var(--udm-green) !important; color: var(--udm-green) !important; }
+md-tabs .md-tab.md-active             { color: var(--udm-text) !important; }
+.md-button.md-primary:not(.md-raised) { color: var(--udm-green) !important; }
+.md-button.md-raised.md-primary       { background-color: var(--udm-green) !important; color: #FFFFFF !important; }
+.md-button.md-raised.md-primary:not([disabled]):hover { background-color: var(--udm-green-dark) !important; }
+md-switch.md-checked .md-thumb        { background-color: var(--udm-green) !important; }
+md-switch.md-checked .md-bar          { background-color: rgba(27,107,58,.45) !important; }
+md-progress-circular path             { stroke: var(--udm-green) !important; }
+md-progress-linear .md-bar            { background-color: var(--udm-green) !important; }
+.md-datepicker-calendar-pane .md-calendar-selected-date .md-calendar-date-selection-indicator,
+.md-calendar-date.md-calendar-selected-date .md-calendar-date-selection-indicator { background: var(--udm-green) !important; color: #FFFFFF !important; }
+.md-calendar-date.md-calendar-date-today .md-calendar-date-selection-indicator { border-color: var(--udm-green) !important; }
+.md-datepicker-input-container.md-datepicker-focused { border-bottom-color: var(--udm-green) !important; }
+md-autocomplete md-progress-linear .md-bar { background-color: var(--udm-green) !important; }

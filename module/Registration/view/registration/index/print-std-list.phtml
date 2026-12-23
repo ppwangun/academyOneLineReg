@@ -1,279 +1,248 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
+//============================================================+
+// Fiche de présence quotidienne (mPDF) – same layout as the attendance sheet of the evaluations
+// Same data as before: exam info from the view, $students from the controller
+//============================================================+
 
+$students = $students ?? [];
+$nbStd    = count($students);
 
-$totalAdmis = $this->totalStudent - $this->totalFailure;
-//($this->typeExam=="CC")||($this->typeExam=="CCTP")?$width="16.6%":$width="12.5%";
-$width="9%";
+// Time slots of the day (same as before)
+$slots = ['7H45-9H45', '10H-12H', '13H-15H', '15H15-17H15'];
 
+$e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 
+// One file name, used for saving and for the <embed>
+// FIX: date() was called twice (save + embed); if the minute changed in between, the dialog showed a missing file
+$fileName = preg_replace('/\s+/', '', "test") . '-' . date("d-m-Y-H-i") . '.pdf';
+$filePath = rtrim($_SERVER["DOCUMENT_ROOT"], '/\\') . '/impressions/' . $fileName;
+$printedOn = date('d/m/Y à H:i');
+
+// Colours (navy for structure, institution green as a thin accent only)
+$navy  = '#1F3A5F';
+$green = '#1B6B3A';
+
+// ------------------------------------------------------------
+// Stylesheet
+// ------------------------------------------------------------
 $tblBody = '
 <html>
 <head>
 <style>
-body {font-family: sans-serif;
-	font-size: 10pt;
-}
-p {	margin: 0pt; }
-table.items {
-	border: 0.1mm solid #000000;
-}
-td { vertical-align: middle; }
-.items td {
-	border: 0.1mm solid #000000;;
-	border-right: 0.1mm solid #000000;
-        
-}
-table thead td { background-color: #EEEEEE;
-	text-align: center;
-	border: 0.1mm solid #000000;
-	font-variant: small-caps;
-        height: 30px;
-        color: #0047AB;
-       
-}
-.headlbl{
+body  { font-family: freesans; font-size: 9pt; color: #1F2933; }
+p     { margin: 0; }
+table { border-collapse: collapse; }
 
-	font-variant: small-caps;
-        font-size: 8pts;
+/* Title band */
+.band      { width: 100%; margin-top: 1mm; }
+.band td.t { color: ' . $navy . '; text-align: center; font-size: 13pt; font-weight: bold; letter-spacing: 1.5px;
+             padding: 2.5mm 2mm 1mm 2mm; }
+.band td.s { color: #4A5568; text-align: center; font-size: 9.5pt; padding: 0 2mm 2.5mm 2mm; border-bottom: 0.2mm solid #C9D2DE; }
 
-}
+/* Exam information grid */
+.info        { width: 100%; margin-top: 4mm; border: 0.2mm solid #1A1A1A; }
+.info td     { border: 0.1mm solid #444444; padding: 1mm 2mm; font-size: 7.5pt; vertical-align: middle; }
+.info td.k   { background-color: #F3F5F8; color: #4A5568; width: 22%; font-size: 7.5pt; }
+.info td.v   { width: 28%; font-weight: bold; color: #1F2933; }
+.info td.blank { color: #9AA3AE; font-weight: normal; }
 
+/* Students table */
+.list          { width: 100%; margin-top: 5mm; border: 0.2mm solid #1A1A1A; }
+.list th       { background-color: #EEF2F7; color: ' . $navy . '; font-size: 7.5pt; font-weight: bold; padding: 1.5mm 1.5mm;
+                 border: 0.1mm solid #444444; border-bottom: 0.2mm solid #1A1A1A; text-align: center; vertical-align: middle; }
+.list th.l     { text-align: left; padding-left: 2.5mm; }
+.list th.rot   { text-rotate: 90; padding: 2mm 1mm; }
+.list td       { border: 0.1mm solid #444444; padding: 0.5mm 1.5mm; height: 7mm; font-size: 7.5pt; vertical-align: middle; }
+.list tr.alt td { background-color: #F7F9FC; }
+.list td.n     { text-align: center; color: #6B7480; font-size: 7.5pt; }
+.list td.m     { text-align: center; font-family: dejavusansmono; font-size: 7.5pt; color: ' . $navy . '; white-space: nowrap; }
+.list td.nm    { text-align: left; padding-left: 2.5mm; }
+.list tr.tot td     { background-color: #F3F5F8; }
+.list tr.tot td.lbl { text-align: right; padding-right: 2.5mm; color: ' . $navy . '; font-weight: bold; }
+.list td.visa       { height: 10mm; }
 
-  table.subtable { 
-    border-collapse: collapse; 
-    border: 1px solid #EEEEEE;
-    font-size: 12pts;
-    width: 100%;
-  }
-  .subtable td, 
-  .subtable th  { 
-    border-bottom: 0.1mm solid #000000; 
-    border-top: 0.1mm solid #000000;
-    border-right: 0.1mm solid #000000;
-    height: 15px; 
-    text-align: left;
-    font-size: 10pts;
-    color: #0047AB;
-  }
-    input.Checkbox {
-      width: 140px;
-      height: 140px;
-    }
-        
-.eval thead td { 
-	text-align: center;
-	border: 0.1mm solid #000000;
-	font-variant: small-caps;
-  font-size: 12pt;
-  height: 15px;
-       
-}
-.eval td { 
-	text-align: left;
-	border: 0.1mm solid #000000;
-        padding-left: 5px;
-	
-        
-        font-size: 7pt;
-}
+/* Section heading with a thin green accent */
+.sec    { width: 100%; margin-top: 6mm; }
+.sec td { border-left: 1.2mm solid ' . $green . '; padding: 0.5mm 0 0.5mm 2.5mm; color: ' . $navy . ';
+          font-size: 10pt; font-weight: bold; letter-spacing: 0.5px; }
 
-.items td.blanktotal {
-	background-color: #EEEEEE;
-	border: 0.1mm solid #000000;
-	background-color: #FFFFFF;
-	border: 0mm none #000000;
-	border-top: 0.1mm solid #000000;
-	border-right: 0.1mm solid #000000;
-}
-.items td.totals {
-	text-align: right;
-	border: 0.1mm solid #000000;
-}
-.items td.cost {
-	text-align: "." center;
-}
+/* Counters */
+.count        { width: 100%; margin-top: 2.5mm; }
+.count td     { width: 23.5%; border: 0.2mm solid #1A1A1A; text-align: center; vertical-align: top; padding: 0; }
+.count .lbl   { background-color: #F3F5F8; color: ' . $navy . '; font-size: 7.5pt; padding: 1.5mm 1mm; border-bottom: 0.1mm solid #444444; }
+.count .val   { height: 12mm; font-size: 13pt; font-weight: bold; color: #1F2933; vertical-align: middle; }
+.count td.gap { width: 2%; border: 0; }
+
+/* Observations */
+.obs        { width: 100%; margin-top: 3mm; border: 0.2mm solid #1A1A1A; }
+.obs td.h   { background-color: #F3F5F8; color: ' . $navy . '; font-size: 7.5pt; padding: 1.5mm 2.5mm; border-bottom: 0.1mm solid #444444; }
+.obs td.l   { height: 7mm; border-bottom: 0.1mm dotted #444444; }
+
+/* Signatures */
+.sign         { width: 100%; margin-top: 5mm; }
+.sign td.box  { width: 49%; border: 0.2mm solid #1A1A1A; vertical-align: top; padding: 0; }
+.sign td.gap  { width: 2%; }
+.sign .h      { background-color: #F3F5F8; color: ' . $navy . '; font-size: 8.5pt; font-weight: bold; padding: 1.8mm 2.5mm; border-bottom: 0.1mm solid #444444; }
+.sign .f      { font-size: 7.5pt; color: #4A5568; padding: 2.5mm 2.5mm 0 2.5mm; }
+.sign .space  { height: 18mm; }
 </style>
 </head>
 <body>
 <!--mpdf
 <htmlpageheader name="myheader">
-<table width="100%"><tr>
-<td></td><td width="50%" style="color:#0000BB;  vertical-align: middle;"><span style="font-weight: bold; font-size: 14pt;">'.$this->school.'</span><br />'.$this->faculty.'<br />'.$this->filiere.'<br /></td>
-<td width="50%" style="text-align: right; vertical-align: middle;"><img src="'.$this->logo.'" width="75px" height="75x"></td>
+<table width="100%" style="border-collapse: collapse;"><tr>
+<td width="11%" style="vertical-align: middle;"><img src="' . $this->logo . '" width="62px" height="62px"></td>
+<td width="67%" style="text-align: left; vertical-align: middle; padding-left: 2mm;">
+    <div style="font-size: 13.5pt; font-weight: bold; color: ' . $navy . '; letter-spacing: 1px;">' . $this->school . '</div>
+    <div style="font-size: 9.5pt; color: #4A5568; margin-top: 1mm;">' . $this->faculty . '</div>
+    <div style="font-size: 9.5pt; color: #4A5568;">' . $this->filiere . '</div>
+</td>
+<td width="22%" style="vertical-align: middle;">
+    <table width="100%" style="border-collapse: collapse; border: 0.2mm solid #C9D2DE;">
+    <tr><td style="font-size: 6.5pt; color: #6B7480; padding: 1mm 1.5mm; background-color: #F3F5F8;">Journée du</td></tr>
+    <tr><td style="font-size: 8pt; font-weight: bold; color: ' . $navy . '; padding: 1mm 1.5mm;">' . $this->date . '</td></tr>
+    <tr><td style="font-size: 6.5pt; color: #6B7480; padding: 1mm 1.5mm; border-top: 0.1mm solid #C9D2DE;">Imprimé le ' . $printedOn . '</td></tr>
+    </table>
+</td>
 </tr></table>
-<hr>
+<div style="border-bottom: 0.4mm solid ' . $navy . '; margin-top: 2.5mm;"></div>
+<div style="border-bottom: 0.3mm solid ' . $green . '; margin-top: 0.6mm;"></div>
 </htmlpageheader>
 
 <htmlpagefooter name="myfooter">
-<div style= "border-top: 1px solid #000000; font-size: 9pt; text-align: right; padding-top: 3mm; ">
-<span>Page {PAGENO}/{nb}</span>
-</div>
-<div style=" font-size: 6pt; text-align: center;  ">'.$this->brandInfo.'</div>
+<table width="100%" style="border-collapse: collapse; border-top: 0.2mm solid #AEB8C5; font-size: 6.5pt; color: #6B7480;"><tr>
+<td width="33%" style="padding-top: 1.5mm;">Fiche de présence quotidienne · ' . $this->classe . '</td>
+<td width="34%" style="padding-top: 1.5mm; text-align: center;">' . $this->brandInfo . '</td>
+<td width="33%" style="padding-top: 1.5mm; text-align: right;">Page {PAGENO} / {nb}</td>
+</tr></table>
 </htmlpagefooter>
 
-<sethtmlpageheader  name="myheader" value="on" show-this-page="1" />
-<sethtmlpagefooter  name="myfooter" value="on"  />
+<sethtmlpageheader name="myheader" value="on" show-this-page="1" />
+<sethtmlpagefooter name="myfooter" value="on" />
 mpdf-->
 
-<table width="100%" style="font-family: serif; "  cellpadding="2">
-
-<tr style="background-color:#dfe4ea; ">
-<td style=" width: 15%; border: 0.1mm solid #888888;  text-align: center; "><span style="font-size: 16pt; font-weight: bold;">'.$this->classe.'</span></td> 
-
-
-<td width="25%" style="border: 0.1mm solid #888888; text-align: center;"><span style="font-size: 16pt; font-weight: bold;  font-family: sans; "> Année Académique '.$this->acadYr.' </span></td>
-    <td width="25%" style="border: 0.1mm solid #888888; text-align: center;"><span style="font-size: 16pt;  font-family: sans; text-align: center;"> '.$this->semestre.' </span></td>
-</tr>
-<tr style="background-color:#F4F3F4;"><td colspan="3" style="text-align: center;">FICHE DE PRESENCE QUOTIDIENNE</td></tr>
+<table class="band">
+<tr><td class="t">FICHE DE PRÉSENCE QUOTIDIENNE</td></tr>
+<tr><td class="s">' . $e($this->classe) . ' &nbsp;·&nbsp; Année académique ' . $e($this->acadYr) . ' &nbsp;·&nbsp; ' . $e($this->semestre) . '</td></tr>
 </table>
 
-<table class="items" width="100%" style="font-size: 9pt; border-collapse: collapse; " >'
-.'<thead>
-
-
-<!-- ITEMS HERE -->
+<table class="info">
+<tr><td class="k">Date</td><td class="v">' . $e($this->date) . '</td>
+    <td class="k">Salle</td><td class="v blank">______________________</td></tr>
+<tr><td class="k">Unité d\'enseignement</td><td class="v blank" colspan="3">______________________________________________________</td></tr>
+<tr><td class="k">Nom de l\'enseignant</td><td class="v blank" colspan="3">______________________________________________________</td></tr>
+</table>
 ';
 
-$tblBody.=  '<tr><td colspan="3">'
-       
-        .'<table  class="subtable" >'
-             .'<tr><td ><strong>Date:</strong> '.$this->date.'</td></tr>'
-             .'<tr><td><strong>Intitule de l\'UE:</strong>   </td></tr> '
-             .'<tr><td ><strong>Salle:</strong> </td></tr> '
-             .'<tr><td ><strong>Nom de  l\'enseignant:</strong>&nbsp;   </td></tr> '
-        .'</table> '
-    . '</td>'   
-    .'<td rowspan="2"  style = "widtd: 10%; text-align: center; text-rotate: 90;"><strong>7H45-9H45</strong></td>'
-    .'<td rowspan="2"  style = "widtd: 10%; text-align: center; text-rotate: 90;"><strong>10H-12H</strong></td>'
-    .'<td rowspan="2"  style = "widtd: 10%; text-align: center; text-rotate: 90;"><strong>13H-15H</strong></td>'
-    .'<td rowspan="2"  style = "widtd: 10%; text-align: center; text-rotate: 90;"><strong>15H15-17H15</strong></td>'
-    .'</tr>';
-
-//Table header
-$tblBody.= '<tr >
-    <td style = "widtd: 5%; height: 20px; text-align: center;"><strong>Num</strong></td>
-    <td style = "widtd: 10%; text-align: center;"><strong>Matricule</strong></td>
-    <td style = "widtd: 45%; text-align: center; "><strong>Nom(s) et Prenom(s)</strong></td>'
-. '</tr>';
-
-$tblBody .='</thead>'
-            .' <tbody>';
-
-
-$i=1;
-foreach($students as $stud)
-{
-   // print_r($stud); exit;
-    
-    $tblBody.= '<tr nobr="true" >';
-    $tblBody.='<td style = "width: 5%; text-align: center;">'.($i++).'</td>';
-    $tblBody.='<td style = "width: 10%; text-align: center;">'.$stud['matricule'].'</td>';
-    $tblBody.='<td style = "width: 45%; center;">'.$stud['nom'].' '.$stud['prenom'].'</td>';
-    $tblBody.='<td style = "width: 10%; text-align: center;"></td>';
-    $tblBody.='<td style = "width: 10%; text-align: center;"></td>';
-    $tblBody.='<td style = "width: 10%; text-align: center;"></td>';
-    $tblBody.='<td style = "width: 10%; text-align: center;"></td>';
-    //$tblBody.='<td style = "width: 10%; text-align: center;"></td>';
-
-    /*foreach($stud as $std)
-    {
-        //Table header
-        
-        $tblBody.= '<td>'.$values.'</td>';
-    }*/
-    $tblBody.='</tr>';
+// ------------------------------------------------------------
+// Students table: one column per time slot (the header repeats on every page)
+// ------------------------------------------------------------
+$tblBody .= '<table class="list" repeat_header="1"><thead><tr>'
+          . '<th width="6%">N°</th>'
+          . '<th width="14%">Matricule</th>'
+          . '<th width="40%" class="l">Nom(s) et prénom(s)</th>';
+foreach ($slots as $slot) {
+    $tblBody .= '<th width="10%" class="rot">' . $slot . '</th>';   // vertical, like the PV headers
 }
+$tblBody .= '</tr></thead><tbody>';
 
+$i = 1;
+foreach ($students as $stud) {
+    $tblBody .= '<tr' . ($i % 2 === 0 ? ' class="alt"' : '') . '>'
+              . '<td class="n">' . ($i++) . '</td>'
+              . '<td class="m">' . $e($stud['matricule']) . '</td>'
+              . '<td class="nm">' . $e($stud['nom'] . ' ' . $stud['prenom']) . '</td>'
+              . str_repeat('<td></td>', count($slots))
+              . '</tr>';
+}
+// Per-slot totals and teacher visa, at the end of the list
+$tblBody .= '<tr class="tot"><td colspan="3" class="lbl">Total des présents</td>' . str_repeat('<td></td>', count($slots)) . '</tr>'
+          . '<tr class="tot"><td colspan="3" class="lbl">Visa de l\'enseignant</td>' . str_repeat('<td class="visa"></td>', count($slots)) . '</tr>';
+$tblBody .= '</tbody></table>';
 
-$tblBody.='
-</tbody>
-</table>
-<BR />
-<table width="100%" style="font-family: serif;" nobr="true" >
-
-<tr  nobr="true" style="background-color:#dfe4ea;"><td colspan="2" style="border: 0.1mm solid #888888; text-align: center;">Signatures</td></tr>
-<tr  nobr="true" ><td colspan="2" style="border: 0.1mm solid #888888; text-align: center;"><br /><br /><br /><br /><br /></td></tr></table>
-
+// ------------------------------------------------------------
+// Signatures
+// ------------------------------------------------------------
+$tblBody .= '
+<table class="sign" style="page-break-inside: avoid;"><tr>
+<td class="box">
+    <div class="h">Le délégué de la classe</div>
+    <div class="f">Nom : ______________________________</div>
+    <div class="f">Signature :</div>
+    <div class="space"></div>
+</td>
+<td class="gap"></td>
+<td class="box">
+    <div class="h">Le responsable pédagogique</div>
+    <div class="f">Nom : ______________________________</div>
+    <div class="f">Signature :</div>
+    <div class="space"></div>
+</td>
+</tr></table>
 
 </body>
 </html>
 ';
 
-
-
+// ------------------------------------------------------------
+// PDF
+// ------------------------------------------------------------
 $mpdf = new \Mpdf\Mpdf([
-	'margin_left' => 20,
-	'margin_right' => 15,
-	'margin_top' => 35,
-	'margin_bottom' => 25,
-	'margin_header' => 2,
-	'margin_footer' => 5,
+    'mode'          => 'utf-8',
+    'format'        => 'A4',
+    'default_font'  => 'freesans',          // Helvetica-style font shipped with mPDF
+    'margin_left'   => 15,
+    'margin_right'  => 15,
+    'margin_top'    => 38,
+    'margin_bottom' => 20,
+    'margin_header' => 8,
+    'margin_footer' => 7,
 ]);
 
-$mpdf->SetProtection(array('print'));
-$mpdf->SetTitle("Acme Trading Co. - Invoice");
-$mpdf->SetAuthor("W-TECH");
+$mpdf->SetProtection(['print']);
+$mpdf->SetTitle('Fiche de présence quotidienne - ' . $this->classe . ' - ' . $this->date);   // FIX: was "Acme Trading Co. - Invoice"
+$mpdf->SetAuthor('W-TECH');
 $mpdf->SetWatermarkText($this->schoolName);
-$mpdf->showWatermarkText = true;
-$mpdf->watermark_font = 'DejaVuSansCondensed';
-$mpdf->watermarkTextAlpha = 0.1;
+$mpdf->showWatermarkText  = true;
+$mpdf->watermark_font     = 'freesans';
+$mpdf->watermarkTextAlpha = 0.04;
 $mpdf->SetDisplayMode('fullpage');
 
 $mpdf->WriteHTML($tblBody);
 
-
-
-ob_end_clean();
-//Close and output PDF document
-$mpdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '',"test").'-'.date("d-m-Y-H-i").'.pdf', 'F');
+if (ob_get_length()) {   // FIX: ob_end_clean() without a buffer raises a notice
+    ob_end_clean();
+}
+$mpdf->Output($filePath, 'F');
 ?>
 
-        <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
-
-.md-select-menu-container {z-index: 120000;}
+<style>
+    .md-datepicker-calendar-pane,
+    .md-select-menu-container { z-index: 120000; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression PV Individuel</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog style="max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0;" aria-label="Fiche de présence quotidienne">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2>Impression fiche de présence quotidienne</h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()" aria-label="Fermer">
+                    <md-icon md-svg-src="img/ic_close_24px.svg"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <embed src="<?= htmlspecialchars($this->serverUrl() . '/impressions/' . $fileName) ?>"
+                       type="application/pdf" style="width:100%; height:80vh;" />
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '',"test").'-'.date("d-m-Y-H-i").'.pdf';?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions layout="row">
+            <span flex></span>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

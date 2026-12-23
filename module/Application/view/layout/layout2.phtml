@@ -47,7 +47,91 @@
      <link rel="stylesheet" href="assets/css/new-teacher/new-teacher.css"/>
     <link rel="stylesheet" href="assets/css/teachers-list/teachers-list.css"/>
     <link rel="stylesheet" href="assets/css/affect-teaching-unit/affect-teaching-unit.css"/>
-    <link rel="stylesheet" href="assets/css/progressions-timeline/progressions-timeline.css"/>       
+    <link rel="stylesheet" href="assets/css/progressions-timeline/progressions-timeline.css"/>
+    <link rel="stylesheet" href="css/udm-theme.css"/>   <!-- UdM green & white theme for all pages -->       
+
+    <!-- ===================== UdMAcademy layout theme – green & white (design only) ===================== -->
+    <style>
+    :root { --ua-green: #1B6B3A; --ua-green-dark: #145A30; --ua-text: #1F2933; --ua-muted: #6B7480; --ua-bg: #F4F6FA; --ua-line: #E3E7ED; --ua-hover: #F4F6F8; --ua-side: 250px;
+            --ua-side-bg: #EEF5F0; --ua-side-bg-2: #E4EFE8; --ua-side-line: #D6E6DC; }
+    body                         { background: var(--ua-bg); color: var(--ua-text); }
+    .ua-topline                  { height: 3px; position: relative; z-index: 5; background: var(--ua-green); }
+
+    /* ---------- Top bar ---------- */
+    .navbar-static-top           { background: var(--ua-side-bg); border: 0; border-bottom: 1px solid var(--ua-side-line);   /* same colour as the left menu */ box-shadow: 0 1px 3px rgba(16,24,40,.05); margin-bottom: 0; min-height: 56px; }
+    .navbar-header               { position: relative; z-index: 3; }
+    .navbar-brand                { display: flex !important; align-items: center; gap: 8px; height: 56px; padding: 0 16px !important; float: left;
+                                   font-size: 16px; line-height: 1; font-weight: 700; color: var(--ua-text) !important; letter-spacing: .2px;
+                                   white-space: nowrap; overflow: hidden; text-decoration: none !important; visibility: visible !important; opacity: 1 !important; }
+    .navbar-brand:hover, .navbar-brand:focus { color: var(--ua-text) !important; }
+    .ua-brand-name               { display: inline-block; color: inherit; }
+    .ua-brand-logo               { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 6px; background: var(--ua-green); color: #FFFFFF; font-size: 14px; }
+    .ua-year                     { display: inline-block; flex: none; padding: 3px 8px; border-radius: 10px; background: #FFFFFF; color: var(--ua-text); font-size: 11px; font-weight: 700; }
+    .navbar-top-links            { margin-right: 8px; }
+    .navbar-top-links > li       { display: inline-block; vertical-align: middle; }
+    .navbar-top-links > li > a   { min-height: 56px; padding: 18px 14px; color: #4A5A70; }
+    .navbar-top-links > li > a:hover, .navbar-top-links > li > a:focus { background: var(--ua-side-bg-2); color: var(--ua-text); }
+    .navbar-top-links .open > a, .navbar-top-links .open > a:hover, .navbar-top-links .open > a:focus { background: var(--ua-side-bg-2) !important; }
+    .navbar-top-links .dropdown-menu { border-radius: 8px; border-color: var(--ua-line); box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; }
+    .navbar-top-links .dropdown-menu > li > a { padding: 8px 16px; color: var(--ua-text); }
+    .navbar-top-links .dropdown-menu > li > a .fa { width: 18px; color: var(--ua-muted); }
+    .navbar-top-links .dropdown-menu > li > a:hover .fa { color: var(--ua-green); }
+    .ua-clock                    { padding: 6px 16px; text-align: right; line-height: 1.15; border-right: 1px solid var(--ua-side-line); margin-right: 4px; }
+    .ua-clock .t                 { display: block; font-family: 'Oswald', 'Roboto Mono', Consolas, monospace; font-size: 20px; font-weight: 600; color: var(--ua-text); letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+    .ua-clock .d                 { display: block; font-size: 11.5px; color: var(--ua-muted); text-transform: capitalize; }
+    .ua-user                     { display: inline-flex !important; align-items: center; gap: 8px; }
+    .ua-avatar                   { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: var(--ua-text); font-size: 13px; border: 1px solid var(--ua-side-line); }
+    .ua-user-name                { font-weight: 600; color: var(--ua-text); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- Sidebar (white) ---------- */
+    .sidebar                     { background: transparent; }
+    .sidebar .sidebar-nav.navbar-collapse { padding: 0; }
+    .sidebar ul li               { border-bottom: 0; }
+    .sidebar .nav > li > a       { color: #374151; padding: 11px 18px; font-size: 13.5px; border-left: 3px solid transparent; }
+    .sidebar .nav > li > a .fa-fw, .sidebar .nav > li > a > .fa:first-child { width: 20px; margin-right: 6px; color: #8A94A3; }
+    .sidebar .nav > li > a:hover,
+    .sidebar .nav > li > a:focus { background: var(--ua-side-bg-2); color: var(--ua-text); }
+    .sidebar .nav > li.active > a { background: #DCEBE1; color: var(--ua-text); font-weight: 600; border-left-color: var(--ua-green); }
+    .sidebar .nav > li.active > a .fa:first-child { color: var(--ua-green); }
+    .sidebar .fa.arrow           { color: #9AA0A6; }
+    .sidebar .nav-second-level   { background: var(--ua-side-bg-2); border-top: 1px solid var(--ua-side-line); border-bottom: 1px solid var(--ua-side-line); }
+    .sidebar .nav-second-level li a { padding: 8px 18px 8px 47px !important; font-size: 13px; color: #4A5A70; border-left: 3px solid transparent; }
+    .sidebar .nav-second-level li a:hover,
+    .sidebar .nav-second-level li a:focus { background: #D6E6DC; color: var(--ua-text); }
+    .sidebar .nav-second-level li.active > a,
+    .sidebar .nav-second-level li a.active { color: var(--ua-green); font-weight: 600; }
+    .sidebar .nav-third-level li a { padding-left: 64px !important; }
+
+    /* Academic year search */
+    .sidebar .sidebar-search     { padding: 16px 14px 12px; border-bottom: 1px solid var(--ua-side-line); }
+    .sidebar .sidebar-search md-autocomplete md-input-container label { white-space: nowrap; }
+    .sidebar .sidebar-search .custom-search-form { display: block; width: 100%; }
+    .sidebar .sidebar-search md-autocomplete { display: block; background: #FFFFFF; border: 1px solid var(--ua-line); border-radius: 6px; padding: 2px 10px 0; min-width: 0; }
+    .sidebar .sidebar-search md-autocomplete md-input-container { margin: 18px 0 2px; }
+    .sidebar .sidebar-search md-autocomplete label { color: var(--ua-muted); }
+
+    /* White column behind the sidebar (desktop) */
+    @media (min-width: 768px) {
+        #wrapper                 { position: relative; }
+        #wrapper::before         { content: ""; position: fixed; top: 0; bottom: 0; left: 0; width: var(--ua-side); background: var(--ua-side-bg); border-right: 1px solid var(--ua-side-line); z-index: 0; }
+        .navbar-static-top       { position: relative; z-index: 2; }
+        .navbar-header           { width: var(--ua-side); min-height: 56px; background: var(--ua-side-bg); border-right: 1px solid var(--ua-side-line); }
+        .navbar-brand            { width: 100%; }
+        .sidebar                 { width: var(--ua-side); margin-top: 56px; z-index: 1; }   /* starts under the 56px top bar */
+        #page-wrapper            { margin-left: var(--ua-side); }
+        .ua-footer               { margin-left: var(--ua-side); }
+    }
+    @media (max-width: 767px) {
+        .sidebar                 { background: var(--ua-side-bg); }
+        .ua-clock                { display: none !important; }
+    }
+
+    /* ---------- Content ---------- */
+    #page-wrapper                { background: var(--ua-bg); border-left: 0; padding: 16px 24px 24px; min-height: calc(100vh - 59px); }
+
+    /* ---------- Footer ---------- */
+    .ua-footer                   { position: relative; z-index: 1; padding: 12px 24px; border-top: 1px solid var(--ua-line); background: #FFFFFF; color: var(--ua-muted); font-size: 12px; }
+    </style>
 
         <!-- Scripts -->
         <?= $this->headScript()
@@ -180,9 +264,7 @@
 
     </head>
 <body ng-app="myApp" ng-controller="testCtrl as $ctrl" ng-init="$ctrl.init1()" ng-cloak >
-    <div style="height: 3px; position: relative;background-color: red;">
-        
-    </div>
+    <div class="ua-topline"></div>
     
 <div class="loading-overlay" ng-show="$root.isLoading">
   <md-progress-circular md-mode="indeterminate" md-diameter="60"></md-progress-circular>
@@ -190,7 +272,7 @@
 <div id="wrapper" >
 
         <!-- Navigation -->
-        <nav class="navbar navbar-default navbar-static-top " role="navigation"">
+        <nav class="navbar navbar-default navbar-static-top" role="navigation">
             <div class="navbar-header">
                 <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
                     <span class="sr-only">Toggle navigation</span>
@@ -198,216 +280,30 @@
                     <span class="icon-bar"></span>
                     <span class="icon-bar"></span>
                 </button>
-                <a class="navbar-brand " href="index"><span class="zf-green">UdMAcademy &nbsp;&nbsp;[{{acadyr.code}}]</a>
+                <a class="navbar-brand" href="index"><span class="ua-brand-logo"><i class="fa fa-graduation-cap"></i></span><span class="ua-brand-name">UdMAcademy</span><span class="ua-year" ng-if="acadyr.code">{{acadyr.code}}</span></a>
             </div>
             <!-- /.navbar-header -->
 
             <ul class="nav navbar-top-links navbar-right">
 
-                <li><ul style="font-family: 'Oswald', sans-serif;  font-size: 40px;"> {{$ctrl.date | date:"HH:mm:ss" }}</ul></li>
-                <li><ul style="font-family: 'Oswald', sans-serif;">{{$ctrl.date | date:"EEEE dd.MM.yyyy" }}</ul></li><!-- comment -->
+                <li class="ua-clock">
+                    <span class="t">{{$ctrl.date | date:"HH:mm:ss" }}</span>
+                    <span class="d">{{$ctrl.date | date:"EEEE dd.MM.yyyy" }}</span>
+                </li>
 
                 <li class="dropdown">
-                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
-                        <i class="fa fa-envelope fa-fw"></i> <i class="fa fa-caret-down"></i>
+                    <a class="dropdown-toggle ua-user" data-toggle="dropdown" href="">
+                        <span class="ua-avatar"><i class="fa fa-user"></i></span>
+                        <span class="ua-user-name"><?=$this->identity()?></span>
+                        <i class="fa fa-caret-down"></i>
                     </a>
-                    <ul class="dropdown-menu dropdown-messages">
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <strong>John Smith</strong>
-                                    <span class="pull-right text-muted">
-                                        <em>Yesterday</em>
-                                    </span>
-                                </div>
-                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <strong>John Smith</strong>
-                                    <span class="pull-right text-muted">
-                                        <em>Yesterday</em>
-                                    </span>
-                                </div>
-                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <strong>John Smith</strong>
-                                    <span class="pull-right text-muted">
-                                        <em>Yesterday</em>
-                                    </span>
-                                </div>
-                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a class="text-center" href="#">
-                                <strong>Read All Messages</strong>
-                                <i class="fa fa-angle-right"></i>
-                            </a>
-                        </li>
-                    </ul>
-                    <!-- /.dropdown-messages -->
-                </li>
-                <!-- /.dropdown -->
-                <li class="dropdown">
-                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
-                        <i class="fa fa-tasks fa-fw"></i> <i class="fa fa-caret-down"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-tasks">
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <p>
-                                        <strong>Task 1</strong>
-                                        <span class="pull-right text-muted">40% Complete</span>
-                                    </p>
-                                    <div class="progress progress-striped active">
-                                        <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: 40%">
-                                            <span class="sr-only">40% Complete (success)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <p>
-                                        <strong>Task 2</strong>
-                                        <span class="pull-right text-muted">20% Complete</span>
-                                    </p>
-                                    <div class="progress progress-striped active">
-                                        <div class="progress-bar progress-bar-info" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" style="width: 20%">
-                                            <span class="sr-only">20% Complete</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <p>
-                                        <strong>Task 3</strong>
-                                        <span class="pull-right text-muted">60% Complete</span>
-                                    </p>
-                                    <div class="progress progress-striped active">
-                                        <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 60%">
-                                            <span class="sr-only">60% Complete (warning)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <p>
-                                        <strong>Task 4</strong>
-                                        <span class="pull-right text-muted">80% Complete</span>
-                                    </p>
-                                    <div class="progress progress-striped active">
-                                        <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" style="width: 80%">
-                                            <span class="sr-only">80% Complete (danger)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a class="text-center" href="#">
-                                <strong>See All Tasks</strong>
-                                <i class="fa fa-angle-right"></i>
-                            </a>
-                        </li>
-                    </ul>
-                    <!-- /.dropdown-tasks -->
-                </li>
-                <!-- /.dropdown -->
-                <li class="dropdown">
-                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
-                        <i class="fa fa-bell fa-fw"></i> <i class="fa fa-caret-down"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-alerts">
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <i class="fa fa-comment fa-fw"></i> New Comment
-                                    <span class="pull-right text-muted small">4 minutes ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="">
-                                <div>
-                                    <i class="fa fa-twitter fa-fw"></i> 3 New Followers
-                                    <span class="pull-right text-muted small">12 minutes ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="#">
-                                <div>
-                                    <i class="fa fa-envelope fa-fw"></i> Message Sent
-                                    <span class="pull-right text-muted small">4 minutes ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="">
-                                <div>
-                                    <i class="fa fa-tasks fa-fw"></i> New Task
-                                    <span class="pull-right text-muted small">4 minutes ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a href="">
-                                <div>
-                                    <i class="fa fa-upload fa-fw"></i> Server Rebooted
-                                    <span class="pull-right text-muted small">4 minutes ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
-                            <a class="text-center" href="">
-                                <strong>See All Alerts</strong>
-                                <i class="fa fa-angle-right"></i>
-                            </a>
-                        </li>
-                    </ul>
-                    <!-- /.dropdown-alerts -->
-                </li>
-                <!-- /.dropdown -->
-                <li class="dropdown">
-                    <a class="dropdown-toggle" data-toggle="dropdown" href=""> 
-                        <i class="fa fa-user fa-fw"></i> <i class="fa fa-caret-down"></i> <?=$this->identity()?> 
-                    </a>
-                    <ul class="dropdown-menu dropdown-user">
+                    <ul class="dropdown-menu dropdown-user dropdown-menu-right">
                         <li><a href="#"><i class="fa fa-user fa-fw"></i> Profil utilisateur</a>
                         </li>
                         <li><a href="#"><i class="fa fa-gear fa-fw"></i> Paramètres</a>
                         </li>
                         <li class="divider"></li>
-                        <li><a href="logout"><i class="fa fa-sign-out fa-fw"></i>Se déconnecter</a>
+                        <li><a href="logout"><i class="fa fa-sign-out fa-fw"></i> Se déconnecter</a>
                         </li>
                     </ul>
                     <!-- /.dropdown-user -->
@@ -455,7 +351,7 @@
                             <a href="home"><i class="fa fa-dashboard fa-fw"></i> Dashboard</a>
                         </li>
                         <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.students', null)))?true:false?>">
-                            <a href="#"><i class="fa fa-graduation-cap fa-fw"></i> Etudiants<span class="fa arrow"></span></a>
+                            <a href="#"><i class="fa fa-graduation-cap fa-fw"></i> Étudiants<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('student.prospective.registration', null)))?true:false?>">
                                     <a href="#!/prospects">Gérer les prospects</a>
@@ -480,10 +376,10 @@
                                     <a href="#!/scholarshipCertificates">Certificats de scolarité</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.sutdent.cards', null)))?true:false?>">
-                                    <a href="#!/studendCards">Carte d'étudiants</a>
+                                    <a href="#!/studendCards">Cartes d'étudiant</a>
                                 </li>
                                 <li>
-                                    <a href="">Diplomés</a>
+                                    <a href="">Diplômés</a>
                                 </li>
                                 <li>
                                     <a href="">Parents</a>
@@ -510,7 +406,7 @@
                                     <a href="">Alerte SMS</a>
                                 </li>
                                 <li>
-                                    <a href="">Ètats</a>
+                                    <a href="">États</a>
                                 </li>
                             </ul>
                         </li>
@@ -518,43 +414,43 @@
                             <a href="#"><i class="fa fa-pencil-square-o fa-fw"></i> Enseignants <span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturers.managment', null)))?true:false?>">
-                                    <a href="#!/teacher-list"">Gérer les enseignants</a>
+                                    <a href="#!/teacher-list">Gérer les enseignants</a>
                                 </li>   
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturers.managment', null)))?true:false?>">
-                                    <a href="#!/teacherAssignedSubjectsTpl">Grilles d'attribution des Ues</a>
+                                    <a href="#!/teacherAssignedSubjectsTpl">Grilles d'attribution des UE</a>
                                 </li>                                
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.follow.up', null)))?true:false?>">
                                     <a href="#!/teacher-follow-up">Suivi des cours</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.billing', null)))?true:false?>">
-                                    <a href="#!/subjectBilling">Factuation des frais de vacation</a>
+                                    <a href="#!/subjectBilling">Facturation des frais de vacation</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
                                     <a href="#!/academicRankConfig">Gestion des grades</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
-                                    <a href="#!/vacationPaymentMethod">Méthodes de règlesment des frais de vacation </a>
+                                    <a href="#!/vacationPaymentMethod">Méthodes de règlement des frais de vacation</a>
                                 </li>                               
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('lecturer.grade', null)))?true:false?>">
-                                    <a href="#!/paymentsgrid">Grilles de facturation frais de vacation </a>
+                                    <a href="#!/paymentsgrid">Grilles de facturation des frais de vacation</a>
                                 </li>  
                                
                             </ul>                            
                         </li>
                         <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.exams', null)))?true:false?>">
-                            <a href="#"><i class="fa fa-envelope fa-fw"></i> Evaluations<span class="fa arrow"></span></a>
+                            <a href="#"><i class="fa fa-envelope fa-fw"></i> Évaluations<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.managment', null)))?true:false?>">
                                     <a href="#!/examlist">Gérer les évaluations</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.marks.edit', null)))?true:false?>">
-                                    <a href="#!/calculnotes">Edition des notes</a>
+                                    <a href="#!/calculnotes">Édition des notes</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.mark.summary.edit', null)))?true:false?>">
-                                    <a href="#!/calculmps">Edition des procès verbaux</a>
+                                    <a href="#!/calculmps">Édition des procès-verbaux</a>
                                 </li>
                                 <li>
-                                    <a href="#!/suiviparcourt">Suivi parcourt étudiant</a>
+                                    <a href="#!/suiviparcourt">Suivi du parcours étudiant</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('exam.delib.criteria.mgt', null)))?true:false?>">
                                     <a href="#!/deliberation">Délibération</a>
@@ -564,17 +460,17 @@
                             <!-- /.nav-second-level -->
                         </li>
                         <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.reports', null)))?true:false?>">
-                            <a href="#"><i class="fa fa-wrench fa-fw"></i> Etats et rapports<span class="fa arrow"></span></a>
+                            <a href="#"><i class="fa fa-wrench fa-fw"></i> États et rapports<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.transcripts', null)))?true:false?>">
-                                    <a href="#!/transcripts">Relévés de notes</a>
+                                    <a href="#!/transcripts">Relevés de notes</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.scholarship.certificates', null)))?true:false?>">
                                     <a href="#!/scholarshipCertificates">Certificats de scolarité</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('view.financial.statement', null)))?true:false?>">
-                                    <a href="#!/financialStatements">Etats financiers</a>
+                                    <a href="#!/financialStatements">États financiers</a>
                                 </li>                                
                              </ul>
                             <!-- /.nav-second-level -->
@@ -583,13 +479,13 @@
                             <a href="#"><i class="fa fa-cogs"></i> Gestion des enseignements<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.edit', null)))?true:false?>">
-                                    <a href="#!/assignedteachingunit"><i >&nbsp;</i>Unités d'enseignement</a>
+                                    <a href="#!/assignedteachingunit">Unités d'enseignement</a>
                                 </li>
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.planing', null)))?true:false?>">
-                                    <a href="#!/courseProgramming"><i >&nbsp;</i>Programmation</a>
+                                    <a href="#!/courseProgramming">Programmation</a>
                                 </li>    
                                 <li ng-show="<?=(($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())]))||($this->access('course.resource.edit', null)))?true:false?>">
-                                    <a href="#!/classroom"><i >&nbsp;</i>Gestion des salles de cours</a>
+                                    <a href="#!/classroom">Gestion des salles de cours</a>
                                 </li>                                 
                             </ul>
                         </li>
@@ -612,7 +508,7 @@
                                         <!-- /.nav-second-level -->
                                 </li>
                                 <li>
-                                    <a href="#!/faculty">Ecoles</a>
+                                    <a href="#!/faculty">Écoles</a>
                                 </li>
                                 <li>
                                     <a href="#!/department">Départements</a>
@@ -621,7 +517,7 @@
                                     <a href="#!/filiere">Filières</a>
                                 </li>
                                 <li>
-                                    <a href="#!/specialite">Spécialtés</a>
+                                    <a href="#!/specialite">Spécialités</a>
                                 </li>  
                                 
                                 <li>
@@ -632,7 +528,7 @@
                                     <a href="#!/degree">Offres de formation</a>
                                 </li>
                                 <li>
-                                    <a href="#!/classes">Niveaux d'etudes</a>
+                                    <a href="#!/classes">Niveaux d'études</a>
                                 </li>
                                 <li>
                                     <a href="#!/teachingunit">Unités d'enseignement</a>
@@ -665,13 +561,13 @@
                             <!-- /.nav-second-level -->
                         </li>
                         <li ng-show="<?=($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())])==1)?true:false?>">
-                            <a href="#"><i class="fa fa-users fa-fw"></i> Gestion des utilisaterus<span class="fa arrow"></span></a>
+                            <a href="#"><i class="fa fa-users fa-fw"></i> Gestion des utilisateurs<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
                                 <li>
                                     <a href="#!/usermanagement">Utilisateurs</a>
                                 </li>
                                 <li>
-                                    <a href="#!/groupmanagement">Groupe</a>
+                                    <a href="#!/groupmanagement">Groupes</a>
                                 </li>
                             </ul>
                             <!-- /.nav-second-level -->
@@ -694,10 +590,9 @@
         
         </div>
         <!-- /#page-wrapper -->
-        <div class="container" style="margin-left: auto; margin-right: auto;" >           
-            <hr>
+        <div class="ua-footer">
             <footer>
-                <p>&copy; 2023 - <?= date('Y') ?> by </p>
+                &copy; 2023 - <?= date('Y') ?> UdMAcademy
             </footer>
 
         <?= $this->inlineScript() ?>

@@ -1,182 +1,238 @@
 <link rel="stylesheet" href='js/datatables-plugins/dataTables.bootstrap.css'>
 
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
 
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+/* ============================================================
+   Impression des états de règlement des frais de scolarité
+   Layout: numbered steps on the left, live summary + actions on the right
+   ============================================================ */
+.rl-page            { display: block; width: 100%; box-sizing: border-box; background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.rl-page, .rl-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.rl-ctrl, .rl-view  { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 
-.md-select-menu-container {z-index: 120000;}
+/* Header: back link on the left, title centred */
+.rl-header          { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 18px; }
+.rl-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.rl-back:hover      { color: #1F3A5F; }
+.rl-title           { text-align: center; }
+.rl-title h4        { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.rl-title small     { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
 
+/* Two columns */
+.rl-layout          { display: grid !important; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin: 0 !important;
+                      border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
 
+/* Cards (protected against other stylesheets) */
+.rl-card            { display: block; background: #FFFFFF !important; border: 1px solid #E3E7ED !important; border-radius: 10px !important;
+                      box-shadow: 0 1px 3px rgba(16,24,40,.06) !important; margin: 0 !important; padding: 0 !important; overflow: hidden; }
 
+/* Steps */
+.rl-step            { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 18px 20px 10px; }
+.rl-step + .rl-step { border-top: 1px solid #EEF1F5; }
+.rl-num             { width: 32px; height: 32px; border-radius: 50%; background: #E8EEF6; color: #1F3A5F; font-size: 14px;
+                      display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+.rl-step-title      { font-size: 15px; color: #1F3A5F; font-weight: 400; margin: 6px 0 2px; }
+.rl-step-desc       { font-size: 12.5px; color: #6B7480; margin: 0 0 4px; }
+.rl-fields          { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.rl-fields md-input-container { display: block; margin: 22px 0 6px; }
+.rl-check           { display: flex; align-items: center; gap: 4px; padding-top: 28px; font-size: 13px; color: #374151; }
+.rl-check md-checkbox { margin: 0; }
+.rl-hint            { font-size: 12px; color: #6B7480; margin-left: 4px; }
+.rl-student         { display: flex; align-items: center; gap: 10px; margin: 22px 0 6px; padding: 9px 12px; min-height: 40px;
+                      border: 1px dashed #D3DDEA; border-radius: 8px; background: #F7F9FC; color: #1F3A5F; font-size: 13.5px; }
+.rl-student .fa     { color: #8B1A1A; }
+
+/* Summary */
+.rl-side            { position: sticky; top: 70px; }
+.rl-side-head       { padding: 14px 18px; border-bottom: 1px solid #EEF1F5; display: flex; align-items: center; gap: 10px; }
+.rl-side-head .fa   { color: #1F3A5F; }
+.rl-side-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; }
+.rl-sum             { list-style: none; margin: 0; padding: 6px 18px 10px; }
+.rl-sum li          { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #E3E7ED; font-size: 13px; }
+.rl-sum li:last-child { border-bottom: 0; }
+.rl-sum .k          { color: #6B7480; }
+.rl-sum .v          { color: #1F3A5F; text-align: right; }
+.rl-sum .v.mat      { font-family: Consolas, Menlo, monospace; color: #8B1A1A; }
+.rl-actions         { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; }
+.rl-actions .btn    { width: 100%; border-radius: 6px; white-space: normal; padding-top: 8px; padding-bottom: 8px; }
+.rl-note            { font-size: 11.5px; color: #6B7480; text-align: center; margin-top: 2px; }
+
+@media (max-width: 1100px) { .rl-layout { grid-template-columns: 1fr; } .rl-side { position: static; } }
+@media (max-width: 768px)  { .rl-fields { grid-template-columns: 1fr; } .rl-header { grid-template-columns: 1fr; } .rl-back { justify-self: center; } }
 </style>
-    
-<form  ng-submit=""  name="transcriptForm" ng-cloak novalidate>
-        <div class="well" style="margin-left: -30px; margin-right: -30px;" >
 
-            <div class="row">
-                <div class='col-md-4'>
-  
-                    <span> <a href="#!/home">Retour</a></span>
-                </div>
-                <div class="col-md-8 text-danger"><h3>Impression des états de règlement des frais de scolarité</h3></div>
-            
-            </div>
+<div class="rl-page">
+
+    <!-- ============ Header ============ -->
+    <div class="rl-header">
+        <a class="rl-back" href="#!/home"><i class="fa fa-arrow-left"></i> Retour</a>
+        <div class="rl-title">
+            <h4>Impression des états de règlement des frais de scolarité</h4>
+            <small>Choisissez l'année, la classe et le semestre, puis téléchargez les états.</small>
         </div>
+    </div>
 
-<div class="form-view-main" ng  ng-controller="registrationCtrl as $ctrl" ng-cloak>
-    <div class="form-view" ng-init="$ctrl.init()">
+    <div class="rl-ctrl" ng ng-controller="registrationCtrl as $ctrl" ng-cloak>
+        <div class="rl-view" ng-init="$ctrl.init()">
 
+            <form ng-submit="" name="transcriptForm" ng-cloak novalidate class="rl-layout md-inline-form">
 
-    <md-content layout-padding >
+                <!-- ============ Left: steps ============ -->
+                <div class="rl-card">
 
-   
-    <div layout-gt-sm='row' >
-        <div layout-gt-sm='column' class="col-md-6" >
+                    <!-- Step 1 -->
+                    <div class="rl-step">
+                        <span class="rl-num">1</span>
+                        <div>
+                            <div class="rl-step-title">Année académique et classe</div>
+                            <div class="rl-step-desc">Choisissez la promotion concernée.</div>
+                            <div class="rl-fields">
+                                <md-input-container class="md-block">
+                                    <label>Année académique</label>
+                                    <md-autocomplete md-search-text="$ctrl.academicYear"
+                                                     md-selected-item="$ctrl.selectedAcadYr"
+                                                     md-items="acadYrItem in $ctrl.queryAcademicYear($ctrl.academicYear)"
+                                                     md-item-text="acadYrItem.name"
+                                                     md-min-length="0"
+                                                     md-selected-item-change="$ctrl.selectedYearChange(acadYrItem)"
+                                                     md-input-name="academicYear"
+                                                     required
+                                                     md-escape-options="clear"
+                                                     md-require-match=""
+                                                     placeholder="Rechercher une année…"
+                                                     input-aria-describedby="academicYear">
+                                        <md-item-template>
+                                            <span md-highlight-text="$ctrl.academicYear" md-highlight-flags="^i">{{acadYrItem.name}}</span>
+                                        </md-item-template>
+                                        <md-not-found>
+                                            Aucun élément correspondant à "{{$ctrl.academicYear}}" n'a été trouvé.
+                                        </md-not-found>
+                                    </md-autocomplete>
+                                </md-input-container>
 
-                <md-autocomplete  md-search-text="$ctrl.academicYear" 
-                                 md-selected-item="$ctrl.selectedAcadYr"  
-                                 md-items="acadYrItem in $ctrl.queryAcademicYear($ctrl.academicYear)" 
-                                 md-item-text="acadYrItem.name" 
-                                 md-min-length="0"
-                                 
-                                 md-selected-item-change="$ctrl.selectedYearChange(acadYrItem)"
-                                 md-input-name="academicYear"
-                                 
-                                 required 
-
-                                md-escape-options="clear"
-                                md-require-match=""
-                                md-floating-label="Année académique"
-                                input-aria-describedby="academicYear"                                 
-                                 >
-                    <md-item-template>
-                      <span md-highlight-text="$ctrl.academicYear" md-highlight-flags="^i">{{acadYrItem.name}}</span>
-
-                    </md-item-template>
-                    <md-not-found>
-                      Aucun élément correspondant à "{{$ctrl.academicYear}}" n'a été trouvé.
-
-                    </md-not-found>
-                </md-autocomplete>
- 
-        </div>
-        <div layout-gt-sm='column' class="col-md-6"  >
-                <!-- Display examlis on a table -->
-                                <md-autocomplete  md-search-text="$ctrl.searchClasse" 
-                                 md-selected-item="$ctrl.selectedClasse"  
-                                 md-items="item in $ctrl.query($ctrl.searchClasse)" 
-                                 md-item-text="item.code" 
-                                 md-min-length="0"
-                                 md-no-cache ="true"
-                                 md-selected-item-change="$ctrl.selectedClasseChange(item)"
-                                 md-input-name="classe"
-                                md-escape-options="clear"
-                                md-require-match=""
-                                md-floating-label="Classe"
-                                input-aria-describedby="favoriteStateDescription" 
-                                required
-                                 >
-                    <md-item-template>
-                      <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
-
-                    </md-item-template>
-                    <md-not-found>
-                      Aucun élément correspondant à "{{$ctrl.searchClasse}}" n'a été trouvé.
-
-                    </md-not-found>
-                </md-autocomplete>
-
-  
-            </div>
-        </div>
-        <div layout-gt-sm='row' >
-            <div layout-gt-sm='column'  class="col-md-6" >
-                <md-input-container>
-                    <label>Semestre</label>
-                    <md-select name="semester" ng-model="$ctrl.selectedSem" ng-model-options="{trackBy: '$value.id'}" md-on-open="$ctrl.asignedSemToClasse($ctrl.selectedAcadYr.id,$ctrl.selectedClasse.code); "  ng-change="$ctrl.activateUeSelect()"
-                               md-no-asterisk ng-required ="true" ng-disabled="$ctrl.disabledSelect" >
-
-                        <md-option ng-disabled="true"><em>---Choix du Semestre---</em></md-option>
-                      <md-option ng-repeat="sem in $ctrl.semesters" ng-value="sem"  >
-                        {{sem.name}}
-                      </md-option>
-
-                    </md-select>
-                    <div class="errors" ng-messages="transcriptForm.semester.$error">
-                      <div ng-message="required">Champ obligatoire</div>
+                                <md-input-container class="md-block">
+                                    <label>Classe</label>
+                                    <md-autocomplete md-search-text="$ctrl.searchClasse"
+                                                     md-selected-item="$ctrl.selectedClasse"
+                                                     md-items="item in $ctrl.query($ctrl.searchClasse)"
+                                                     md-item-text="item.code"
+                                                     md-min-length="0"
+                                                     md-no-cache ="true"
+                                                     md-selected-item-change="$ctrl.selectedClasseChange(item)"
+                                                     md-input-name="classe"
+                                                     md-escape-options="clear"
+                                                     md-require-match=""
+                                                     placeholder="Rechercher une classe…"
+                                                     input-aria-describedby="favoriteStateDescription"
+                                                     required>
+                                        <md-item-template>
+                                            <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
+                                        </md-item-template>
+                                        <md-not-found>
+                                            Aucun élément correspondant à "{{$ctrl.searchClasse}}" n'a été trouvé.
+                                        </md-not-found>
+                                    </md-autocomplete>
+                                </md-input-container>
+                            </div>
+                        </div>
                     </div>
-                </md-input-container>
-            </div>
-        <div layout-gt-sm="column" class="col-md-6" >
-                <md-checkbox ng-model="$ctrl.duplicata"   class='md-primary'             
-                    aria-label="Duplicata"
-                    ng-true-value="1"
-                    ng-false-value="0"> 
-                    Duplicata
-                </md-checkbox>
 
-           
-        </div>            
+                    <!-- Step 2 -->
+                    <div class="rl-step">
+                        <span class="rl-num">2</span>
+                        <div>
+                            <div class="rl-step-title">Semestre</div>
+                            <div class="rl-step-desc">Le semestre concerné.</div>
+                            <div class="rl-fields">
+                                <md-input-container class="md-block">
+                                    <label>Semestre</label>
+                                    <md-select name="semester" ng-model="$ctrl.selectedSem" ng-model-options="{trackBy: '$value.id'}" md-on-open="$ctrl.asignedSemToClasse($ctrl.selectedAcadYr.id,$ctrl.selectedClasse.code); " ng-change="$ctrl.activateUeSelect()"
+                                               md-no-asterisk ng-required ="true" ng-disabled="$ctrl.disabledSelect">
+                                        <md-option ng-disabled="true"><em>---Choix du Semestre---</em></md-option>
+                                        <md-option ng-repeat="sem in $ctrl.semesters" ng-value="sem">
+                                            {{sem.name}}
+                                        </md-option>
+                                    </md-select>
+                                    <div class="errors" ng-messages="transcriptForm.semester.$error">
+                                        <div ng-message="required">Champ obligatoire</div>
+                                    </div>
+                                </md-input-container>
+
+                                <div class="rl-check">
+                                    <md-checkbox ng-model="$ctrl.duplicata" class='md-primary'
+                                                 aria-label="Duplicata"
+                                                 ng-true-value="1"
+                                                 ng-false-value="0">
+                                        Duplicata
+                                    </md-checkbox>
+                                    <span class="rl-hint">(réédition d'un document déjà délivré)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="rl-step">
+                        <span class="rl-num">3</span>
+                        <div>
+                            <div class="rl-step-title">Étudiant <span class="rl-hint">(facultatif)</span></div>
+                            <div class="rl-step-desc">Recherche par matricule.</div>
+                            <div class="rl-fields">
+                                <md-input-container class="md-block">
+                                    <label>Matricule de l'étudiant</label>
+                                    <md-autocomplete md-search-text="$ctrl.stdMat"
+                                                     md-selected-item="$ctrl.selectedStd"
+                                                     md-items="std in $ctrl.queryStudent($ctrl.stdMat)"
+                                                     md-item-text="std.matricule"
+                                                     md-min-length="0"
+                                                     md-no-cache ="true"
+                                                     md-selected-item-change="$ctrl.selectedStudentChange(acadYrItem)"
+                                                     md-input-name="student"
+                                                     md-escape-options="clear"
+                                                     md-require-match=""
+                                                     placeholder="Rechercher un matricule…"
+                                                     input-aria-describedby="Student ID">
+                                        <md-item-template>
+                                            <span md-highlight-text="std.matricule" md-highlight-flags="^i">{{std.matricule}}</span>
+                                        </md-item-template>
+                                        <md-not-found>
+                                            Aucun élément correspondant à "{{$ctrl.stdMat}}" n'a été trouvé.
+                                        </md-not-found>
+                                    </md-autocomplete>
+                                </md-input-container>
+
+                                <div class="rl-student">
+                                    <i class="fa fa-user"></i>
+                                    <span>{{$ctrl.selectedStd.nom+" "+$ctrl.selectedStd.prenom}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ Right: summary + actions ============ -->
+                <div class="rl-card rl-side">
+                    <div class="rl-side-head"><i class="fa fa-list-alt"></i><h5>Récapitulatif</h5></div>
+                    <ul class="rl-sum">
+                        <li><span class="k">Année académique</span><span class="v">{{$ctrl.selectedAcadYr.name || '—'}}</span></li>
+                        <li><span class="k">Classe</span><span class="v">{{$ctrl.selectedClasse.code || '—'}}</span></li>
+                        <li><span class="k">Semestre</span><span class="v">{{$ctrl.selectedSem.name || '—'}}</span></li>
+                        <li><span class="k">Étudiant</span><span class="v mat">{{$ctrl.selectedStd.matricule || '—'}}</span></li>
+                        <li><span class="k">Duplicata</span><span class="v">{{$ctrl.duplicata == 1 ? 'Oui' : 'Non'}}</span></li>
+                    </ul>
+                    <div class="rl-actions">
+                        <button class="btn btn-danger"
+                                ng-disabled="transcriptForm.$invalid"
+                                ng-click="$ctrl.printTranscripts($ctrl.selectedClasse.code,$ctrl.selectedSem.id)"><i class="fa fa-download"></i>&nbsp; Télécharger les relevés</button>
+                        <button class="btn btn-default"
+                                ng-disabled="transcriptForm.$invalid||$ctrl.transcriptReferenceGenerationStatus===1"
+                                ng-click="$ctrl.generateTranscriptsReferences()"><i class="fa fa-random"></i>&nbsp; Générer les numéros de référence</button>
+                    </div>
+                </div>
+
+            </form>
         </div>
-           
-         <div layout-gt-sm='row' >
-            <div layout-gt-sm='column'  class="col-md-6" >
-                <md-autocomplete  md-search-text="$ctrl.stdMat" 
-                                md-selected-item="$ctrl.selectedStd"  
-                                md-items="std in $ctrl.queryStudent($ctrl.stdMat)" 
-                                md-item-text="std.matricule" 
-                                md-min-length="0"
-                                md-no-cache ="true"
-                                md-selected-item-change="$ctrl.selectedStudentChange(acadYrItem)"
-                                 md-input-name="student"
-                                md-escape-options="clear"
-                                md-require-match=""
-                                md-floating-label="Matricule de l'étudiant"
-                                input-aria-describedby="Student ID"                                 
-                                 >
-                    <md-item-template>
-                      <span md-highlight-text="std.matricule" md-highlight-flags="^i">{{std.matricule}}</span>
-
-                    </md-item-template>
-                    <md-not-found>
-                      Aucun élément correspondant à "{{$ctrl.stdMat}}" n'a été trouvé.
-
-                    </md-not-found>
-                </md-autocomplete>
-            </div>
-             <div layout-gt-sm='column'  class="col-md-6 text-danger" >
-                 {{$ctrl.selectedStd.nom+" "+$ctrl.selectedStd.prenom}}
-             </div>
-        </div>   
-        <div layout-gt-sm="row">
-            <div layout-gt-sm='column'  class="col-md-6" style="font-size:0.8em; color: #0c2461;" >
-            
-
-                   <button class="btn btn-lg-12 btn-inverse pull-right"  
-                           ng-disabled="transcriptForm.$invalid"
-                           ng-click="$ctrl.printTranscripts($ctrl.selectedClasse.code,$ctrl.selectedSem.id)"><i class="fa fa-download" ></i>&nbsp;Télécharger les relevés de notes</button>                        
-
-        
-
-                
-            </div>            
-            <div layout-gt-sm='column'  class="col-md-6" style="font-size:0.8em; color: #0c2461;" >
-            
-
-                   <button class="btn btn-lg-3  btn-danger "  
-                           ng-disabled="transcriptForm.$invalid||$ctrl.transcriptReferenceGenerationStatus===1"
-                           ng-click="$ctrl.generateTranscriptsReferences()"><i class="fa fa-random" ></i>&nbsp;Générer les numéros de reférence</button>                        
-
-               
-            </div>             
-        </div>    
-   
-
-         
-</md-content>
-     
-            </div>  
-        </div>
-  </div>
-  </form>
+    </div>
+</div>

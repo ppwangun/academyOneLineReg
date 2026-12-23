@@ -33,7 +33,7 @@ function programmingCtrl($timeout,$http,$location,$mdDialog,$scope,uiCalendarCon
     {time:"21:15:00",name:"21h15"},{time:"21:30:00",name:"21h30"},{time:"21:45:00",name:"21h45"},{time:"22:00:00",name:"22h00"},
     {time:"22:15:00",name:"22h15"},{time:"22:30:00",name:"22h30"}, {time:"22:45:00",name:"22h45"}];
     
-    $ctrl.times = [{id:0,time:"07:30:00-09:30:00",name:"7h30-9h30"},{id:1,time:"10:00:00-12:00:00",name:"10h00-12h00"},
+    $ctrl.times = [{id:0,time:"07:45:00-09:45:00",name:"7h45-9h45"},{id:1,time:"10:00:00-12:00:00",name:"10h00-12h00"},
     {id:2,time:"13:00:00-15:00:00",name:"13h00-15h00"},
     {id:3,time:"15:30:00-17:30:00",name:"15h30-17h30"}
     //{id:4,time:"18:00:00-20:00:00",name:"18h00-20h00"},
@@ -401,7 +401,18 @@ $scope.printSchedule = function(ev){
  }
  
  $scope.sendScheduleByMail = function(ev){
-        $mdDialog.show({
+ // Preparing the confirm windows
+      var confirm = $mdDialog.confirm()
+            .title('Vous êtes sur le point de transmettre cet emploi du temps par mail?')
+            .textContent('les destinaataires sont les suivant: ')
+             // .ariaLabel('Lucky day')
+            .targetEvent(ev)
+            .ok('Confirmer')
+            .cancel('Annuler');
+//open de confirm window
+        $mdDialog.show(confirm).then(function() {
+            //in case delete is pressee excute  the delete backend 
+        return $mdDialog.show({
          
           controller: DialogControllerPrintSchedule,
           controllerAs: 'ctrl',
@@ -423,7 +434,13 @@ $scope.printSchedule = function(ev){
           $ctrl.status = 'You said the information was "' + answer + '".';
         }, function() {
           $ctrl.status = 'You cancelled the dialog.';
-        });    
+        }); 
+
+
+            }); 
+         
+     
+   
  }
  
  

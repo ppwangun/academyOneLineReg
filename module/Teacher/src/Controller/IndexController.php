@@ -63,15 +63,17 @@ class IndexController extends AbstractActionController
     private $sessionContainer;
     private $entityManager;
     private $crtAcadYr;
+    private $teachermanager;
     
     /**
      * Constructor.
      */    
-    public function __construct($entityManager,$sessionContainer)
+    public function __construct($entityManager,$sessionContainer,$teacherManager)
     {
 
         $this->sessionContainer = $sessionContainer;
         $this->entityManager = $entityManager;
+        $this->teacherManager = $teacherManager;
         $this->crtAcadYr = $sessionContainer->currentAcadYr;
     }
     public function indexAction()
@@ -2204,7 +2206,10 @@ public function getScheduledCourseAction()
             $classe = $this->params()->fromRoute('classe', -1); 
             $operation = $this->params()->fromRoute('operation', -1);
             
+            $subject ="Emploi de tems de la période alant du ".$fromDate." au ".$toDate;
+            
             $classOfStudy= $this->entityManager->getRepository(ClassOfStudy::class)->find($classe);
+            $dstAddresses = [$this->sessionContainer->userEmail];
            
 
 
@@ -2374,7 +2379,8 @@ public function getScheduledCourseAction()
                         $teacher = $course->getTeacher()
                             ? trim($course->getTeacher()->getCivility() . ' ' . $course->getTeacher()->getName())
                             : '';
-
+                        if(!in_array(trim($course->getTeacher()->getEmail()), array_unique($dstAddresses))) 
+                            $dstAddresses[trim($course->getTeacher()->getId())] = trim($course->getTeacher()->getEmail());
                         $type = (string) $course->getScheduleType();
                         [$bg, $accent, $fg] = $typeColors[strtoupper($type)] ?? $typeColors['default'];
 
@@ -2390,7 +2396,7 @@ public function getScheduledCourseAction()
                 }
                 $html .= '</tbody></table>';
             }
-           
+                 
             $this->entityManager->getConnection()->commit();
             
             if($operation === "printSchedule")
@@ -2404,8 +2410,23 @@ public function getScheduledCourseAction()
             }
             if($operation==="sendScheduleByMail")
             {
-                echo "je suis dedans";
-                exit;
+                $sender = 'widetech237@gmail.com';
+                $password = 'xmlg xtkp wnok fhoo';
+                $host = 'smtp.gmail.com';
+                $port = 587;
+                
+              
+               // $destAddresses = 'wangun2007@gmail.com';
+               
+                $mpdfContent = $html;
+                $this->teacherManager->sendMail($sender,$password,$host,$port,$dstAddresses,$subject,$mpdfContent);
+                
+                $output = new ViewModel([
+                    'html'=>''
+                ]);
+                $output->setTerminal(true);
+                return ;
+                //return $output; 
             }
         }
         catch(Exception $e)

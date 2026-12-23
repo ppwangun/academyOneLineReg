@@ -1,0 +1,162 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane{ z-index: 120000 }
+.md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Compte de l'étudiant (paiements) – design only
+   ============================================================ */
+.ce-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.ce-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.ce-header > div:first-child { flex: 1 1 320px; min-width: 0; }
+.ce-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.ce-back:hover      { color: #1F3A5F; }
+.ce-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.ce-meta            { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; font-size: 12.5px; color: #6B7480; }
+.ce-mat             { font-family: Consolas, monospace; color: #2E5C8A; font-weight: 600; }
+.ce-badge           { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 11.5px; font-weight: 600; }
+.ce-toolbar         { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-left: auto; }
+.ce-toolbar .btn    { border-radius: 6px; }
+.ce-delete          { color: #B42318 !important; border-color: #F0C6C3 !important; }
+.ce-delete:hover    { background: #FDEEEE !important; }
+
+/* Top row: info + KPIs */
+.ce-top             { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 14px; align-items: stretch; }
+
+/* Cards */
+.ce-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.ce-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.ce-card-head h5    { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.ce-card-head .fa-title { color: #1F3A5F; }
+.ce-right           { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.ce-right .btn      { border-radius: 6px; }
+
+/* Info grid */
+.ce-info            { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 6px 16px 12px; }
+.ce-info .item      { padding: 9px 0; border-bottom: 1px dashed #EEF1F5; }
+.ce-info .item:nth-child(odd) { padding-right: 16px; }
+.ce-info .k         { display: block; font-size: 11px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px; }
+.ce-info .v         { display: block; margin-top: 2px; font-size: 13.5px; color: #1F2933; font-weight: 600; }
+
+/* KPI */
+.ce-kpi             { display: flex; flex-direction: column; justify-content: center; padding: 16px; }
+.ce-kpi-top         { display: flex; align-items: center; gap: 10px; }
+.ce-kpi-ico         { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; flex: none; font-size: 15px; }
+.ce-kpi-lbl         { font-size: 11.5px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px; }
+.ce-kpi-val         { margin-top: 12px; font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ce-kpi-val small   { font-size: 12px; font-weight: 600; color: #6B7480; margin-left: 4px; }
+.ce-kpi-sub         { margin-top: 4px; font-size: 12px; color: #6B7480; }
+.ce-kpi.debt .ce-kpi-ico { background: #FDEEEE; color: #B42318; }
+.ce-kpi.debt .ce-kpi-val { color: #B42318; }
+.ce-kpi.paid .ce-kpi-ico { background: #E6F4EC; color: #1E6B42; }
+.ce-kpi.paid .ce-kpi-val { color: #1E6B42; }
+
+/* Payments table */
+.ce-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.ce-table thead th          { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; padding: 9px 12px; border-bottom: 1px solid #E3E7ED; white-space: nowrap; }
+.ce-table tbody td          { padding: 9px 12px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.ce-table tbody tr.row:hover td { background: #F4F8FD; }
+.ce-table .num              { color: #9AA0A6; width: 60px; }
+.ce-table .pid              { font-family: Consolas, monospace; color: #2E5C8A; font-weight: 600; }
+.ce-table .date             { color: #6B7480; }
+.ce-table .r                { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ce-table .amt              { font-weight: 700; color: #1E6B42; }
+.ce-table .act              { width: 60px; text-align: center; }
+.ce-table .act .fa          { color: #C9CED6; }
+.ce-table tr.row:hover .act .fa { color: #B42318; }
+.ce-table tr.total td       { background: #F2F6FB; border-top: 2px solid #D5DBE3; border-bottom: 0; font-weight: 700; color: #1F3A5F; }
+.ce-table tr.total .lbl     { text-align: right; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; }
+.ce-table tr.total .r       { font-size: 14px; }
+
+@media (max-width: 1100px) { .ce-top { grid-template-columns: 1fr 1fr; } .ce-top > .ce-card:first-child { grid-column: 1 / -1; } }
+@media (max-width: 700px)  { .ce-top, .ce-info { grid-template-columns: 1fr; } }
+</style>
+
+<div class="ce-page">
+    <form ng-submit="" name="classForm" novalidate ng-cloak>
+
+        <!-- ============ Header ============ -->
+        <div class="ce-header" ng-init="$ctrl.init()">
+            <div>
+                <a class="ce-back" href="#!/payments"><i class="fa fa-arrow-left"></i> Retour à la gestion des créances</a>
+                <h4>{{$ctrl.student.nom+" "+$ctrl.student.prenom}}</h4>
+                <div class="ce-meta">
+                    <span class="ce-mat">{{$ctrl.student.matricule}}</span>
+                    <span class="ce-badge" ng-if="$ctrl.student.class">{{$ctrl.student.class}}</span>
+                    <span>Compte de l'étudiant</span>
+                </div>
+            </div>
+            <div class="ce-toolbar">
+                <button type="button" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteDegree()" ng-disabled="classForm.$invalid" class="btn btn-default btn-sm ce-delete"><i class="fa fa-trash"></i>&nbsp; Supprimer</button>
+                <button type="button" class="btn btn-danger btn-sm" ng-click="$ctrl.updateClasse()" ng-show="$ctrl.isUpdate" ng-disabled="classForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</button>
+                <button type="button" ng-click="$ctrl.addClasse()" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="classForm.$invalid"><i class="fa fa-save"></i>&nbsp; Enregistrer</button>
+            </div>
+        </div>
+
+        <!-- ============ Info + KPIs ============ -->
+        <div class="ce-top">
+            <div class="ce-card">
+                <div class="ce-card-head"><i class="fa fa-user fa-title"></i><h5>Étudiant</h5></div>
+                <div class="ce-info">
+                    <div class="item"><span class="k">Matricule</span><span class="v ce-mat">{{$ctrl.student.matricule}}</span></div>
+                    <div class="item"><span class="k">Nom et prénom</span><span class="v">{{$ctrl.student.nom+" "+$ctrl.student.prenom}}</span></div>
+                    <div class="item"><span class="k">Faculté</span><span class="v">{{$ctrl.student.facultyName}}</span></div>
+                    <div class="item"><span class="k">Filière</span><span class="v">{{$ctrl.student.filiereName}}</span></div>
+                    <div class="item"><span class="k">Parcours académique</span><span class="v">{{$ctrl.student.degreeName}}</span></div>
+                    <div class="item"><span class="k">Classe</span><span class="v">{{$ctrl.student.class}}</span></div>
+                </div>
+            </div>
+
+            <div class="ce-card ce-kpi debt">
+                <div class="ce-kpi-top"><span class="ce-kpi-ico"><i class="fa fa-history"></i></span><span class="ce-kpi-lbl">Dette année antérieure</span></div>
+                <div class="ce-kpi-val">{{$ctrl.student.feesDebt}}<small>FCFA</small></div>
+                <div class="ce-kpi-sub">Reportée de l'année précédente</div>
+            </div>
+
+            <div class="ce-card ce-kpi paid">
+                <div class="ce-kpi-top"><span class="ce-kpi-ico"><i class="fa fa-check"></i></span><span class="ce-kpi-lbl">Total des paiements</span></div>
+                <div class="ce-kpi-val">{{($ctrl.totalPayments | currency:'':0).split(',').join(' ')}}<small>FCFA</small></div>
+                <div class="ce-kpi-sub">{{$ctrl.payments.length || 0}} paiement(s)</div>
+            </div>
+        </div>
+    </form>
+
+    <!-- ============ Payment history ============ -->
+    <div class="ce-card">
+        <div class="ce-card-head">
+            <i class="fa fa-list-alt fa-title"></i><h5>Historique des paiements</h5>
+            <div class="ce-right">
+                <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.downloadStudentJournal()">
+                    <i class="fa fa-line-chart"></i>&nbsp; Journal de l'étudiant
+                </button>
+            </div>
+        </div>
+        <table class="ce-table">
+            <thead>
+            <tr>
+                <th>N°</th>
+                <th>ID de paiement</th>
+                <th>Date de la transaction</th>
+                <th class="r">Montant (FCFA)</th>
+                <th class="act"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr class="row" ng-repeat="pmt in $ctrl.payments">
+                <td class="num" ng-bind="pmt.num"></td>
+                <td class="pid" ng-bind="pmt.mobilePaymentId"></td>
+                <td class="date" ng-bind="$ctrl.formatDate(pmt.dateTransaction) | date:'dd/MM/yyyy H:m:s'"></td>
+                <td class="r amt" ng-bind="(pmt.amount | currency:'':0).split(',').join(' ')"></td>
+                <td class="act"><i class="fa fa-trash"></i></td>
+            </tr>
+            <tr class="total">
+                <td colspan="3" class="lbl">Total</td>
+                <td class="r">{{($ctrl.totalPayments | currency:'':0).split(',').join(' ')}}</td>
+                <td></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

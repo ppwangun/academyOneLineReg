@@ -1,70 +1,130 @@
-
 <link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
-<link rel="stylesheel" type="text/css" href="css/buttons.datables.min.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
 <style>
-  /*.table th{
-  background-color:#337ab7;
- // color:white;
-  text-align:left;
-  vertical-align:center;
-}*/
-  
+/* ============================================================
+   Liste des grades d'enseignants – same look as the teacher pages
+   ============================================================ */
+.lg-page          { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.lg-page, .lg-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+/* Header: title centred, button on the right */
+.lg-header        { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 10px; margin-bottom: 14px; }
+.lg-header h4     { grid-column: 2; margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; text-align: center; }
+.lg-header small  { display: block; color: #6B7480; font-weight: normal; font-size: 12.5px; margin-top: 3px; }
+.lg-header .btn   { grid-column: 3; justify-self: end; border-radius: 6px; white-space: nowrap; }
+@media (max-width: 992px) { .lg-header { grid-template-columns: 1fr; } .lg-header h4, .lg-header .btn { grid-column: 1; justify-self: center; } }
 
+.lg-card          { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.lg-card-head     { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #EEF1F5; }
+.lg-card-head h5  { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; }
+.lg-hint          { font-size: 12px; color: #9AA0A6; }
+.lg-card-body     { padding: 8px 14px 14px; }
+
+/* ---------- DataTables controls ---------- */
+.lg-card .dataTables_wrapper::after { content: ""; display: block; clear: both; }
+
+/* "Afficher _MENU_ éléments" */
+.lg-card .dataTables_length        { float: left; margin: 0 12px 10px 0; }
+.lg-card .dataTables_length label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #6B7480; font-weight: 400; }
+.lg-card .dataTables_length select { height: 32px; min-width: 70px; margin: 0 !important; padding: 0 28px 0 10px; box-sizing: border-box;
+                                     border: 1px solid #D3DDEA; border-radius: 6px; font-size: 12.5px; color: #1F3A5F; outline: 0; cursor: pointer; box-shadow: none;
+                                     -webkit-appearance: none; -moz-appearance: none; appearance: none;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.lg-card .dataTables_length select:hover,
+.lg-card .dataTables_length select:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+
+/* Copier / Imprimer buttons */
+.lg-card .dt-buttons               { float: left; display: inline-flex; gap: 8px; margin: 0 0 10px; }
+.lg-card .dt-buttons .dt-button,
+.lg-card .dt-buttons .btn          { display: inline-flex; align-items: center; gap: 7px; height: 32px; margin: 0 !important; padding: 0 14px !important;
+                                     background: #FFFFFF !important; background-image: none !important; border: 1px solid #D3DDEA !important;
+                                     border-radius: 6px !important; color: #1F3A5F !important; font-size: 12.5px; font-weight: 400; line-height: 1;
+                                     box-shadow: none !important; text-shadow: none; cursor: pointer; }
+.lg-card .dt-buttons .dt-button:hover,
+.lg-card .dt-buttons .btn:hover    { background: #E8EEF6 !important; border-color: #1F3A5F !important; color: #1F3A5F !important; }
+.lg-card .dt-buttons .buttons-copy::before  { content: "\f0c5"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.lg-card .dt-buttons .buttons-print::before { content: "\f02f"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.lg-card .dt-buttons .buttons-excel::before { content: "\f1c3"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+
+/* Search box with a magnifier icon */
+.lg-card .dataTables_filter        { float: right; margin: 0 0 10px; }
+.lg-card .dataTables_filter label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #6B7480; font-weight: 400; }
+.lg-card .dataTables_filter input  { width: 260px; height: 32px; margin: 0 !important; padding: 4px 10px 4px 32px; box-sizing: border-box; box-shadow: none;
+                                     border: 1px solid #D3DDEA; border-radius: 6px; font-size: 12.5px; color: #1F2933; outline: 0;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+.lg-card .dataTables_filter input:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+
+/* Info + pagination */
+.lg-card .dataTables_info          { float: left; padding-top: 14px !important; color: #6B7480; font-size: 12px; }
+.lg-card .dataTables_paginate      { float: right; padding-top: 8px; }
+.lg-card .pagination               { margin: 0; }
+.lg-card .pagination > li > a,
+.lg-card .pagination > li > span   { min-width: 32px; height: 32px; line-height: 30px; padding: 0 10px; margin-left: 4px; text-align: center;
+                                     border: 1px solid #D3DDEA; border-radius: 6px !important; color: #1F3A5F; font-size: 12.5px; background: #FFFFFF; }
+.lg-card .pagination > li > a:hover { background: #E8EEF6; border-color: #1F3A5F; color: #1F3A5F; }
+.lg-card .pagination > .active > a,
+.lg-card .pagination > .active > a:hover { background: #1F3A5F !important; border-color: #1F3A5F !important; color: #FFFFFF !important; }
+.lg-card .pagination > .disabled > a { color: #B5BDC8; background: #FFFFFF; }
+
+
+/* Table */
+.lg-table                 { width: 100% !important; font-size: 13px; border-collapse: collapse !important; margin: 8px 0 !important; }
+/* Light navy header, normal case, not bold (overrides the capitals of udm-theme.css) */
+.lg-table thead th        { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important;
+                            text-transform: none !important; letter-spacing: 0;
+                            border: 0 !important; border-bottom: 1px solid #D3DDEA !important; padding: 9px 10px !important; white-space: nowrap; }
+.lg-table tbody td        { border: 0 !important; border-top: 1px solid #EEF1F5 !important; padding: 9px 10px !important; vertical-align: middle !important; color: #1F2933; }
+.lg-table tbody tr        { cursor: pointer; }
+.lg-table tbody tr:hover td { background: #F4F6F8; }
+.lg-num                   { color: #9AA0A6; width: 36px; text-align: right; }
+.lg-name                  { font-weight: 400; color: #1F3A5F; }   /* colour instead of bold */
+.lg-code                  { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #FBEDED; color: #8B1A1A;
+                            font-family: Consolas, Menlo, monospace; font-size: 12px; font-weight: 400; }   /* colour instead of bold */
+.lg-table .lg-amount      { text-align: right; white-space: nowrap; font-weight: 400; color: #1E6B42; }   /* colour instead of bold */
+.lg-currency              { font-weight: normal; color: #6B7480; font-size: 11.5px; margin-left: 3px; }
+.lg-empty                 { color: #B0B7C3; font-weight: normal; }
 </style>
-<div class="row" ng-init="$ctrl.init()">
-                <div class="col-lg-12">
-                    <h4 class="page-header">Liste des grades d'enseignants</h4>
-                </div>
-                <!-- /.col-lg-12 -->
-            </div>
-            <!-- /.row -->
-            <div class="row">
-                <div class="col-lg-12">
-                    <!-- Panneau des boutton -->
-                    <div class="panel panel-default small">
-                        <div class="panel-heading" style="margin-bottom: 15px;">
 
-                            <a href="#!/newAcademicRank" class="btn btn-danger" id='newacadyr'>Créer</a>
-                        </div>
-                        
-                  <!--class="table table-striped table-bordered table-hover table-condensed datatable"-->
-                            <table  datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table table-striped table-bordered table-hover table-condensed datatable">
-                                
-                                <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th style="width:20%">Intitulé du grade</th>
-                                        <th style="width:10%">Code</th>
-                                        <th style="width:40%"> Mntant</th>
-                                        
-                                        <!--<th style="width:10%"></th>-->
-                                    </tr>
-                                </thead>
-                                <tbody>
-    
-                                    <tr ng-repeat="grd in grades" style="cursor: hand;cursor: pointer;" ng-dblclick="redirectBareme(grd.id)">
-                                       <td >{{1+$index}}</td> 
-                                      <td ng-bind="grd.name"></td>
-                                      <td ng-bind="grd.code"></td>
-                                       <td ng-bind='grd.paymentRate'></td>
-                                      
-                                      
-                              
-                                   <!--   <td>
-                                          <div class="btn-group">
-                                          <a href="#!/updatedegree/{{degree.id}}" class="btn btn-default btn"><i class="fa fa-edit"></i></a>
-                                          <button  type="button" ng-click="$ctrl.deleteDegree(degree);" class="btn btn-default btn" ><i class="fa fa-trash-o"></i></button></td></span>
-                                      </div>
-                                      </td>-->
-                                    </tr>
+<div class="lg-page" ng-init="$ctrl.init()">
 
-                                </tbody>
-                            </table>
+    <!-- Title + action -->
+    <div class="lg-header">
+        <h4>Grades d'enseignants <small>{{grades.length || 0}} grades</small></h4>
+        <a href="#!/newAcademicRank" class="btn btn-danger btn-sm" id="newacadyr">
+            <i class="fa fa-plus"></i>&nbsp; Nouveau grade
+        </a>
+    </div>
 
-                    </div>
-                    <!-- /.panel -->
-                </div>
-                <!-- /.col-lg-12 -->
-            </div>
-
-            
+    <div class="lg-card">
+        <div class="lg-card-head">
+            <h5>Grades et barèmes</h5>
+            <span class="lg-hint"><i class="fa fa-info-circle"></i> Double-cliquez sur un grade pour modifier son barème</span>
+        </div>
+        <div class="lg-card-body">
+            <table datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs" class="table lg-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Intitulé du grade</th>
+                    <th>Code</th>
+                    <th style="text-align: right;">Montant</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="grd in grades" ng-dblclick="redirectBareme(grd.id)">
+                    <td class="lg-num">{{$index + 1}}</td>
+                    <td class="lg-name">{{grd.name}}</td>
+                    <td><span class="lg-code" ng-if="grd.code">{{grd.code}}</span><span class="lg-empty" ng-if="!grd.code">—</span></td>
+                    <td class="lg-amount">
+                        <span ng-if="grd.paymentRate !== null && grd.paymentRate !== undefined && grd.paymentRate !== ''">
+                            {{grd.paymentRate | number:0}}<span class="lg-currency">FCFA</span>
+                        </span>
+                        <span class="lg-empty" ng-if="grd.paymentRate === null || grd.paymentRate === undefined || grd.paymentRate === ''">Non défini</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

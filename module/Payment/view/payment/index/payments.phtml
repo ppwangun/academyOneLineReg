@@ -1,72 +1,198 @@
-
 <link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
-<link rel="stylesheel" type="text/css" href="css/buttons.datables.min.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datables.min.css">
+
 <style>
-  /*.table th{
-  background-color:#337ab7;
- // color:white;
-  text-align:left;
-  vertical-align:center;
-}*/
-  
+/* ============================================================
+   Gestion des créances – design only
+   ============================================================ */
+.cr-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.cr-page, .cr-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
+/* Header */
+/* Header: centred title, actions on the right */
+.cr-header          { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }   /* title on its own row, buttons on the row below */
+.cr-header > span:first-child { display: none; }
+.cr-title           { text-align: center; }
+.cr-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.cr-header small    { display: block; color: #4A5A70; font-size: 13px; font-weight: 400; margin-top: 3px; }
+.cr-toolbar         { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; padding-top: 12px; border-top: 1px solid #E3E7ED; }
+.cr-toolbar .btn    { border-radius: 6px; white-space: nowrap; }
+@media (max-width: 900px) { .cr-toolbar { justify-content: center; } }
+.cr-sep             { width: 1px; height: 24px; background: #D5DBE3; margin: 0 2px; }
+
+/* ---------- Dashboard ---------- */
+.cr-dash            { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.cr-kpi             { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,24,40,.04); min-width: 0; }
+.cr-kpi-top         { display: flex; align-items: center; gap: 10px; }
+.cr-kpi-ico         { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; flex: none; font-size: 15px; }
+.cr-kpi-lbl         { font-size: 13px; font-weight: 400; color: #4A5A70; }
+.cr-kpi-val         { margin-top: 10px; font-size: 24px; font-weight: 400; color: #1F3A5F; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-kpi-val small   { font-size: 12px; font-weight: 400; color: #6B7480; margin-left: 4px; }
+.cr-kpi-sub         { margin-top: 4px; font-size: 12px; color: #6B7480; }
+.cr-kpi.debt .cr-kpi-ico { background: #FBF1DC; color: #8A5A00; }
+.cr-kpi.dot  .cr-kpi-ico { background: #E8EEF6; color: #1F3A5F; }
+.cr-kpi.paid .cr-kpi-val { color: #1E6B42; }
+.cr-kpi.paid .cr-kpi-ico { background: #E6F4EC; color: #1E6B42; }
+.cr-kpi.bal  .cr-kpi-ico { background: #FDEEEE; color: #B42318; }
+.cr-kpi.bal.due     { border-color: #F5C2BE; background: #FFF8F7; }
+.cr-kpi.bal.due .cr-kpi-val { color: #B42318; }
+.cr-kpi.bal.ok  .cr-kpi-val { color: #1E6B42; }
+.cr-track           { height: 5px; background: #F1F4F8; border-radius: 0 4px 4px 0; margin-top: 10px; overflow: hidden; }
+.cr-track i         { display: block; height: 100%; background: #1E6B42; border-radius: 0 4px 4px 0; }
+@media (max-width: 1100px) { .cr-dash { grid-template-columns: repeat(2, 1fr); } }
+
+/* Card */
+.cr-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.cr-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.cr-card-head h5    { margin: 0 24px 0 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.cr-card-head .fa-title { color: #1F3A5F; }
+.cr-legend          { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #6B7480; }
+.cr-legend i        { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.cr-count           { margin-left: auto; font-size: 12px; color: #6B7480; }
+.cr-body            { padding: 12px 16px 16px; }
+.cr-hint            { font-size: 12px; color: #6B7480; margin-bottom: 8px; }
+.cr-hint .fa        { color: #2E5C8A; }
+
+/* Table */
+.cr-table                       { width: 100% !important; font-size: 12.5px; border-collapse: collapse; table-layout: fixed; }
+.cr-table thead th              { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important; letter-spacing: 0;
+                                  padding: 9px 8px !important; border: 0 !important; border-bottom: 1px solid #D3DDEA !important; white-space: nowrap; }
+.cr-table tbody td              { padding: 8px !important; border-top: 0 !important; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.cr-table tbody tr              { cursor: pointer; }
+.cr-table tbody tr:hover td     { background: #F4F6F8; }
+.cr-table .r                    { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cr-mat                         { font-family: Consolas, monospace; color: #8B1A1A !important; font-weight: 400; }   /* colour instead of bold */
+.cr-name                        { color: #1F3A5F !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-class                       { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 11.5px; font-weight: 400; }
+.cr-debt                        { color: #8A5A00 !important; }
+.cr-paid                        { color: #1E6B42 !important; font-weight: 400; }
+.cr-bal                         { font-weight: 400; color: #1F3A5F !important; background: #F7F9FA; }
+.cr-bal.due                     { color: #B42318 !important; background: #FFF6F5; }
+.cr-bal.ok                      { color: #1E6B42 !important; background: #F3FAF6; }
+
+/* ---------- DataTables controls ---------- */
+.cr-body .dataTables_wrapper::after { content: ""; display: block; clear: both; }
+.cr-body .dataTables_length        { float: left; margin: 0 12px 10px 0; }
+.cr-body .dataTables_length label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #4A5A70; font-weight: 400; }
+.cr-body .dataTables_length select { height: 32px; min-width: 70px; margin: 0 !important; padding: 0 28px 0 10px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; font-weight: 400; color: #1F3A5F; outline: 0; cursor: pointer;
+                                     -webkit-appearance: none; -moz-appearance: none; appearance: none;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.cr-body .dataTables_length select:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.cr-body .dt-buttons               { float: left; display: inline-flex; gap: 8px; margin: 0 0 10px; }
+.cr-body .dt-buttons .dt-button,
+.cr-body .dt-buttons .btn          { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 !important; padding: 0 14px !important;
+                                     background: #FFFFFF !important; background-image: none !important; border: 1px solid #D5DBE3 !important;
+                                     border-radius: 6px !important; color: #1F3A5F !important; font-size: 12.5px; font-weight: 400; line-height: 1;
+                                     box-shadow: none !important; text-shadow: none; cursor: pointer; }
+.cr-body .dt-buttons .dt-button:hover,
+.cr-body .dt-buttons .btn:hover    { background: #E8EEF6 !important; border-color: #1F3A5F !important; color: #1F3A5F !important; }
+.cr-body .dt-buttons .buttons-copy::before  { content: "\f0c5"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.cr-body .dt-buttons .buttons-print::before { content: "\f02f"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.cr-body .dt-buttons .buttons-excel::before { content: "\f1c3"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.cr-body .dataTables_filter        { float: right; margin: 0 0 10px; }
+.cr-body .dataTables_filter label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #4A5A70; font-weight: 400; }
+.cr-body .dataTables_filter input  { width: 260px; height: 32px; margin: 0 !important; padding: 4px 10px 4px 32px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; color: #1F2933; outline: 0;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+.cr-body .dataTables_filter input:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.cr-body .dataTables_info          { float: left; padding-top: 14px !important; font-size: 12px; color: #6B7480; }
+.cr-body .dataTables_paginate      { float: right; padding-top: 8px; }
+.cr-body .pagination               { margin: 0; }
+.cr-body .pagination > li > a,
+.cr-body .pagination > li > span   { min-width: 32px; height: 32px; line-height: 30px; padding: 0 10px; margin-left: 4px; text-align: center;
+                                     border: 1px solid #D5DBE3; border-radius: 6px !important; color: #1F3A5F; font-size: 12.5px; }
+.cr-body .pagination > li > a:hover { background: #E8EEF6; border-color: #1F3A5F; color: #1F3A5F; }
+.cr-body .pagination > .active > a,
+.cr-body .pagination > .active > a:hover { background: #1F3A5F; border-color: #1F3A5F; color: #FFFFFF; }
+.cr-body .pagination > .disabled > a { color: #B0B8C4; background: #FFFFFF; border-color: #E3E7ED; }
 </style>
-<div class="row" ng-init="$ctrl.init() ">
-                <div class="col-lg-12">
-                    <h4 class="page-header">Gestion des créances</h4>
-                </div>
-                <!-- /.col-lg-12 -->
+
+<div class="cr-page" ng-init="$ctrl.init() ">
+
+    <!-- ============ Header ============ -->
+    <div class="cr-header">
+        <span></span>
+        <div class="cr-title">
+            <h4>Gestion des créances</h4>
+            <small>Dettes, dotations, règlements et soldes des étudiants. Double-cliquez sur une ligne pour ouvrir le détail.</small>
+        </div>
+
+        <div class="cr-toolbar" ng-show="<?=($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())])==1)||($this->access('manage.payment', null)==1)?true:false?>">
+            <button ng-click="$ctrl.loadStdFees()" class="btn btn-default btn-sm" id='newacadyr'><i class="fa fa-upload"></i>&nbsp; Importer les dotations</button>
+            <button ng-click="$ctrl.loadStdPayments()" class="btn btn-default btn-sm" id='newacadyr'><i class="fa fa-upload"></i>&nbsp; Importer les règlements</button>
+            <button ng-click="$ctrl.addStdToSubject()" class="btn btn-default btn-sm" id='newacadyr'><i class="fa fa-refresh"></i>&nbsp; Mise à jour des règlements</button>
+            <span class="cr-sep"></span>
+            <button ng-click="$ctrl.importBalance()" class="btn btn-primary btn-sm" id='newacadyr'><i class="fa fa-file-excel-o"></i>&nbsp; Importer la balance</button>
+        </div>
+    </div>
+
+    <!-- ============ Dashboard (totals come from $ctrl.totals, see controller) ============ -->
+    <div class="cr-dash" ng-if="$ctrl.payments.length">
+        <div class="cr-kpi debt">
+            <div class="cr-kpi-top"><span class="cr-kpi-ico"><i class="fa fa-history"></i></span><span class="cr-kpi-lbl">Dette</span></div>
+            <div class="cr-kpi-val">{{(($ctrl.totals.debt || 0) | number:0).split(',').join(' ')}}<small>FCFA</small></div>
+            <div class="cr-kpi-sub">Reports des années précédentes</div>
+        </div>
+        <div class="cr-kpi dot">
+            <div class="cr-kpi-top"><span class="cr-kpi-ico"><i class="fa fa-file-text-o"></i></span><span class="cr-kpi-lbl">Dotation</span></div>
+            <div class="cr-kpi-val">{{(($ctrl.totals.dotation || 0) | number:0).split(',').join(' ')}}<small>FCFA</small></div>
+            <div class="cr-kpi-sub">Frais attendus cette année</div>
+        </div>
+        <div class="cr-kpi paid">
+            <div class="cr-kpi-top"><span class="cr-kpi-ico"><i class="fa fa-check"></i></span><span class="cr-kpi-lbl">Montant payé</span></div>
+            <div class="cr-kpi-val">{{(($ctrl.totals.paid || 0) | number:0).split(',').join(' ')}}<small>FCFA</small></div>
+            <div class="cr-kpi-sub" ng-if="($ctrl.totals.debt || 0) + ($ctrl.totals.dotation || 0) > 0">
+                {{($ctrl.totals.paid || 0) / (($ctrl.totals.debt || 0) + ($ctrl.totals.dotation || 0)) * 100 | number:1}} % de la dette + dotation
             </div>
-            <!-- /.row -->
-            <div class="row">
-                <div class="col-lg-12">
-                    <!-- Panneau des boutton -->
-                    <div class="panel panel-default small">
-                        <div class="panel-heading" style="margin-bottom: 15px;">
-
-                            
-                            <div ng-show="<?=($this->access('global.system.admin', ['user'=>$this->currentuser($this->identity())])==1)||($this->access('manage.payment', null)==1)?true:false?>">
-                            <button  ng-click="$ctrl.importBalance()" class="btn btn-primary" id='newacadyr'><i class="fa fa-file"></i>&nbsp;Importer la balance</button>
-                            <!--<button  ng-click="$ctrl.loadStdDotation()" class="btn btn-primary" id='newacadyr'><i class="fa fa-file"></i>&nbsp;Dotation</button>-->
-                            <button  ng-click="$ctrl.loadStdFees()" class="btn btn-default " id='newacadyr'><i class="fa fa-money"></i>&nbsp;Importer les dotations</button>
-                            <button  ng-click="$ctrl.addStdToSubject()" class="btn btn-default " id='newacadyr'><i class="fa fa-money"></i>&nbsp;Mise à Jour des règlements</button>
-                            <button  ng-click="$ctrl.loadStdPayments()" class="btn btn-default " id='newacadyr'><i class="fa fa-money"></i>&nbsp;Importer les règlements</button>
-                            </div>
-                            
-                        </div>
-                        
-                  <!--class="table table-striped table-bordered table-hover table-condensed datatable"-->
-                            <table  datatable="ng" dt-options="$ctrl.dtOptions"  dt-column-defs="$ctrl.dtColumnDefs"  class="row-border hover table table-striped table-hover table-condensed datatable" style="table-layout: fixed">
-                                <thead>
-                                    <tr class="highlight">
-                                        <th style="width: 8%" >Mat</th>
-                                        <th>Nom & Prénom</th>
-                                        
-                                        <th style="width: 8%">Classe</th>
-                                        <th style="width: 10%">Dette</th>
-                                        <th style="width: 10%">Dotation</th>
-                                        <th style="width: 10%">Montant Payé</th>
-                                        <th style="width: 10%">Solde</th>
-                                   </tr>
-                                </thead>
-                                <tbody>
-                                    <tr ng-repeat="pmt in $ctrl.payments " ng-dblclick="$ctrl.redirect(pmt.id)"  style="cursor: pointer;" >
-                                      <td ng-bind="pmt.matricule"></td>
-                                      <td ng-bind="pmt.nom"></td>
-                                      
-                                      <td ng-bind="pmt.class"></td>
-                                      <td ng-bind="pmt.feesDebt"></td>
-                                      <td ng-bind="pmt.feesDotation | currency :'':0"></td>
-                                      <td ng-bind="pmt.feesPaid | currency :'':0"></td>
-                                      <td ng-bind="pmt.feesBalance | currency :'':0"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-
-                    </div>
-                    <!-- /.panel -->
-                </div>
-                <!-- /.col-lg-12 -->
+            <div class="cr-track" ng-if="($ctrl.totals.debt || 0) + ($ctrl.totals.dotation || 0) > 0">
+                <i ng-style="{width: (($ctrl.totals.paid || 0) / (($ctrl.totals.debt || 0) + ($ctrl.totals.dotation || 0)) * 100 > 100 ? 100 : ($ctrl.totals.paid || 0) / (($ctrl.totals.debt || 0) + ($ctrl.totals.dotation || 0)) * 100) + '%'}"></i>
             </div>
+        </div>
+        <div class="cr-kpi bal" ng-class="{due: ($ctrl.totals.balance || 0) > 0, ok: ($ctrl.totals.balance || 0) <= 0}">
+            <div class="cr-kpi-top"><span class="cr-kpi-ico"><i class="fa fa-exclamation-circle"></i></span><span class="cr-kpi-lbl">Solde</span></div>
+            <div class="cr-kpi-val">{{(($ctrl.totals.balance || 0) | number:0).split(',').join(' ')}}<small>FCFA</small></div>
+            <div class="cr-kpi-sub">{{$ctrl.totals.nbDue || 0}} étudiant(s) avec un solde dû</div>
+        </div>
+    </div>
 
-            
+    <!-- ============ List ============ -->
+    <div class="cr-card">
+        <div class="cr-card-head">
+            <i class="fa fa-money fa-title"></i><h5>Créances des étudiants</h5>
+            <div class="cr-legend">
+                <span><i style="background: #B42318;"></i>Solde dû</span>
+                <span><i style="background: #1E6B42;"></i>Soldé</span>
+            </div>
+            <span class="cr-count" ng-if="$ctrl.payments.length">{{$ctrl.payments.length}} étudiant(s) · montants en FCFA</span>
+        </div>
+
+        <div class="cr-body">
+            <table datatable="ng" dt-options="$ctrl.dtOptions" dt-column-defs="$ctrl.dtColumnDefs" class="table cr-table">
+                <thead>
+                <tr>
+                    <th style="width: 11%;">Matricule</th>
+                    <th>Nom et prénom</th>
+                    <th style="width: 9%;">Classe</th>
+                    <th style="width: 12%;" class="r">Dette</th>
+                    <th style="width: 12%;" class="r">Dotation</th>
+                    <th style="width: 12%;" class="r">Montant payé</th>
+                    <th style="width: 12%;" class="r">Solde</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="pmt in $ctrl.payments " ng-dblclick="$ctrl.redirect(pmt.id)">
+                    <td class="cr-mat" ng-bind="pmt.matricule"></td>
+                    <td class="cr-name" title="{{pmt.nom}}" ng-bind="pmt.nom"></td>
+                    <td><span class="cr-class" ng-bind="pmt.class"></span></td>
+                    <td class="r cr-debt" ng-bind="(pmt.feesDebt | number:0).split(',').join(' ')"></td>
+                    <td class="r" ng-bind="(pmt.feesDotation | currency :'':0).split(',').join(' ')"></td>
+                    <td class="r cr-paid" ng-bind="(pmt.feesPaid | currency :'':0).split(',').join(' ')"></td>
+                    <td class="r cr-bal" ng-class="{due: pmt.feesBalance > 0, ok: pmt.feesBalance <= 0}" ng-bind="(pmt.feesBalance | currency :'':0).split(',').join(' ')"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

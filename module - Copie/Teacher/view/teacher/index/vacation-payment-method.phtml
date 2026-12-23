@@ -1,0 +1,230 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Méthode de règlement des vacations – same look as the teacher pages
+   ============================================================ */
+.mr-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+.mr-header          { margin-bottom: 18px; }
+.mr-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.mr-back:hover      { color: #1F3A5F; }
+.mr-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.mr-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 2px; }
+
+.mr-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 12px; }
+.mr-card-head       { display: flex; align-items: center; gap: 12px 16px; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; flex-wrap: wrap; min-height: 56px; }
+.mr-card-head h5    { margin: 0 24px 0 0; line-height: 1.4; white-space: nowrap; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.mr-card-head .fa   { color: #1F3A5F; }
+.mr-card-body       { padding: 16px 16px 4px; }
+.mr-card-body [layout-gt-sm="row"] > md-input-container + md-input-container { margin-left: 16px; }
+
+/* Scope switch (par formation / par cycle) */
+.mr-scope           { display: inline-flex; flex-shrink: 0; margin-left: auto; border: 1px solid #DCE2EA; border-radius: 8px; overflow: hidden; }
+.mr-scope button    { border: 0; background: #FFFFFF; color: #4A5A70; padding: 7px 16px; font-size: 12.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.mr-scope button + button { border-left: 1px solid #DCE2EA; }
+.mr-scope button.active   { background: #1F3A5F; color: #FFFFFF; cursor: default; opacity: 1; }
+.mr-scope button:not(.active):hover { background: #F4F8FD; color: #1F3A5F; }
+
+.mr-step            { font-size: 11px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px;
+                      margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dashed #E3E7ED; }
+.mr-step:first-child { margin-top: 4px; }
+/* Floating labels sit ~20px above the field: leave room so they never cover the step title */
+.mr-card-body md-input-container { margin-top: 26px; margin-bottom: 8px; }
+.mr-card-body md-input-container md-autocomplete { margin-top: 4px; }
+.mr-help            { margin-top: 4px !important; }
+.mr-help            { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; margin: 4px 0 12px; border-radius: 6px;
+                      background: #EEF3F9; color: #1F3A5F; font-size: 12.5px; }
+.mr-suffix          { position: absolute; right: 2px; bottom: 26px; font-size: 12px; color: #6B7480; }
+
+.mr-actions         { display: flex; justify-content: flex-end; gap: 12px; padding: 14px 16px; margin-top: 8px; border-top: 1px solid #EEF1F5;
+                      background: #FBFCFE; border-radius: 0 0 8px 8px; }
+.mr-actions .btn    { border-radius: 6px; }
+
+</style>
+
+<div class="mr-page" ng-cloak ng-init="initVacationPaymentMethod();">
+
+    <!-- ============ Header ============ -->
+    <div class="mr-header">
+        <a class="mr-back" href="#!/teacher-list"><i class="fa fa-arrow-left"></i> Retour à la liste des enseignants</a>
+        <h4>Méthode de règlement des frais de vacation</h4>
+        <small>Définissez comment les heures de vacation sont facturées, par formation ou par cycle de formation.</small>
+    </div>
+
+    <!-- ============ Configuration ============ -->
+    <div class="mr-card">
+        <div class="mr-card-head">
+            <i class="fa fa-cogs"></i><h5>Paramétrage</h5>
+            <div class="mr-scope" role="group" aria-label="Appliquer par">
+                <button type="button" ng-class="{active: !$ctrl.applyByTrainingType}"
+                        ng-disabled="!$ctrl.applyByTrainingType" ng-click="$ctrl.applyByTrainingType = 0; $ctrl.switchCriteria()">
+                    <i class="fa fa-book"></i>&nbsp; Par formation
+                </button>
+                <button type="button" ng-class="{active: $ctrl.applyByTrainingType}"
+                        ng-disabled="$ctrl.applyByTrainingType" ng-click="$ctrl.applyByTrainingType = 1; $ctrl.switchCriteria()">
+                    <i class="fa fa-sitemap"></i>&nbsp; Par cycle de formation
+                </button>
+            </div>
+        </div>
+
+        <!-- ---------- By training ---------- -->
+        <form name="paymentMethodForm" novalidate ng-hide="$ctrl.applyByTrainingType" class="md-inline-form">
+            <div class="mr-card-body">
+                <div class="mr-step">1. Formation concernée</div>
+                <div layout-gt-sm="row">
+                    <md-input-container class="md-block" flex-gt-sm="60">
+                        <label>Formation</label>
+                        <md-autocomplete md-search-text="$ctrl.searchTeacher"
+                                         md-selected-item="$ctrl.selectedTraining"
+                                         md-items="item in $ctrl.queryTraining($ctrl.searchTeacher)"
+                                         md-item-text="item.name"
+                                         md-min-length="0"
+                                         md-input-name="trainingName"
+                                         md-no-asterisk
+                                         placeholder="Rechercher une formation…"
+                                         required>
+                            <md-item-template>
+                                <span md-highlight-text="$ctrl.searchTeacher" md-highlight-flags="^i">{{item.name}}</span>
+                            </md-item-template>
+                            <md-not-found>Aucune formation ne correspond à « {{$ctrl.searchTeacher}} ».</md-not-found>
+                        </md-autocomplete>
+                        <div ng-messages="paymentMethodForm.trainingName.$error">
+                            <div ng-message="required">Choisissez une formation.</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="mr-step">2. Méthode de facturation</div>
+                <div layout-gt-sm="row">
+                    <md-input-container class="md-block" flex-gt-sm="33">
+                        <label>Méthode</label>
+                        <md-select name="paymentMethod" ng-model="$ctrl.paymentMethod" required>
+                            <md-option ng-value="0">Selon le grade de l'enseignant</md-option>
+                            <md-option ng-value="1">Forfait horaire</md-option>
+                        </md-select>
+                        <div ng-messages="paymentMethodForm.paymentMethod.$error">
+                            <div ng-message="required">Choisissez une méthode.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 0">
+                        <label>Grille de paiement</label>
+                        <md-select name="paymentGrid" ng-model="$ctrl.paymentGrid" ng-required="$ctrl.paymentMethod === 0">
+                            <md-option ng-repeat="pymt in allPaymentTypes" ng-value="pymt.id">{{pymt.description}}</md-option>
+                        </md-select>
+                        <div ng-messages="paymentMethodForm.paymentGrid.$error">
+                            <div ng-message="required">Choisissez une grille.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 1">
+                        <label>Coût horaire CM</label>
+                        <input name="amountT" inputmode="decimal" ng-model="$ctrl.amountTheoritical" ng-required="$ctrl.paymentMethod === 1" style="padding-right: 52px;"/>
+                        <span class="mr-suffix">FCFA / h</span>
+                        <div ng-messages="paymentMethodForm.amountT.$error">
+                            <div ng-message="required">Montant obligatoire.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 1">
+                        <label>Coût horaire TD / TP</label>
+                        <input name="amountp" inputmode="decimal" ng-model="$ctrl.amountPractical" ng-required="$ctrl.paymentMethod === 1" style="padding-right: 52px;"/>
+                        <span class="mr-suffix">FCFA / h</span>
+                        <div ng-messages="paymentMethodForm.amountp.$error">
+                            <div ng-message="required">Montant obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="mr-help" ng-show="$ctrl.paymentMethod === 0">
+                    <i class="fa fa-info-circle"></i>
+                    Chaque heure est payée selon le barème du grade de l'enseignant, défini dans la grille choisie.
+                </div>
+                <div class="mr-help" ng-show="$ctrl.paymentMethod === 1">
+                    <i class="fa fa-info-circle"></i>
+                    Un même montant horaire est appliqué à tous les enseignants : un tarif pour les CM, un autre pour les TD et TP.
+                </div>
+            </div>
+
+            <div class="mr-actions" ng-hide="$ctrl.showbillDetails">
+                <button type="button" class="btn btn-danger btn-sm" ng-disabled="paymentMethodForm.$invalid" ng-click="setVacationPaymentMethod()">
+                    <i class="fa fa-check"></i>&nbsp; Enregistrer
+                </button>
+            </div>
+        </form>
+
+        <!-- ---------- By training cycle ---------- -->
+        <form name="paymentMethodForm2" novalidate ng-show="$ctrl.applyByTrainingType" class="md-inline-form">
+            <div class="mr-card-body">
+                <div class="mr-step">1. Cycle de formation concerné</div>
+                <div layout-gt-sm="row">
+                    <md-input-container class="md-block" flex-gt-sm="60">
+                        <label>Type de formation</label>
+                        <md-select name="trainingType" ng-model="$ctrl.selecTedrainingType" ng-model-options="{trackBy: '$value.id'}" required>
+                            <md-option ng-repeat="cycle in $ctrl.trainingType" ng-value="cycle">{{cycle.name}}</md-option>
+                        </md-select>
+                        <div ng-messages="paymentMethodForm2.trainingType.$error">
+                            <div ng-message="required">Choisissez un type de formation.</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="mr-step">2. Méthode de facturation</div>
+                <div layout-gt-sm="row">
+                    <md-input-container class="md-block" flex-gt-sm="33">
+                        <label>Méthode</label>
+                        <md-select name="paymentMethod" ng-model="$ctrl.paymentMethod" required>
+                            <md-option ng-value="0">Selon le grade de l'enseignant</md-option>
+                            <md-option ng-value="1">Forfait horaire</md-option>
+                        </md-select>
+                        <div ng-messages="paymentMethodForm2.paymentMethod.$error">
+                            <div ng-message="required">Choisissez une méthode.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 0">
+                        <label>Grille de paiement</label>
+                        <md-select name="paymentGrid" ng-model="$ctrl.paymentGrid" ng-required="$ctrl.paymentMethod === 0">
+                            <md-option ng-repeat="pymt in allPaymentTypes" ng-value="pymt.id">{{pymt.description}}</md-option>
+                        </md-select>
+                        <div ng-messages="paymentMethodForm2.paymentGrid.$error">
+                            <div ng-message="required">Choisissez une grille.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 1">
+                        <label>Coût horaire CM</label>
+                        <input name="amountT" inputmode="decimal" ng-model="$ctrl.amountTheoritical" ng-required="$ctrl.paymentMethod === 1" style="padding-right: 52px;"/>
+                        <span class="mr-suffix">FCFA / h</span>
+                        <div ng-messages="paymentMethodForm2.amountT.$error">
+                            <div ng-message="required">Montant obligatoire.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.paymentMethod === 1">
+                        <label>Coût horaire TD / TP</label>
+                        <input name="amountp" inputmode="decimal" ng-model="$ctrl.amountPractical" ng-required="$ctrl.paymentMethod === 1" style="padding-right: 52px;"/>
+                        <span class="mr-suffix">FCFA / h</span>
+                        <div ng-messages="paymentMethodForm2.amountp.$error">
+                            <div ng-message="required">Montant obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="mr-help">
+                    <i class="fa fa-info-circle"></i>
+                    Cette méthode s'appliquera à toutes les formations du cycle choisi.
+                </div>
+            </div>
+
+            <div class="mr-actions" ng-hide="$ctrl.showbillDetails">
+                <button type="button" class="btn btn-danger btn-sm" ng-disabled="paymentMethodForm2.$invalid" ng-click="setVacationPaymentMethod()">
+                    <i class="fa fa-check"></i>&nbsp; Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>

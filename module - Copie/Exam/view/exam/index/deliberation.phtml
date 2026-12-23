@@ -1,0 +1,101 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datables.min.css">
+
+<style>
+/* ============================================================
+   Liste des conditions de délibération – same look as the other pages
+   ============================================================ */
+.cd-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.cd-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.cd-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.cd-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+.cd-header .btn     { border-radius: 6px; }
+
+/* Card */
+.cd-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.cd-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.cd-card-head h5    { margin: 0 24px 0 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.cd-card-head .fa-title { color: #1F3A5F; }
+.cd-count           { margin-left: auto; display: inline-block; padding: 2px 10px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 12px; font-weight: 600; }
+.cd-body            { padding: 12px 16px 16px; }
+.cd-hint            { font-size: 12px; color: #6B7480; margin-bottom: 8px; }
+.cd-hint .fa        { color: #2E5C8A; }
+
+/* Table */
+.cd-table                       { width: 100% !important; font-size: 13px; border-collapse: collapse; table-layout: fixed; }
+.cd-table thead th              { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
+                                  padding: 10px 10px !important; border-bottom: 1px solid #E3E7ED !important; }
+.cd-table tbody td              { padding: 10px !important; border-top: 0 !important; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.cd-table tbody tr              { cursor: pointer; }
+.cd-table tbody tr:hover td     { background: #F4F8FD; }
+.cd-num                         { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 6px;
+                                  border-radius: 12px; background: #EAF1F8; color: #1F3A5F; font-weight: 700; font-size: 12px; }
+.cd-label                       { font-weight: 500; white-space: normal; word-wrap: break-word; }
+.cd-act                         { text-align: right; white-space: nowrap; }
+.cd-act .btn                    { border-radius: 6px; padding: 2px 9px; }
+
+/* DataTables controls */
+.cd-body .dataTables_filter input,
+.cd-body .dataTables_length select { border: 1px solid #D5DBE3; border-radius: 6px; padding: 4px 8px; height: 30px; box-sizing: border-box; }
+.cd-body .pagination > .active > a { background: #1F3A5F; border-color: #1F3A5F; }
+
+.cd-empty           { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; color: #9AA0A6; text-align: center; }
+.cd-empty .fa       { font-size: 26px; color: #CBD2DC; }
+</style>
+
+<div class="cd-page" ng-init="$ctrl.init()">
+
+    <!-- ============ Header ============ -->
+    <div class="cd-header">
+        <div>
+            <h4>Conditions de délibération</h4>
+            <small>Règles appliquées lors des délibérations des jurys.</small>
+        </div>
+        <a href="#!/newDelibCondition" class="btn btn-danger" id="newacadyr">
+            <i class="fa fa-plus"></i>&nbsp; Nouvelle condition
+        </a>
+    </div>
+
+    <!-- ============ List ============ -->
+    <div class="cd-card">
+        <div class="cd-card-head">
+            <i class="fa fa-gavel fa-title"></i><h5>Liste des conditions</h5>
+            <span class="cd-count" ng-if="$ctrl.conditions.length">{{$ctrl.conditions.length}} condition(s)</span>
+        </div>
+
+        <div class="cd-body" ng-if="$ctrl.conditions.length">
+            <div class="cd-hint"><i class="fa fa-info-circle"></i> Double-cliquez sur une ligne ou cliquez sur <i class="fa fa-pencil"></i> pour modifier une condition.</div>
+            <table datatable="ng" class="table cd-table">
+                <thead>
+                <tr>
+                    <th style="width: 70px;">N°</th>
+                    <th>Intitulé</th>
+                    <th style="width: 80px;"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="condition in $ctrl.conditions" ng-dblclick="$ctrl.redirect(condition.id)">
+                    <td><span class="cd-num" ng-bind="condition.num"></span></td>
+                    <td class="cd-label" ng-bind="condition.label"></td>
+                    <td class="cd-act">
+                        <button type="button" class="btn btn-default btn-xs" title="Modifier"
+                                ng-click="$event.stopPropagation(); $ctrl.redirect(condition.id)">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cd-empty" ng-if="!$ctrl.conditions.length">
+            <i class="fa fa-gavel"></i>
+            Aucune condition de délibération pour le moment.
+            <a href="#!/newDelibCondition" class="btn btn-danger btn-sm" style="margin-top: 8px; border-radius: 6px;">
+                <i class="fa fa-plus"></i>&nbsp; Créer la première condition
+            </a>
+        </div>
+    </div>
+</div>

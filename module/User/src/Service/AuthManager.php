@@ -52,6 +52,7 @@ class AuthManager
         // twice.
         if ($this->authService->getIdentity()!=null) {
                     //redirect to the login action of authController
+            
             header('Location: home ');
             //throw new \Exception('Already logged in');
         }

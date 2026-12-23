@@ -1,169 +1,167 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
 //============================================================+
-// File name   : example_048.php
-// Begin       : 2009-03-20
-// Last Update : 2013-05-14
-//
-// Description : Example 048 for TCPDF class
-//               HTML tables and table headers
-//
-// Author: Nicola Asuni
-//
-// (c) Copyright:
-//               Nicola Asuni
-//               Tecnick.com LTD
-//               www.tecnick.com
-//               info@tecnick.com
+// Étiquette des copies d'examen (mPDF, A5 paysage)
+// Same look as the attendance sheet and the marks sheet
+// (was TCPDF example_048; same data: faculty, filiere, classe, typeExam, nomUe, codeUe, date, nbreCopies)
 //============================================================+
 
-/**
- * Creates an example PDF TEST document using TCPDF
- * @package com.tecnick.tcpdf
- * @abstract TCPDF - Example: HTML tables and table headers
- * @author Nicola Asuni
- * @since 2009-03-20
- */
-class PDF extends TCPDF {
-    //
-    // This class extends FPDF so we may customize the header and footer
-    // of the PDFs that are created
-    //
+$e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 
-    function Footer() {
-        $footertext="Report generated with UdMAcademy By WPP (" . date("d-m-Y H:i") . ")";
-        // Position at 15 mm from bottom
-        $this->SetY(-15);
-        $this->SetFont('helvetica', '', 6);
-        // Page number
-         
-        $this->Cell(0, 5, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        $this->writeHTML($footertext, false, true, false, true);
-    }  // end of the Footer function
+// Institution name: from the controller if it sends one, otherwise the text used before
+$school = !empty($this->school) ? $this->school : 'Institut Supérieur UdMAcademy';
+
+// One file name, used for saving and for the <embed>
+// FIX: $codeUe was undefined (the UE code never reached the file name); $this->codeUe is used now
+$fileName = preg_replace('/\s+/', '', '_exam_etiquette_' . $this->typeExam . '_' . $this->classe . $this->codeUe) . '.pdf';
+$filePath = rtrim($_SERVER["DOCUMENT_ROOT"], '/\\') . '/impressions/' . $fileName;
+
+$navy  = '#1F3A5F';
+$green = '#1B6B3A';
+$line  = '#1A1A1A';   // thin black lines, print friendly
+$line2 = '#444444';
+
+$html = '
+<html>
+<head>
+<style>
+body  { font-family: freesans; font-size: 10pt; color: #1F2933; }
+table { border-collapse: collapse; }
+
+/* Header */
+.head td   { vertical-align: middle; }
+.school    { font-size: 15pt; font-weight: bold; color: ' . $navy . '; letter-spacing: 1px; }
+.sub       { font-size: 10pt; color: #4A5568; }
+
+/* Title */
+.title     { text-align: center; font-size: 15pt; font-weight: bold; color: ' . $navy . '; letter-spacing: 1.5px; padding-top: 3mm; }
+.class     { text-align: center; font-size: 11pt; color: #4A5568; padding-bottom: 3mm; border-bottom: 0.1mm solid #C9D2DE; }
+
+/* Main block: details on the left, number of copies on the right */
+.main            { width: 100%; margin-top: 4mm; }
+.info            { width: 100%; border: 0.2mm solid ' . $line . '; }
+.info td         { border: 0.1mm solid ' . $line2 . '; padding: 2mm 2.5mm; vertical-align: middle; }
+.info td.k       { background-color: #F3F5F8; color: #4A5568; width: 28%; font-size: 9pt; }
+.info td.v       { font-size: 11pt; font-weight: bold; color: #1F2933; }
+.info td.blank   { font-weight: normal; color: #9AA3AE; font-size: 10pt; }
+
+.copies          { width: 100%; border: 0.2mm solid ' . $line . '; }
+.copies td.lbl   { background-color: #F3F5F8; color: ' . $navy . '; text-align: center; font-size: 9pt; padding: 1.5mm; border-bottom: 0.1mm solid ' . $line2 . '; }
+.copies td.num   { text-align: center; font-size: 34pt; font-weight: bold; color: #B42318; height: 28mm; vertical-align: middle; }
+.copies td.unit  { text-align: center; font-size: 10pt; color: #4A5568; padding-bottom: 2mm; }
+
+/* Hand-over of the copies */
+.hand          { width: 100%; margin-top: 5mm; }
+.hand td.box   { width: 49%; border: 0.2mm solid ' . $line . '; vertical-align: top; padding: 0 0 9mm 0; }
+.hand td.gap   { width: 2%; }
+.hand .h       { background-color: #F3F5F8; color: ' . $navy . '; font-size: 9pt; font-weight: bold; padding: 1.5mm 2.5mm; border-bottom: 0.1mm solid ' . $line2 . '; }
+.hand .f       { font-size: 8.5pt; color: #4A5568; padding: 2mm 2.5mm 0 2.5mm; }
+</style>
+</head>
+<body>
+
+<!--mpdf
+<htmlpagefooter name="myfooter">
+<table width="100%" style="border-collapse: collapse; border-top: 0.2mm solid #AEB8C5; font-size: 7pt; color: #6B7480;"><tr>
+<td width="50%" style="padding-top: 1.2mm;">Étiquette des copies · ' . $e($this->codeUe) . '</td>
+<td width="50%" style="padding-top: 1.2mm; text-align: right;">Rapport généré avec UdMAcademy (' . date('d-m-Y H:i') . ')</td>
+</tr></table>
+</htmlpagefooter>
+<sethtmlpagefooter name="myfooter" value="on" />
+mpdf-->
+
+<table class="head" width="100%"><tr>
+<td>
+    <div class="school">' . $e($school) . '</div>
+    <div class="sub">' . $e($this->faculty) . '</div>
+    <div class="sub">' . $e($this->filiere) . '</div>
+</td>
+</tr></table>
+<div style="border-bottom: 0.4mm solid ' . $navy . '; margin-top: 2mm;"></div>
+<div style="border-bottom: 0.3mm solid ' . $green . '; margin-top: 0.6mm;"></div>
+
+<table width="100%">
+<tr><td class="title">ÉTIQUETTE DES COPIES</td></tr>
+<tr><td class="class">' . $e($this->classe) . '</td></tr>
+</table>
+
+<table class="main"><tr>
+<td width="72%" style="vertical-align: top; padding-right: 4mm;">
+    <table class="info">
+    <tr><td class="k">Évaluation</td><td class="v">' . $e($this->typeExam) . '</td></tr>
+    <tr><td class="k">Unité d\'enseignement</td><td class="v">' . $e($this->nomUe) . ' (' . $e($this->codeUe) . ')</td></tr>
+    <tr><td class="k">Date</td><td class="v">' . $e($this->date) . '</td></tr>
+    <tr><td class="k">Nom de l\'enseignant</td><td class="v blank">________________________________</td></tr>
+    <tr><td class="k">Ville de destination</td><td class="v blank">________________________________</td></tr>
+    </table>
+</td>
+<td width="28%" style="vertical-align: top;">
+    <table class="copies">
+    <tr><td class="lbl">Nombre de copies</td></tr>
+    <tr><td class="num">' . $e($this->nbreCopies) . '</td></tr>
+    <tr><td class="unit">copies</td></tr>
+    </table>
+</td>
+</tr></table>
+
+<table class="hand"><tr>
+<td class="box"><div class="h">Remis par</div><div class="f">Nom : ____________________ &nbsp; Date : ___ / ___ / ______</div><div class="f">Signature :</div></td>
+<td class="gap"></td>
+<td class="box"><div class="h">Reçu par</div><div class="f">Nom : ____________________ &nbsp; Date : ___ / ___ / ______</div><div class="f">Signature :</div></td>
+</tr></table>
+
+</body>
+</html>
+';
+
+$mpdf = new \Mpdf\Mpdf([
+    'mode'          => 'utf-8',
+    'format'        => 'A5-L',      // same page as before: A5 landscape
+    'default_font'  => 'freesans',
+    'margin_left'   => 12,
+    'margin_right'  => 12,
+    'margin_top'    => 10,
+    'margin_bottom' => 14,
+    'margin_footer' => 6,
+]);
+
+$mpdf->SetTitle('Étiquette des copies - ' . $this->codeUe . ' - ' . $this->classe);   // was "Universté des Montagnes"
+$mpdf->SetAuthor('Wangun Parfait Pascal');
+$mpdf->SetDisplayMode('fullpage');
+$mpdf->WriteHTML($html);
+
+if (ob_get_length()) {   // FIX: ob_end_clean() without a buffer raises a notice
+    ob_end_clean();
 }
-
-// create new PDF document
-$pdf = new PDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-
-// set document information
-$pdf->SetCreator(PDF_CREATOR);
-$pdf->SetAuthor('Wangun Parfait Pascal');
-$pdf->SetTitle('Universté des Montagnes');
-$pdf->SetSubject('TCPDF Tutorial');
-$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-
-
-// set default header data
-//$pdf->SetHeaderData('', 0, 'Universté des Montagnes', $this->faculty."\n".$this->filiere."\n".$this->acadYr."/".$this->semestre);
-
-// set header and footer fonts
-$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
-$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-
-// set image scale factor
-$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-// set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
-    $pdf->setLanguageArray($l);
-}
-
-// ---------------------------------------------------------
-// set font
-$pdf->SetFont('helvetica', 'B', 14);
-
-// add a page
-$pdf->AddPage('L','A5');
-//$pdf->Cell(0, 0,'FICHE DE PRESENCE ', 0, 1, 'C', 0, '', 0);
-
-
-$pdf->SetFont('helvetica', '', 2);
-$pdf->Write(0, '', '', 0, 'L', true, 0, false, false, 0);
-$pdf->SetFont('helvetica', '', 16);
-
-$tblTop= '<tbody><tr><td colspan="2" style="text-align: center;" ><strong>Institut Supérieure UdMAcademy</strong></td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;" >'.$this->faculty.'</td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;">'.$this->filiere.'</td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;" >'.$this->classe.'</td></tr>'
-        . '<tr><td style="text-align: center;">'.$this->typeExam.' de '.$this->nomUe.'( '.$this->codeUe.')</td><td style="color: red;">&nbsp; &nbsp; <strong>'.$this->nbreCopies.'  Copies </strong></td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;">'.$this->date.'</td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;"> <strong>Nom de l\'enseignant:__________________________________</strong></td></tr>'
-        . '<tr><td colspan="2" style="text-align: center;"> <strong>Ville de destination:__________________________________</strong></td></tr></tbody>';
-     
-
-$tblTop = <<<EOD
-
-        <table cellspacing="0" cellpadding="1" border="1" margin="15px">
-            $tblTop
-        </table>
-EOD;
-$pdf->writeHTML($tblTop, true, false, false, false, '');
-
-
-ob_end_clean();
-//Close and output PDF document
-$pdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '','_exam_etiquette_'.$this->typeExam.'_'.$this->classe.$codeUe).'.pdf', 'F');
+$mpdf->Output($filePath, 'F');
 ?>
 
-        <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
-
-.md-select-menu-container {z-index: 120000;}
+<style>
+    .md-datepicker-calendar-pane,
+    .md-select-menu-container { z-index: 120000; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression PV Individuel</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog style="max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0;" aria-label="Étiquette des copies">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2>Impression étiquette des copies</h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()" aria-label="Fermer">
+                    <md-icon md-svg-src="img/ic_close_24px.svg"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <embed src="<?= htmlspecialchars($this->serverUrl() . '/impressions/' . $fileName) ?>"
+                       type="application/pdf" style="width:100%; height:80vh;" />
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '','_exam_etiquette_'.$this->typeExam.'_'.$this->classe.$codeUe.'.pdf');?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions layout="row">
+            <span flex></span>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

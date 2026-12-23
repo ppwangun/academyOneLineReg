@@ -1,168 +1,163 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+/* ============================================================
+   Fiche groupe / rôle – same look as the other pages (design only)
+   ============================================================ */
+.nu-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; margin-left: -30px; margin-right: -30px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.nu-page, .nu-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
-.md-select-menu-container {z-index: 120000;}
+/* Header: back link on the left, centred title, actions on the right (same row) */
+.nu-header          { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; margin-bottom: 16px; }
+.nu-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.nu-back:hover      { color: #1F3A5F; }
+.nu-title           { text-align: center; }
+.nu-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.nu-mode            { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 400; }
+.nu-mode.new        { background: #EAF1F8; color: #1F3A5F; }
+.nu-mode.edit       { background: #FDEEEE; color: #B42318; border: 1px solid #F5C2BE; }
+.nu-toolbar         { justify-self: end; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.nu-toolbar .btn    { border-radius: 6px; }
+.nu-btn-edit        { background: #B42318 !important; border-color: #B42318 !important; color: #FFFFFF !important; }   /* "Modifier" in solid red */
+.nu-btn-edit:hover  { background: #932015 !important; border-color: #932015 !important; }
+.nu-delete          { color: #B42318 !important; border-color: #F5C2BE !important; }
+.nu-delete:hover    { background: #FDEEEE !important; }
+@media (max-width: 900px) { .nu-header { grid-template-columns: 1fr; } .nu-back, .nu-toolbar { justify-self: center; } }
 
+/* Message */
+.nu-page .alert     { border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
 
+/* Cards */
+.nu-grid            { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.nu-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; min-width: 0; }
+.nu-card-head       { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.nu-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.nu-card-head .fa-title { color: #1F3A5F; }
+.nu-card-head small { margin-left: auto; font-size: 12.5px; color: #4A5A70; }
+.nu-card-body       { padding: 4px 16px 14px; }
+.nu-card-body md-input-container { width: 100%; margin-top: 26px; margin-bottom: 4px; }
+.nu-fields          { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.nu-fields .full    { grid-column: 1 / -1; }
+.nu-status          { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 10px 12px; border: 1px solid #E3E7ED; border-radius: 8px; background: #F7F9FC; font-size: 13px; color: #4A5A70; }
+.nu-status md-checkbox { margin: 0; }
 
+/* Roles table */
+.nu-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.nu-table thead th          { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important;
+                              padding: 9px 12px; border-bottom: 1px solid #D3DDEA; white-space: nowrap; }
+.nu-table tbody td          { padding: 7px 12px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.nu-table tbody tr:hover td { background: #F4F6F8; }
+.nu-table .chk              { width: 56px; text-align: center; }
+.nu-table .chk md-checkbox  { margin: 0; }
+.nu-table .role             { color: #8B1A1A; white-space: nowrap; }   /* colour instead of bold */
+.nu-table .desc             { color: #4A5A70; }
+
+/* Classes managed by the user */
+.nu-add             { display: flex; align-items: flex-end; gap: 10px; }
+.nu-add md-input-container { flex: 1 1 auto; }
+.nu-add .btn        { border-radius: 6px; margin-bottom: 22px; }
+.nu-classes         { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+.nu-classes td      { padding: 6px 4px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; }
+.nu-classes td.code { font-family: Consolas, monospace; color: #8B1A1A; }
+.nu-classes td.act  { width: 44px; text-align: right; }
+.nu-classes .btn    { border-radius: 6px; padding: 2px 8px; color: #8A94A3; }
+.nu-classes .btn:hover { background: #FDEEEE; color: #B42318; border-color: #F5C2BE; }
+
+/* Checkboxes in navy (same as the other pages) */
+.nu-page md-checkbox .md-icon                 { border-color: #8A94A3 !important; }
+.nu-page md-checkbox.md-checked .md-icon      { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+
+.nu-perm-scroll     { max-height: calc(100vh - 360px); overflow-y: auto; }
+.nu-perm-scroll thead th { position: sticky; top: 0; z-index: 1; }
+
+@media (max-width: 992px) { .nu-grid, .nu-fields { grid-template-columns: 1fr; } }
 </style>
-    
-    <form  ng-submit=""  name="userForm" validate>
-        <div class="well" style="margin-left: -30px; margin-right: -30px;" ng-init="$ctrl.init()">
 
-            <div class="row">
-                <div class='col-lg-2'>
-                    <button  type="submit" class="btn btn-danger" ng-click="$ctrl.updateGroup()" ng-show="$ctrl.isUpdate" ng-disabled="classForm.$invalid">Modifier</button>
-                    <button  type="button" ng-click="$ctrl.addGroup()" class="btn btn-danger" ng-show="!$ctrl.isUpdate" ng-disabled="userForm.$invalid">Enrégistrer</button>
-                    <span> <a href="#!/groupmanagement">Retour</a></span>
+<form ng-submit="" name="userForm" validate class="nu-page">
+
+    <!-- ============ Header ============ -->
+    <div class="nu-header" ng-init="$ctrl.init()">
+        <a class="nu-back" href="#!/groupmanagement"><i class="fa fa-arrow-left"></i> Retour à la liste des groupes</a>
+        <div class="nu-title">
+            <h4>Groupe / rôle</h4>
+            <span class="nu-mode {{$ctrl.isUpdate ? 'edit' : 'new'}}">{{$ctrl.isUpdate ? 'Modification' : 'Nouveau groupe'}}</span>
+        </div>
+        <div class="nu-toolbar">
+            <button type="button" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteGroup()" ng-disabled="classForm.$invalid" class="btn btn-default btn-sm nu-delete"><i class="fa fa-trash"></i>&nbsp; Supprimer</button>
+            <button type="submit" class="btn btn-danger btn-sm nu-btn-edit" ng-click="$ctrl.updateGroup()" ng-show="$ctrl.isUpdate" ng-disabled="classForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</button>
+            <button type="button" ng-click="$ctrl.addGroup()" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="userForm.$invalid"><i class="fa fa-save"></i>&nbsp; Enregistrer</button>
+        </div>
+    </div>
+
+    <div ng-cloak class="md-inline-form">
+
+        <!-- ============ Group ============ -->
+        <div class="nu-card">
+            <div class="nu-card-head"><i class="fa fa-shield fa-title"></i><h5>Groupe</h5></div>
+            <div class="nu-card-body">
+                <input name="id" ng-model="$ctrl.group.id" hidden />
+                <div class="nu-fields">
+                    <md-input-container class="md-block">
+                        <label>Nom</label>
+                        <input name="nom" ng-model="$ctrl.group.name" md-no-asterisk ng-required>
+                        <div ng-messages="userForm.nom.$error">
+                            <div ng-message="required">Ce champ est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container class="md-block">
+                        <label>Description</label>
+                        <input name="description" ng-model="$ctrl.group.description" md-no-asterisk required >
+                        <div ng-messages="userForm.description.$error">
+                            <div ng-message="required">Ce champ est obligatoire.</div>
+                        </div>
+                    </md-input-container>
                 </div>
-                <div class="col-lg-4"></div>
-                <div class="col-lg-2">
-                    
-                    <button  type="button" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteGroup()" ng-disabled="classForm.$invalid" class="btn btn-default">Supprimer</button>
-                    
-                    
-                </div>
             </div>
         </div>
-        <div class="form-view-main">
-            <div class="form-view">
 
-
-
-  
-<div  layout="column" ng-cloak class="md-inline-form">
-
-
-    <md-content layout-padding >
-
-        
-    <div layout='row'>
-        <input name="id" ng-model="$ctrl.group.id" hidden />
-    <md-input-container class="md-block" flex='100' >
-    <label>Nom:</label>          
-        <input  name="nom"  ng-model="$ctrl.group.name"  md-no-asterisk  ng-required>
-              <div ng-messages="userForm.nom.$error">
-                  <div ng-message="required">Ce champ est obligatoire</div>
-              </div> 
-    </md-input-container>
-   
-        
-    <md-input-container class="md-block" flex='100' >
-        <label>Description:</label>          
-        <input name="description"  ng-model="$ctrl.group.description" md-no-asterisk  required >
-                <div ng-messages="userForm.description.$error">
-                  <div ng-message="required">ce champ est obligatoire</div>
-
-              </div>
-    </md-input-container>
-    </div>      
-
-
-        
-        <div layout-gt-sm='row' >
-        <div class = "col-lg-12">
-
-           
-        </div>
-
-         
-        <div class = "col-lg-12"  style="background-color: #dfe4ea;" >
-            <div class="row">  
-            <div class="col-md-10"  style="margin-top:25px;">
-
-            <md-input-container class="column md-block" flex-gt-sm>
-            <label>liste des permissions:</label>
-            <br />
-            <table class="border table   table-condensed " style=" background-color: #dfe4ea; color: #0c2461;">
-                <thead>
-                    <tr class="bg-primary">
-                        <th style="width:5%">#</th>
-                        <th >permission</th>
-                        <th>Description</th>
-
-                   </tr>
-                </thead>
-                <tr ng-repeat="item in $ctrl.permissions">
-                    <td>
-                        <md-checkbox ng-checked="$ctrl.exists(item,$ctrl.selected)" ng-click="$ctrl.toggle(item,$ctrl.selected)"
-                          ng-model="item.status"
-                        ng-true-value="1"
-                        ng-false-value="0">
-                      </md-checkbox>
-                    </td>
-                    <td ng-bind="item.name "></td>
-                    <td ng-bind="item.description "></td>
-                </tr>
-            </table>
-            </md-input-container>
-
+        <!-- ============ Permissions ============ -->
+        <div class="nu-card">
+            <div class="nu-card-head"><i class="fa fa-key fa-title"></i><h5>Permissions</h5><small>Cochez les permissions accordées à ce groupe</small></div>
+            <div class="nu-perm-scroll">
+                <table class="nu-table">
+                    <thead>
+                        <tr>
+                            <th class="chk"></th>
+                            <th style="width: 32%;">Permission</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="item in $ctrl.permissions">
+                            <td class="chk">
+                                <md-checkbox ng-checked="$ctrl.exists(item,$ctrl.selected)" ng-click="$ctrl.toggle(item,$ctrl.selected)"
+                                             ng-model="item.status"
+                                             ng-true-value="1"
+                                             ng-false-value="0">
+                                </md-checkbox>
+                            </td>
+                            <td class="role" ng-bind="item.name "></td>
+                            <td class="desc" ng-bind="item.description "></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
-        </div>
-           
-            <div class="col-md-9">
-            <table>
-               
-                <tbody>
-                    <tr ng-repeat="classe in $ctrl.classes">
-                        <td class="text-primary" ng-bind="classe.code"></td>&nbsp;<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-                        <td ><button class="btn btn-default" ng-click="$ctrl.removeClasseTouser(classe.id,$ctrl.user.id)"><i class="fa fa-trash"></i></button></td>
-                    </tr>
-                    
-                </tbody>
-            </table>
+            <!-- kept from the original (classes list, empty on this page) -->
+            <div class="nu-card-body">
+                <table class="nu-classes">
+                    <tbody>
+                        <tr ng-repeat="classe in $ctrl.classes">
+                            <td class="code" ng-bind="classe.code"></td>
+                            <td class="act"><button class="btn btn-default btn-xs" ng-click="$ctrl.removeClasseTouser(classe.id,$ctrl.user.id)"><i class="fa fa-trash"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-
-           
-        </div>            
-        
         </div>
-
-        </form>
-  </md-content>
-
-</div>
-<p>&nbsp;</p>
-              <!--tabs widget-->
-              <!--  <div class="row" >
-                    <ul class="nav nav-tabs">
-                      <li class="active"><a href="#">Cyles de formation</a></li>
-
-                    </ul>
-
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr class="bg-warning">
-                                                    <th style='width:30%;'>Code</th>
-                                                    <th>Nom</th>
-                                                    <th>Durée</th>
-
-                                                    <th style='width:12%;'></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr ng-repeat="cycle in cycles" >
-                                                  <td ng-bind="cycle.code"></td>
-                                                  <td ng-bind="cycle.name"></td>
-                                                  <td ng-bind="cycle.duration"></td>
-                                                  <td>
-                                                      
-                                                      <button type="button" ng-click="showCurriculum(cycle)" class="btn btn-default btn"><i class="fa fa-edit"></i></button>
-                                                      <button  type="button" ng-click="deleteCycle(cycle)" class="btn btn-default btn" ><i class="fa fa-trash-o"></i></button></td></span>
-                                                    
-                                                  </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                        <a class="btn btn-primary" ng-click="$ctrl.addCurriculum()">Ajouter un cycle</a>
-
-                 </div>
-              -->
-                <!--End tab-->
-                
-            </div>  
-        </div>
-
+    </div>
+</form>

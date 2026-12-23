@@ -1,0 +1,21 @@
+<?php
+$this->headTitle("Not Authorized");
+?>
+<style>
+.na-wrap  { display: flex; justify-content: center; padding: 48px 12px; }
+.na-card  { max-width: 480px; width: 100%; text-align: center; background: #FFFFFF; border: 1px solid #E3E7ED; border-top: 3px solid #1B6B3A;
+            border-radius: 12px; box-shadow: 0 14px 40px rgba(16,24,40,.08); padding: 32px 28px 26px; }
+.na-ico   { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #FDEEEE; color: #B42318; font-size: 24px; margin-bottom: 14px; }
+.na-card h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: #1F2933; }
+.na-card p  { margin: 0 0 20px; font-size: 14px; color: #4A5A70; }
+.na-card .btn { border-radius: 6px; }
+</style>
+
+<div class="na-wrap">
+    <div class="na-card">
+        <div class="na-ico"><i class="fa fa-lock"></i></div>
+        <h1>Accès non autorisé</h1>
+        <p>Désolé, vous n'avez pas la permission de voir cette page.<br>Contactez l'administrateur si vous pensez qu'il s'agit d'une erreur.</p>
+        <a href="home" class="btn btn-danger"><i class="fa fa-home"></i>&nbsp; Retour à l'accueil</a>
+    </div>
+</div>

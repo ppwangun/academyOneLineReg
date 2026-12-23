@@ -1,0 +1,153 @@
+<?php $isAdmin = (bool) $this->access('global.system.admin', null); ?>
+<script src="js/app/department/department.component.js"></script>
+<link rel="stylesheet" href="js/datatables-plugins/dataTables.bootstrap.css">
+
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Barème de règlement des frais de vacation – same look as the teacher pages
+   ============================================================ */
+.bg-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+.bg-header          { margin-bottom: 12px; }
+.bg-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.bg-back:hover      { color: #1F3A5F; }
+.bg-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.bg-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 2px; }
+
+.bg-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 12px; }
+.bg-card-head       { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #EEF1F5; }
+.bg-card-head h5    { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.bg-card-head .fa   { color: #1F3A5F; }
+.bg-card-head .bg-count { margin-left: auto; font-size: 12px; color: #6B7480; }
+.bg-card-body       { padding: 10px 16px 0; }
+.bg-card-body [layout-gt-sm="row"] > md-input-container + md-input-container { margin-left: 16px; }
+.bg-suffix          { position: absolute; right: 2px; bottom: 26px; font-size: 12px; color: #6B7480; }
+
+.bg-actions         { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 16px;
+                      border-top: 1px solid #EEF1F5; background: #FBFCFE; border-radius: 0 0 8px 8px; }
+.bg-actions .btn    { border-radius: 6px; }
+.bg-readonly        { margin-right: auto; font-size: 12px; color: #9AA0A6; }
+
+/* Table */
+.bg-table                 { width: 100%; font-size: 13px; border-collapse: collapse; }
+.bg-table th              { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            padding: 9px 10px; border-bottom: 1px solid #E3E7ED; text-align: left; white-space: nowrap; }
+.bg-table td              { padding: 9px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.bg-table tbody tr:hover td { background: #F4F8FD; }
+.bg-table tr.is-current td { background: #EAF1FB; }
+.bg-table tr.is-current td:first-child { box-shadow: inset 3px 0 0 #2E5C8A; }
+.bg-num                   { color: #9AA0A6; width: 36px; text-align: right; }
+.bg-name                  { font-weight: 600; }
+.bg-code                  { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #EEF3F9; color: #1F3A5F;
+                            font-family: Consolas, Menlo, monospace; font-size: 12px; font-weight: 600; }
+.bg-amount                { text-align: right; white-space: nowrap; font-weight: 700; }
+.bg-currency              { font-weight: normal; color: #6B7480; font-size: 11.5px; margin-left: 3px; }
+.bg-row-actions           { display: flex; gap: 4px; justify-content: flex-end; }
+.bg-icon-btn              { border: 1px solid #E3E7ED; background: #FFFFFF; border-radius: 6px; width: 30px; height: 28px; color: #4A5A70; padding: 0; }
+.bg-icon-btn:hover        { border-color: #2E5C8A; color: #2E5C8A; }
+.bg-icon-btn.danger:hover { border-color: #B42318; color: #B42318; background: #FDEEEE; }
+.bg-empty                 { text-align: center; color: #9AA0A6; padding: 28px 10px !important; }
+</style>
+
+<div class="bg-page" ng-cloak ng-init="init()">
+
+    <!-- ============ Header ============ -->
+    <div class="bg-header">
+        <a class="bg-back" href="#!/academicRankConfig"><i class="fa fa-arrow-left"></i> Retour aux grades</a>
+        <h4>Barème de règlement des frais de vacation</h4>
+        <small>{{isUpdate ? 'Modification du grade ' + (grade.name || '') : 'Nouveau grade d\'enseignant'}}</small>
+    </div>
+
+    <!-- ============ Form ============ -->
+    <form name="myForm" novalidate class="bg-card md-inline-form">
+        <div class="bg-card-head">
+            <i class="fa fa-money"></i><h5>{{isUpdate ? 'Modifier le barème' : 'Nouveau barème'}}</h5>
+        </div>
+
+        <div class="bg-card-body">
+            <div layout-gt-sm="row">
+                <md-input-container class="md-block" flex-gt-sm="45">
+                    <label>Intitulé du grade</label>
+                    <input type="text" name="name" ng-model="grade.name" md-no-asterisk required maxlength="60"/>
+                    <div ng-messages="myForm.name.$error">
+                        <div ng-message="required">L'intitulé du grade est obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block" flex-gt-sm="20">
+                    <label>Code</label>
+                    <input type="text" name="code" ng-model="grade.code" md-no-asterisk required maxlength="10"/>
+                    <div ng-messages="myForm.code.$error">
+                        <div ng-message="required">Le code est obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block" flex-gt-sm>
+                    <label>Montant de règlement par heure</label>
+                    <input type="text" inputmode="decimal" name="payment_rate" ng-model="grade.paymentRate" md-no-asterisk required
+                           ng-pattern="/^[0-9]+([.,][0-9]+)?$/" style="padding-right: 52px;"/>
+                    <span class="bg-suffix">FCFA / h</span>
+                    <div ng-messages="myForm.payment_rate.$error">
+                        <div ng-message="required">Le montant est obligatoire.</div>
+                        <div ng-message="pattern">Saisissez un nombre (ex. 8000).</div>
+                    </div>
+                </md-input-container>
+            </div>
+        </div>
+
+        <div class="bg-actions">
+<?php if ($isAdmin): ?>
+            <a href="#!/academicRankConfig" class="btn btn-default btn-sm">Annuler</a>
+            <button type="button" class="btn btn-danger btn-sm" ng-show="!isUpdate" ng-disabled="myForm.$invalid" ng-click="newBareme(grade)">
+                <i class="fa fa-plus"></i>&nbsp; Ajouter le barème
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" ng-show="isUpdate" ng-disabled="myForm.$invalid" ng-click="updateBareme(grade)">
+                <i class="fa fa-check"></i>&nbsp; Enregistrer les modifications
+            </button>
+<?php else: ?>
+            <span class="bg-readonly"><i class="fa fa-lock"></i> Seul un administrateur peut modifier les barèmes.</span>
+<?php endif; ?>
+        </div>
+    </form>
+
+    <!-- ============ Existing grades ============ -->
+    <div class="bg-card">
+        <div class="bg-card-head">
+            <i class="fa fa-list"></i><h5>Grades existants</h5>
+            <span class="bg-count">{{grades.length || 0}} grade(s)</span>
+        </div>
+        <table class="bg-table">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Intitulé du grade</th>
+                <th>Code</th>
+                <th style="text-align: right;">Barème</th>
+                <th style="width: 80px;"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="grd in grades" ng-class="{'is-current': isUpdate && grd.id === grade.id}">
+                <td class="bg-num">{{$index + 1}}</td>
+                <td class="bg-name">{{grd.name}}</td>
+                <td><span class="bg-code">{{grd.code}}</span></td>
+                <td class="bg-amount">{{grd.paymentRate | number:0}}<span class="bg-currency">FCFA / h</span></td>
+                <td>
+                    <div class="bg-row-actions">
+                        <button type="button" class="bg-icon-btn" title="Modifier" ng-click="redirectbareme(grd.id)"><i class="fa fa-pencil"></i></button>
+<?php if ($isAdmin): ?>
+                        <button type="button" class="bg-icon-btn danger" title="Supprimer" ng-click="deleteGrade(grd)"><i class="fa fa-trash-o"></i></button>
+<?php endif; ?>
+                    </div>
+                </td>
+            </tr>
+            <tr ng-if="!grades.length">
+                <td colspan="5" class="bg-empty">Aucun grade enregistré.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

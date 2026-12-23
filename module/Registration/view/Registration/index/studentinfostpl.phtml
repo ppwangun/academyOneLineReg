@@ -1,896 +1,745 @@
-
+<?php
+// Access rights, computed once (a PHP false would print "" and break the Angular expressions)
+$isAdmin = (bool) $this->access('global.system.admin', null);
+?>
 <style>
-    #std-main-content{
-        margin-left: -30px;
-        margin-right: -30px;
-        
-    }
+/* ---------- md-tabs (kept from the original) ---------- */
+md-tabs.md-no-animation md-ink-bar { transition: none; }
 
-    
-    md-tabs.md-no-animation md-ink-bar {
-    transition: none;
+/* ============================================================
+   Dossier étudiant – same look as the other pages
+   ============================================================ */
+.sf-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; margin-left: -30px; margin-right: -30px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.sf-page, .sf-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+/* Header */
+/* Header: back link on the left, student centred, actions on the right */
+.sf-header          { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
+.sf-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.sf-back:hover      { color: #1F3A5F; }
+.sf-id              { display: flex; align-items: center; justify-content: center; gap: 14px; }
+@media (max-width: 1400px) { .sf-header { grid-template-columns: 1fr; } .sf-back, .sf-toolbar { justify-self: center; } .sf-toolbar { justify-content: center; } }
+.sf-avatar          { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #E3E7ED; background: #F1F4F8; }
+.sf-avatar-ph       { display: inline-flex; align-items: center; justify-content: center; color: #1F3A5F; font-size: 22px; background: #E8EEF6; }
+.sf-id h4           { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.sf-meta            { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; font-size: 12.5px; color: #6B7480; }
+.sf-mat             { font-family: Consolas, monospace; color: #8B1A1A; font-weight: 400; }   /* colour instead of bold */
+.sf-badge           { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 400; }
+.sf-badge.cls       { background: #EAF1F8; color: #1F3A5F; }
+.sf-badge.rep       { background: #FBF1DC; color: #8A5A00; }
+.sf-toolbar         { justify-self: end; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.sf-toolbar .btn    { border-radius: 6px; white-space: nowrap; }
+.sf-toolbar .dropdown-menu { border-radius: 8px; border-color: #E3E7ED; box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; font-size: 13px; min-width: 290px; }
+.sf-toolbar .dropdown-menu > li > a { padding: 8px 14px; color: #1F2933; }
+.sf-toolbar .dropdown-menu > li > a .fa { width: 18px; color: #1F3A5F; }
+.sf-toolbar .dropdown-menu > li > a.danger, .sf-toolbar .dropdown-menu > li > a.danger .fa { color: #B42318; }
+
+/* Workflow */
+.sf-steps           { display: flex; align-items: center; gap: 0; background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; overflow-x: auto; }
+.sf-step            { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #1F3A5F; font-weight: 400; white-space: nowrap; }
+.sf-step .num       { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #E8EEF6; color: #1F3A5F; font-size: 12px; font-weight: 400; }
+.sf-step-line       { flex: 1 1 40px; min-width: 24px; height: 2px; background: #E3E7ED; margin: 0 12px; }
+
+/* Tabs */
+.sf-page md-tabs                       { background: transparent; border: 0; }
+.sf-page md-tabs md-tabs-wrapper       { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px 8px 0 0; }
+.sf-page md-tabs .md-tab               { text-transform: none; font-size: 13.5px; font-weight: 400; color: #6B7480; }
+.sf-page md-tabs .md-tab.md-active     { color: #1F3A5F; }
+.sf-page md-tabs md-ink-bar            { background: #1F3A5F; color: #1F3A5F; height: 3px; }
+.sf-page md-tab-content > div > md-content { background: transparent !important; padding-top: 14px; }
+
+/* Cards */
+.sf-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.sf-card-head       { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.sf-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.sf-card-head .fa-title { color: #1F3A5F; }
+.sf-card-head small { font-size: 12px; color: #6B7480; }
+.sf-right           { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.sf-card-body       { padding: 4px 16px 12px; }
+.sf-card-body md-input-container { margin-top: 26px; margin-bottom: 4px; }
+
+.sf-grid            { display: grid; gap: 0 20px; }
+.sf-grid.c2         { grid-template-columns: repeat(2, 1fr); }
+.sf-grid.c3         { grid-template-columns: repeat(3, 1fr); }
+.sf-grid.c4         { grid-template-columns: repeat(4, 1fr); }
+.sf-grid.c5         { grid-template-columns: repeat(5, 1fr); }
+.sf-grid .span2     { grid-column: span 2; }
+
+/* Programme block + photo */
+.sf-prog            { display: grid; grid-template-columns: 1fr 230px; gap: 0 24px; }
+.sf-ro md-input-container input[readonly] { color: #1F2933; border-bottom-style: dotted; }
+.sf-note            { font-size: 12px; color: #2E5C8A; margin-top: -2px; }
+.sf-photo           { padding-top: 18px; text-align: center; }
+.sf-photo img       { width: 180px; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid #E3E7ED; background: #F7F9FC; }
+.sf-photo .ph       { display: flex; align-items: center; justify-content: center; width: 180px; height: 200px; margin: 0 auto; border-radius: 8px; border: 1px dashed #D5DBE3; background: #F7F9FC; color: #9AA0A6; font-size: 40px; }
+.sf-photo label     { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border: 1px solid #D5DBE3; border-radius: 6px; color: #1F3A5F; font-size: 12.5px; font-weight: 400; cursor: pointer; }
+.sf-photo label:hover { background: #E8EEF6; border-color: #1F3A5F; }
+.sf-photo input[type=file] { display: none; }
+.sf-photo .hint     { display: block; font-size: 11.5px; color: #6B7480; margin-top: 6px; }
+.sf-check           { display: flex; align-items: center; gap: 4px; padding: 18px 0 4px; font-size: 13px; color: #374151; }
+.sf-check md-checkbox { margin: 0; }
+
+/* Sponsor choice */
+.sf-radio           { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0 4px; font-size: 13px; color: #374151; }
+.sf-radio md-radio-group { display: flex; gap: 20px; }
+.sf-radio md-radio-button { margin: 0; }
+/* Radio buttons in navy (same as the other pages); overrides the green of udm-theme.css on this page only */
+.sf-radio md-radio-button .md-off            { border-color: #8A94A3 !important; }
+.sf-radio md-radio-button.md-checked .md-off { border-color: #1F3A5F !important; }
+.sf-radio md-radio-button .md-on             { background-color: #1F3A5F !important; }
+.sf-radio md-radio-button.md-checked .md-label { color: #1F3A5F; }
+.sf-sub             { margin-top: 6px; padding: 0 14px 10px; background: #F7F9FC; border: 1px solid #EEF1F5; border-radius: 8px; }
+
+/* Certification */
+.sf-certify         { display: flex; align-items: flex-start; gap: 6px; padding: 14px 16px; background: #F1F4F8; border: 1px solid #D5DBE3; border-radius: 8px; font-size: 13px; color: #1F2933; margin-bottom: 14px; }
+.sf-certify md-checkbox { margin: 0; }
+
+/* Pedagogical registration table */
+.sf-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.sf-table thead th          { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important; letter-spacing: 0; padding: 9px 10px; border-bottom: 1px solid #D3DDEA; }   /* light navy, normal case, not bold */
+.sf-table tbody td          { padding: 9px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.sf-table tbody tr:hover td { background: #F4F6F8; }
+.sf-code                    { font-family: Consolas, monospace; color: #8B1A1A; font-weight: 400; }   /* colour instead of bold */
+.sf-rep                     { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 10px; background: #FBF1DC; color: #8A5A00; font-size: 10.5px; font-weight: 400; }
+.sf-act                     { text-align: right; white-space: nowrap; }
+.sf-act .btn                { border-radius: 6px; padding: 2px 8px; }
+.sf-act .del:hover          { background: #FDEEEE; color: #B42318; border-color: #F0C6C3; }
+.sf-empty                   { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; color: #9AA0A6; text-align: center; font-size: 13px; }
+.sf-empty .fa               { font-size: 26px; color: #CBD2DC; }
+
+@media (max-width: 1100px) {
+    .sf-grid.c3, .sf-grid.c4, .sf-grid.c5 { grid-template-columns: repeat(2, 1fr); }
+    .sf-prog { grid-template-columns: 1fr; }
 }
-    .tabsdemoDynamicHeight md-content {
-  background-color: transparent !important; 
-    width: fit-content;}
-  .tabsdemoDynamicHeight md-content md-tabs {
-    background: #f6f6f6;
-    border: 1px solid #e1e1e1; }
-    .tabsdemoDynamicHeight md-content md-tabs md-tabs-wrapper {
-      background: white; }
-  .tabsdemoDynamicHeight md-content h1:first-child {
-    margin-top: 0; }
+@media (max-width: 700px) { .sf-grid.c2, .sf-grid.c3, .sf-grid.c4, .sf-grid.c5 { grid-template-columns: 1fr; } .sf-grid .span2 { grid-column: auto; } }
 </style>
-<div ng >
-    <md-content id="std-main-content">
-      <!-- Display workflow bar -->
-      <div class="pull-left">
-          <span>&nbsp;&nbsp;&nbsp;&nbsp; <a href="#!/students">[Retour]</a></span>
-      </div>
-        <div style="text-align:right; height:10px; margin-bottom: 30px;">
-            Draft<img src="img/icons8-forward-50.png" style="height:30px;">
-            Attente payment<img src="img/icons8-forward-50.png" style="height:30px;">
-            Attente validation<img src="img/icons8-forward-50.png" style="height:30px;">
-            Terminer<img src="img/icons8-forward-50.png" style="height:30px;">
+
+<div class="sf-page" ng-init="$ctrl.init()">
+
+    <!-- ============ Header ============ -->
+    <div class="sf-header">
+        <a class="sf-back" href="#!/students"><i class="fa fa-arrow-left"></i> Retour à la liste des étudiants</a>
+        <div>
+            <div class="sf-id">
+                <img class="sf-avatar" ng-if="$ctrl.student.imageSrc" ng-src="{{$ctrl.student.imageSrc}}" alt="">
+                <span class="sf-avatar sf-avatar-ph" ng-if="!$ctrl.student.imageSrc"><i class="fa fa-user"></i></span>
+                <div>
+                    <h4>{{$ctrl.student.nom}} {{$ctrl.student.prenom}}</h4>
+                    <div class="sf-meta">
+                        <span class="sf-mat" ng-if="$ctrl.student.matricule">{{$ctrl.student.matricule}}</span>
+                        <span class="sf-badge cls" ng-if="$ctrl.student.classe">{{$ctrl.student.classe}}</span>
+                        <span class="sf-badge rep" ng-if="$ctrl.student.isRepeating">Redoublant</span>
+                    </div>
+                </div>
+            </div>
         </div>
-      <!-- End -->
 
-      <!--Showing tabs -->
-        <md-tabs md-dynamic-height md-border-bottom class="md-no-animation" >
-            <!--First tab -->
-            <md-tab label="Inscription Administrative">
-                <md-content >
-    
-                    <form  method="POST" action="saveRegistration"  name="stdRegistrationForm" novalidate>
-                        <div class="well" ng-init="$ctrl.init()">
-                         
-                            <div class='row'>
-                                    <div class='col-md-6'>
+        <div class="sf-toolbar">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.printScholarshipCertificate()">
+                <i class="fa fa-certificate"></i>&nbsp; Certificat de scolarité
+            </button>
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.printRegistrationFile()">
+                <i class="fa fa-file-pdf-o"></i>&nbsp; Fiche d'inscription
+            </button>
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.printStudentCard()">
+                <i class="fa fa-id-card-o"></i>&nbsp; Carte d'étudiant
+            </button>
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                    <i class="fa fa-ellipsis-h"></i>&nbsp; Autres actions <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                    <li><a href="" ng-click="$ctrl.resetRegistration()"><i class="fa fa-undo"></i> Réinitialiser l'inscription administrative</a></li>
+                    <li><a href="" ng-click="$ctrl.resetPedagogicRegistration($ctrl.student.name)"><i class="fa fa-undo"></i> Réinitialiser l'inscription pédagogique / académique</a></li>
+                    <li class="divider"></li>
+                    <li><a href="" class="danger" ng-click="$ctrl.suspendRegistration()"><i class="fa fa-pause-circle"></i> Suspendre l'année académique</a></li>
+                    <li><a href="" class="danger" ng-click="$ctrl.leaveTraining()"><i class="fa fa-sign-out"></i> Abandon de la formation</a></li>
+                </ul>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" ng-click="openNewWindow()">
+                <i class="fa fa-pencil-square-o"></i>&nbsp; Inscription
+            </button>
+        </div>
+    </div>
 
-                                        <!--<button  type="button" ng-click="$ctrl.updateStudent()" class="btn btn-danger" ng-show="!$ctrl.isUpdate" ng-disabled="acadForm.$invalid">INscription</button> -->
-                                       <button class="btn btn-info" type="button" ng-click="openNewWindow()">Insciption</button>
-                                    </div>
-                                    <div class='col-md-6'>
-                                        <div class="btn-group">
-                                            <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown">
-                                                Autres options
-                                                <span class="caret"></span>
-                                            </button>
-                                            <ul class="dropdown-menu pull-right" role="menu">
-                                                <li><a href="" ng-click="$ctrl.resetRegistration()"><span>Reinitialiser l'inscription administrative</span></a></li>
-                                                <li><a href="" ng-click="$ctrl.resetPedagogicRegistration($ctrl.student.name)"><span>Reinitialiser l'inscription pédagogique/académique</span></a></li>
-                                                <li><a href="" ng-click="$ctrl.suspendRegistration()"><span>Suspendre l'année académique</span></a></li>
-                                                <li><a href="" ng-click="$ctrl.leaveTraining()"><span>Abandonné la formation</span></a></li>
-                                                
-                                              <!--  <li><a href=""><span>Imprimer étiquette</span></a>
-                                                </li>
-                                                <li><a href=""><span>Imprimer liste étudiants</span></a>
-                                                </li> -->
-                                            </ul>
-                                        </div>
-                                    </div>                                    
-                                    
-                            </div>
-                          
+    <!-- ============ Workflow ============ -->
+    <div class="sf-steps">
+        <span class="sf-step"><span class="num">1</span> Brouillon</span>
+        <span class="sf-step-line"></span>
+        <span class="sf-step"><span class="num">2</span> Attente paiement</span>
+        <span class="sf-step-line"></span>
+        <span class="sf-step"><span class="num">3</span> Attente validation</span>
+        <span class="sf-step-line"></span>
+        <span class="sf-step"><span class="num">4</span> Terminé</span>
+    </div>
+
+    <!-- ============ Tabs ============ -->
+    <md-tabs md-dynamic-height class="md-no-animation">
+
+        <!-- ===== Tab 1: administrative registration ===== -->
+        <md-tab label="Inscription administrative">
+            <md-content>
+                <form method="POST" action="saveRegistration" enctype="multipart/form-data" name="stdRegistrationForm" novalidate ng-cloak class="md-inline-form" ng-init="init()">
+
+                    <!-- Programme + photo -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-graduation-cap fa-title"></i><h5>Formation</h5>
                         </div>
-                        
-        <div class="form-view-main">
-            <div class="form-view">
-       
-                <div  layout="column" ng-cloak class="md-inline-form">
-                  
-<style>
-.mat-datepicker-content .mat-calendar
-{ 
-     zoom: 0.85;
-}
-</style>
-
-<div  ng   >
-    <md-content  ng-init='init()'>
-
-    <div class="panel panel-primary" style='overflow: hidden;'>
-        
-                                <md-toolbar>
-                                    <div class="row">
-                            <div class="md-toolbar-tools col-sm-8">
-                              <h2>Inscription administrative de {{$ctrl.student.nom}} matricule {{$ctrl.student.matricule}}</h2>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="pull-right">
-                                    <h2 style="cursor:pointer; margin:15px; color: #e1e1e1;"> 
-                                        <i ng-click="$ctrl.printScholarshipCertificate()" title="Certificat de scolarité" class="fa fa-certificate"></i>
-                                        <i ng-click="$ctrl.printRegistrationFile()" class="fa fa-file-pdf-o" title="Fiche d'inscription"></i> 
-                                    <i ng-click="$ctrl.printStudentCard()" title="Carte d'étudiant" class="fa fa-file-image-o"></i></h2> 
+                        <div class="sf-card-body sf-prog">
+                            <div class="sf-ro">
+                                <div class="sf-grid c2">
+                                    <md-input-container class="md-block">
+                                        <label>Établissement</label>
+                                        <input name="faculty" ng-model="$ctrl.student.faculty" readonly>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Filière</label>
+                                        <input name="filiere" ng-model="$ctrl.student.filiere" readonly>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Parcours</label>
+                                        <input name="training" ng-model="$ctrl.student.training" readonly>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Classe</label>
+                                        <input name="classe" ng-model="$ctrl.student.classe" readonly>
+                                        <div class="sf-note"><?= $this->studentName ?></div>
+                                    </md-input-container>
+                                </div>
+                                <div class="sf-check">
+                                    <md-checkbox class="md-primary" ng-model="$ctrl.student.isRepeating" name="teacher_status" ng-disabled="true" aria-label="Redoublant" md-no-ink></md-checkbox>
+                                    Redoublant
                                 </div>
                             </div>
-                                    </div>
-                          </md-toolbar>
-                        
-    <div class="panel-body" >      
 
-      <!--Showing tabs -->
-
-                <md-content>
-                <div  layout="column" ng-cloak class="md-inline-form" style='overflow: hidden;' >
-                     
- 
-                    <form  method="POST" action="saveRegistration" enctype="multipart/form-data" name="stdRegistrationForm">                            
-                    <div class="row" style=' color:#636e72;'>
-                        <div class="col-md-9">
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom de l'établissement:</label>
-                            <input name="faculty" ng-model='$ctrl.student.faculty' readonly />
-                                <div ng-messages="stdRegistrationForm.faculty.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container> 
-                            
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom de la filière:</label>
-                            <input name="filiere" ng-model='$ctrl.student.filiere' readonly />
-                                <div ng-messages="stdRegistrationForm.filiere.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>  
-                            
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom du parcourt:</label>
-                            <input name="training" ng-model='$ctrl.student.training' readonly />
-                                <div ng-messages="stdRegistrationForm.training.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>   
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Classe:</label>
-                            
-                            <input name="classe"   ng-model='$ctrl.student.classe' readonly />
-                            
-                                <div ng-messages="stdRegistrationForm.classe.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div> <br />
-                          <span class="text-info small"><?=$this->studentName?></span>  
-                          </md-input-container>   
-                            
-                          <md-input-container class="md-block" flex-gt-sm>
-                              <md-checkbox ng-disabled="true" class='md-primary' ng-model="$ctrl.student.isRepeating"  name='teacher_status' ng-checked="($ctrl.student.isRepeating)" aria-label="Actif ?" md-no-ink > Redoublant?</md-checkbox>
-                          </md-input-container>                             
-       
-                        </div>                        
-                        <div class="col-md-3">
-                          <span class="small text-danger">Taille limite de la photo:65KO</span>
-                          <img style="width:200px; height:200px;" ng-src="{{$ctrl.student.imageSrc;}}" />      
-                          <md-input-container class="md-block" flex-gt-sm>
-  
-                              <input  type ="file" name="imageSrc" ng-file-select="onFileSelect($files)" ng-model="$ctrl.student.imageSrc" accept="image/*"   />
-                                <div ng-messages="stdRegistrationForm.imageSrc.$error">
-                                    <div ng-message="required">le champ photo est obligatoire</div>
-                                    <div ng-message="extension">Format de fichier invalid</div>
-                                    
-                                </div> 
-                          </md-input-container>       
-                          
-   
-                        </div>
-
-                    </div>
-                     
-                            <md-toolbar>
-                            <div class="md-toolbar-tools">
-                              <h2>Identifcation de l'étudiant</h2>
+                            <div class="sf-photo">
+                                <img ng-if="$ctrl.student.imageSrc" ng-src="{{$ctrl.student.imageSrc}}" alt="Photo de l'étudiant">
+                                <div class="ph" ng-if="!$ctrl.student.imageSrc"><i class="fa fa-user"></i></div>
+                                <label>
+                                    <i class="fa fa-camera"></i> Changer la photo
+                                    <input type="file" name="imageSrc" ng-file-select="onFileSelect($files)" ng-model="$ctrl.student.imageSrc" accept="image/*">
+                                </label>
+                                <span class="hint">Taille maximale : 65 Ko</span>
+                                <div ng-messages="stdRegistrationForm.imageSrc.$error" style="color: #B42318; font-size: 12px;">
+                                    <div ng-message="required">La photo est obligatoire.</div>
+                                    <div ng-message="extension">Format de fichier invalide.</div>
+                                </div>
                             </div>
-                          </md-toolbar>
-                          <div layout-gt-sm="row"  style='margin-top: 15px;'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom:</label>
-                            <input name="nom" ng-model="$ctrl.student.nom" required />
-                                <div ng-messages="stdRegistrationForm.nom.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Prénom:</label>
-                            <input name="prenom" ng-model="$ctrl.student.prenom"   />
-                                <div ng-messages="stdRegistrationForm.prenom.$error">
-                                    <div ng-message="required">le champ Prénom est obligatoire</div>
-                                    
-                                </div> 
-                          </md-input-container>
                         </div>
-                        <div layout-gt-sm="row" >
-                            <md-input-container class="md-block" flex-gt-sm>
-                              <label>Date de naissance</label>
-                              <md-datepicker   ng-model="$ctrl.student.dateOfBirth" ng-change="dateChanged()"  required disabled></md-datepicker>
-                              <input type="hidden" name="dateOfBirth"  value={{$ctrl.student.dateOfBirth}}   />
-                              <div ng-messages="stdRegistrationForm.dateOfBirth.$error">
-                                <div ng-message="valid">Format de date invalide</div>
-                                <div ng-message="required">le champ date de naissance est obligatoire</div>
+                    </div>
 
-                              </div>
-                            </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Ville de naissance:</label>
-                            <input name="bornAt" ng-model="$ctrl.student.bornAt" required />
-                                <div ng-messages="stdRegistrationForm.bornAt.$error">
-                                    <div ng-message="required">le champ Prénom est obligatoire</div>
-                                    
-                                </div> 
-                          </md-input-container>
+                    <!-- Student identification -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-user fa-title"></i><h5>Identification de l'étudiant</h5>
                         </div>
-                          <div layout-gt-sm="row"  >
-                                <md-input-container class="md-block" flex-gt-sm>
+                        <div class="sf-card-body">
+                            <div class="sf-grid c3">
+                                <md-input-container class="md-block">
+                                    <label>Nom</label>
+                                    <input name="nom" ng-model="$ctrl.student.nom" required>
+                                    <div ng-messages="stdRegistrationForm.nom.$error">
+                                        <div ng-message="required">Le nom est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Prénom</label>
+                                    <input name="prenom" ng-model="$ctrl.student.prenom">
+                                </md-input-container>
+                                <md-input-container class="md-block">
                                     <label>Sexe</label>
-                                    <md-select name='gender' ng-model="$ctrl.student.gender" required  >
+                                    <md-select name="gender" ng-model="$ctrl.student.gender" required>
                                         <md-option value="M">Masculin</md-option>
                                         <md-option value="F">Féminin</md-option>
                                     </md-select>
                                     <div ng-messages="stdRegistrationForm.gender.$error">
-                                        <div ng-message="required">le champ Sexe est obligatoire</div>
-
-                                    </div>                                    
-                                </md-input-container>
-                          
-     
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Numéro de téléphone</label>
-                                    <input name="phoneNumber" ng-model="$ctrl.student.phoneNumber" ng-pattern="/^[0-9]{9}$/" required />
-                                    <div ng-messages="stdRegistrationForm.phoneNumber.$error">
-                                        <div ng-message="required">le champ numéro de téléphone est obligatoire</div>
-                                        <div ng-message="pattern">Numéro de téléphone invalid</div>
-                         
+                                        <div ng-message="required">Le sexe est obligatoire.</div>
                                     </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Email</label>
-                                    <input name="email" ng-model="$ctrl.student.email"  type="email" required  minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/"  />
-                                    <div ng-messages="stdRegistrationForm.email.$error" role="alert">
-                                       <div ng-message-exp="['required', 'minlength', 'maxlength', 'pattern']">
-                                          votre email doit contenir au moins 10 et être semblable à un email.
-                                        </div>
+
+                                <md-input-container class="md-block">
+                                    <label>Date de naissance</label>
+                                    <md-datepicker name="dateOfBirthPicker" ng-model="$ctrl.student.dateOfBirth" ng-change="dateChanged()" required disabled></md-datepicker>
+                                    <input type="hidden" name="dateOfBirth" value="{{$ctrl.student.dateOfBirth}}">
+                                    <div ng-messages="stdRegistrationForm.dateOfBirthPicker.$error">
+                                        <div ng-message="valid">Format de date invalide.</div>
+                                        <div ng-message="required">La date de naissance est obligatoire.</div>
                                     </div>
                                 </md-input-container>
-   
-                        </div>
-
-
-                          <div layout-gt-sm="row" style='margin-top: 5px;' >
-                                <md-input-container class="md-block" flex-gt-sm>
+                                <md-input-container class="md-block">
+                                    <label>Ville de naissance</label>
+                                    <input name="bornAt" ng-model="$ctrl.student.bornAt" required>
+                                    <div ng-messages="stdRegistrationForm.bornAt.$error">
+                                        <div ng-message="required">La ville de naissance est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
                                     <label>Langue</label>
-                                    <md-select name ='language' ng-model="$ctrl.student.language" required >
+                                    <md-select name="language" ng-model="$ctrl.student.language" required>
                                         <md-option value="FR">Français</md-option>
                                         <md-option value="ANG">Anglais</md-option>
-                                      </md-select>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.language.$error">
-                                        <div ng-message="required">le champ Langue est obligatoire</div>
-                                    </div> 
+                                        <div ng-message="required">La langue est obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
+
+                                <md-input-container class="md-block">
                                     <label>Nationalité</label>
-                                    <md-select name='nationality' ng-model="$ctrl.student.nationality" required  >
-                                        <md-option ng-repeat="country in $ctrl.countries" ng-value="country.sortname" >
-                                          {{country.name}}
-                                        </md-option>
-                                      </md-select>
+                                    <md-select name="nationality" ng-model="$ctrl.student.nationality" required>
+                                        <md-option ng-repeat="country in $ctrl.countries" ng-value="country.sortname">{{country.name}}</md-option>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.nationality.$error">
-                                        <div ng-message="required">le champ Nationalité est obligatoire</div>
-                                    </div>                                     
+                                        <div ng-message="required">La nationalité est obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
+                                <md-input-container class="md-block">
                                     <label>Région d'origine</label>
-                                    <md-select name='regionOfOrigin' ng-model="$ctrl.student.regionOfOrigin" md-on-open="$ctrl.getRegions($ctrl.student.nationality)" required >
-                                        <md-option ng-repeat="region in $ctrl.regions" ng-value="region.name" >
-                                          {{region.name}}
-                                        </md-select>
+                                    <md-select name="regionOfOrigin" ng-model="$ctrl.student.regionOfOrigin" md-on-open="$ctrl.getRegions($ctrl.student.nationality)" required>
+                                        <md-option ng-repeat="region in $ctrl.regions" ng-value="region.name">{{region.name}}</md-option>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.regionOfOrigin.$error">
-                                        <div ng-message="required">le champ Religion est obligatoire</div>
-                                    </div> 
+                                        <div ng-message="required">La région d'origine est obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-
-                          </div>
-   
-                          <div layout-gt-sm="row" style='margin-top: 5px;' >
-
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Réligion</label>
-                                    <md-select name='religion' ng-model="$ctrl.student.religion" required >
+                                <md-input-container class="md-block">
+                                    <label>Religion</label>
+                                    <md-select name="religion" ng-model="$ctrl.student.religion" required>
                                         <md-option value="CATHOLIQUE">Catholique</md-option>
                                         <md-option value="PROTESTANT">Protestant</md-option>
                                         <md-option value="MUSULMAN">Musulman</md-option>
-                                        <md-option value="AUTRE">Autres</md-option>
-                                      </md-select>
+                                        <md-option value="AUTRE">Autre</md-option>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.religion.$error">
-                                        <div ng-message="required">le champ Religion est obligatoire</div>
-                                    </div> 
+                                        <div ng-message="required">La religion est obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
+                            </div>
+
+                            <div class="sf-grid c3">
+                                <md-input-container class="md-block">
+                                    <label>Téléphone</label>
+                                    <input name="phoneNumber" ng-model="$ctrl.student.phoneNumber" ng-pattern="/^[0-9]{9}$/" required>
+                                    <div ng-messages="stdRegistrationForm.phoneNumber.$error">
+                                        <div ng-message="required">Le téléphone est obligatoire.</div>
+                                        <div ng-message="pattern">9 chiffres attendus.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block span2">
+                                    <label>Email</label>
+                                    <input name="email" type="email" ng-model="$ctrl.student.email" required minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/">
+                                    <div ng-messages="stdRegistrationForm.email.$error" role="alert">
+                                        <div ng-message-exp="['required', 'minlength', 'maxlength', 'pattern', 'email']">Saisissez un email valide (au moins 10 caractères).</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+
+                            <div class="sf-grid c4">
+                                <md-input-container class="md-block">
                                     <label>Situation matrimoniale</label>
-                                    <md-select name='maritalStatus' ng-model="$ctrl.student.maritalStatus" required >
+                                    <md-select name="maritalStatus" ng-model="$ctrl.student.maritalStatus" required>
                                         <md-option value="CELIBATAIRE">Célibataire</md-option>
                                         <md-option value="MARIÉ(E)">Marié(e)</md-option>
                                         <md-option value="DIVORCÉ(E)">Divorcé(e)</md-option>
                                         <md-option value="VEUF">Veuf</md-option>
                                         <md-option value="VEUVE">Veuve</md-option>
-                                      </md-select>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.maritalStatus.$error">
-                                        <div ng-message="required">le champ Situation matrimoniale est obligatoire</div>
-                                    </div> 
-                                </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Situation d'emploi</label>
-                                    <md-select name='workingStatus' ng-model="$ctrl.student.workingStatus" required >
-                                        <md-option value="EMPLOYÉ(E)">Employé</md-option>
-                                        <md-option value="SANS EMPLOI">Sans emploi</md-option>
-
-                                      </md-select>
-                                    <div ng-messages="stdRegistrationForm.workingStatus.$error">
-                                        <div ng-message="required">le champ Situation d'emploi est obligatoire</div>
-                                    </div> 
-                                </md-input-container>                              
-
-                          </div>                        
-                        
-                          <div layout-gt-sm="row" style='margin-top: 15px;' >
-                          
-
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Handicapé</label>
-                                    <md-select name='handicap' ng-model="$ctrl.student.handicap" ngchange="$ctrl.chkHandicap($ctrl.student.handicap)" required >
-                                        <md-option value="OUI">Oui</md-option>
-                                        <md-option value="NON">Non</md-option>
-
-                                      </md-select>
-                                    <div ng-messages="stdRegistrationForm.handicap.$error">
-                                        <div ng-message="required">le champ Handicap est obligatoire</div>
-                                    </div> 
-                                </md-input-container>
-                              <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.chkHandicap($ctrl.student.handicap)">
-                                    <label>Préciser l'hanicap:</label>
-                                    <input name="handicap1" ng-model="$ctrl.student.handicap1" ng-required='$ctrl.chkHandicap($ctrl.student.handicap)' />
-                                        <div ng-messages="stdRegistrationForm.handicap1.$error">
-                                            <div ng-message="required">le champ Prénom est obligatoire</div>
-
-                                        </div> 
-                          
-                                </md-input-container>
-
-                                <md-input-container class="md-block" flex-gt-sm>
-
-                                </md-input-container>                            
-                          </div>
-                        
-                          
- <!-- identification du père -->
-                          <md-toolbar>
-                            <div class="md-toolbar-tools">
-                              <h2>Identifcation de du père</h2>
-                            </div>
-                          </md-toolbar>
-                           <div layout-gt-sm="row" style='margin-top: 15px;'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom et Prénoms:</label>
-                            <input name="fatherName" ng-model="$ctrl.student.fatherName" required />
-                                <div ng-messages="stdRegistrationForm.fatherName.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Profession</label>
-                            <input name="fatherProfession" ng-model="$ctrl.student.fatherProfession" />
-                                <div ng-messages="stdRegistrationForm.fatherProfession.$error">
-                                    <div ng-message="required">le champ Profession est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
-                           <div layout-gt-sm="row" style='margin-top: 5px;' >
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Pays de Résidence</label>
-                                    <md-select name='fatherCountry' ng-model="$ctrl.student.fatherCountry" required >
-                                        <md-option ng-repeat="country in $ctrl.countries" ng-value="country.sortname" >
-                                          {{country.name}}
-                                        </md-option>
-                                    </md-select>
-                                    <div ng-messages="stdRegistrationForm.fatherCountry.$error">
-                                        <div ng-message="required">le champ Pays de résidence est obligatoire</div>
-                                    </div> 
-                                </md-input-container>
-
-                                <md-input-container class="md-block" flex-gt-sm>
-                                <label>Ville de résidence</label>
-                                    <md-select name="fatherCity" ng-model="$ctrl.student.fatherCity" md-on-open="$ctrl.getCities($ctrl.student.fatherCountry)" >
-                                    
-                                        <md-option ng-repeat="city in $ctrl.cities" ng-value="city.name" >
-                                          {{city.name}}
-                                        </md-option>
-                                    </md-select>
-                                    
-                                    <div ng-messages="stdRegistrationForm.fatherCity.$error">
-                                        <div ng-message="required">le champ Région de résidence est obligatoire</div>
-                                    </div> 
-                                </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-
-                                </md-input-container>
-                          </div>
-                           <div layout-gt-sm="row" style='margin-top: 10px;'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Numéro de téléphone:</label>
-                            <input name="fatherPhoneNumber" ng-model="$ctrl.student.fatherPhoneNumber" ng-pattern="/^[0-9]{9}$/" required  />
-                                <div ng-messages="stdRegistrationForm.fatherPhoneNumber.$error">
-                                    <div ng-message="pattern">Numéro de téléphone invalid</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Email:</label>
-                            <input name="fatherEmail" type="email" ng-model="$ctrl.student.fatherEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/" />
-                                <div ng-messages="stdRegistrationForm.fatherEmail.$error">
-                                       <div ng-message-exp="['required', 'minlength', 'maxlength', 'pattern']">
-                                          votre email doit contenir au moins 10 et être semblable à un email.
-                                        </div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
- <!-- FIn identification du père -->
- 
-  <!-- identification de la mère -->
-                            <md-toolbar>
-                            <div class="md-toolbar-tools">
-                              <h2>Identifcation de la mère</h2>
-                            </div>
-                          </md-toolbar>
-                             <div layout-gt-sm="row" style='margin-top: 15px;'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom et Prénoms de la mère:</label>
-                            <input name="motherName" ng-model="$ctrl.student.motherName" required />  
-                                <div ng-messages="stdRegistrationForm.motherName.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Profession</label>
-                            <input name="motherProfession" ng-model="$ctrl.student.motherProfession"  />
-                                <div ng-messages="stdRegistrationForm.motherProfession.$error">
-                                    <div ng-message="required">le champ Prénom est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
-                           <div layout-gt-sm="row" style='margin-top: 5px;' >
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Pays de Résidence</label>
-                                    <md-select name="motherCountry" ng-model="$ctrl.student.motherCountry" required >
-                                        <md-option ng-repeat="country in $ctrl.countries_1" ng-value="country.sortname" >
-                                          {{country.name}}
-                                        </md-option>
-                                      </md-select>
-                                    <div ng-messages="stdRegistrationForm.motherCountry.$error">
-                                        <div ng-message="required">le champ Ville  de résidence est obligatoire</div>
+                                        <div ng-message="required">Champ obligatoire.</div>
                                     </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Ville de résidence</label>
-                                    <md-select name="motherCity" ng-model="$ctrl.student.motherCity" md-on-open="$ctrl.getCities_1($ctrl.student.motherCountry)" >
-                                    
-                                        <md-option ng-repeat="city in $ctrl.cities_1" ng-value="city.name" >
-                                          {{city.name}}
-                                        </md-option>
+                                <md-input-container class="md-block">
+                                    <label>Situation d'emploi</label>
+                                    <md-select name="workingStatus" ng-model="$ctrl.student.workingStatus" required>
+                                        <md-option value="EMPLOYÉ(E)">Employé(e)</md-option>
+                                        <md-option value="SANS EMPLOI">Sans emploi</md-option>
                                     </md-select>
-                                    <div ng-messages="stdRegistrationForm.motherCity.$error">
-                                        <div ng-message="required">le champ Région de résidence est obligatoire</div>
-                                    </div>                                    
+                                    <div ng-messages="stdRegistrationForm.workingStatus.$error">
+                                        <div ng-message="required">Champ obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                            
-                               
-                                </md-input-container>
-
-                          </div>
-                           <div layout-gt-sm="row" style='margin-top: 15px;' >
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Numéro de téléphone:</label>
-                            <input name="motherPhoneNumber" ng-model="$ctrl.student.motherPhoneNumber" ng-pattern="/^[0-9]{9}$/"  required />
-                                <div ng-messages="stdRegistrationForm.motherPhoneNumber.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-                                    <div ng-message="pattern">Numéro de téléphone invalid</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Email:</label>
-                            <input name="motherEmail" type="email" ng-model="$ctrl.student.motherEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/" />
-                                <div ng-messages="stdRegistrationForm.motherEmail.$error">
-                                       <div ng-message-exp="['required', 'minlength', 'maxlength', 'pattern']">
-                                          votre email doit contenir au moins 10 et être semblable à un email.
-                                        </div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
- <!-- FIn identification de la mère -->
- 
-   <!-- identification du tuteur -->
-                          <md-toolbar>
-                            <div class="md-toolbar-tools">
-                                <h2>Identifcation du Sponsor</h2> <h5>(Celui qui prend en charge votre scolarité)</h5>
-                            </div>
-                          </md-toolbar>
-                             <div layout-gt-sm="row" style='margin-top: 15px;' >
-                                 <p>Votre sponsor c'est votre:</p>
-                            <md-input-container class="md-block" flex-gt-sm>
-                               <md-radio-group ng-model="$ctrl.sponsor">
-
-                                 <md-radio-button  value="PERE" class="md-primary">Père</md-radio-button>
-                                 <md-radio-button value="MERE" class="md-primary">Mère </md-radio-button>
-                                 <md-radio-button value="AUTRE" class="md-primary">Autre</md-radio-button>
-
-                               </md-radio-group> 
-                            </md-input-container>
-                             </div>
-            <div ng-hide="$ctrl.chkSponsor($ctrl.sponsor)">                    
-                        <div layout-gt-sm="row" style='margin-top: 15px;'  >
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Nom et Prénoms:</label>
-                            <input name="sponsorName" ng-model="$ctrl.student.sponsorName" ng-required='!$ctrl.chkSponsor($ctrl.sponsor)'  />
-                                <div ng-messages="stdRegistrationForm.sponsorName.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Profession</label>
-                            <input name="sponsorProfession" ng-model="$ctrl.student.sponsorProfession"  />
-                                <div ng-messages="stdRegistrationForm.sponsorProfession.$error">
-                                    <div ng-message="required">le champ Prénom est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
-                           <div layout-gt-sm="row" style='margin-top: 5px;' >
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Pays de Résidence</label>
-                                    <md-select name="sponsorCountry" ng-model="$ctrl.student.sponsorCountry" ng-required='!$ctrl.chkSponsor($ctrl.sponsor)'>
-                                        <md-option ng-repeat="country in $ctrl.countries_2" ng-value="country.sortname" >
-                                          {{country.name}}
-                                        </md-option>
-                                      </md-select>
-                                    <div ng-messages="stdRegistrationForm.sponsorCountry.$error">
-                                        <div ng-message="required">le champ Région de résidence est obligatoire</div>
-                                    </div>                                     
-                                </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                                    <label>Ville de résidence</label>
-                                    <md-select name="sponsorCity" ng-model="$ctrl.student.sponsorCity" md-on-open="$ctrl.getCities_2($ctrl.student.sponsorCountry)"  >
-                                    
-                                        <md-option ng-repeat="city in $ctrl.cities_2" ng-value="city.name" >
-                                          {{city.name}}
-                                        </md-option>
+                                <md-input-container class="md-block">
+                                    <label>Situation de handicap</label>
+                                    <md-select name="handicap" ng-model="$ctrl.student.handicap" ng-change="$ctrl.chkHandicap($ctrl.student.handicap)" required>
+                                        <md-option value="OUI">Oui</md-option>
+                                        <md-option value="NON">Non</md-option>
                                     </md-select>
-                                    <div ng-messages="stdRegistrationForm.sponsorCity.$error">
-                                        <div ng-message="required">le champ Région de résidence est obligatoire</div>
-                                    </div>                                     
+                                    <div ng-messages="stdRegistrationForm.handicap.$error">
+                                        <div ng-message="required">Champ obligatoire.</div>
+                                    </div>
                                 </md-input-container>
-                                <md-input-container class="md-block" flex-gt-sm>
-                               
+                                <md-input-container class="md-block" ng-show="$ctrl.chkHandicap($ctrl.student.handicap)">
+                                    <label>Préciser le handicap</label>
+                                    <input name="handicap1" ng-model="$ctrl.student.handicap1" ng-required="$ctrl.chkHandicap($ctrl.student.handicap)">
+                                    <div ng-messages="stdRegistrationForm.handicap1.$error">
+                                        <div ng-message="required">Précisez le handicap.</div>
+                                    </div>
                                 </md-input-container>
-
-                          </div>
-                           <div layout-gt-sm="row" style='margin-top: 15px;' >
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Numéro de téléphone:</label>
-                            <input name="sponsorPhoneNumber" ng-model="$ctrl.student.sponsorPhoneNumber" ng-pattern="/^[0-9]{9}$/" ng-required='!$ctrl.chkSponsor($ctrl.sponsor)' />
-                                <div ng-messages="stdRegistrationForm.sponsorPhoneNumber.$error">
-                                    <div ng-message="required">le champ nom est obligatoire</div>
-                                    <div ng-message="pattern">Numéro de téléphone invalid</div>
-
-                                </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Email:</label>
-                            <input name="sponsorEmail" ng-model="$ctrl.student.sponsorEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/" />
-                                <div ng-messages="stdRegistrationForm.sponsorEmail.$error">
-                                       <div ng-message-exp="['required', 'minlength', 'maxlength', 'pattern']">
-                                          votre email doit contenir au moins 10 et être semblable à un email.
-                                        </div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
-            </div>
- <!-- FIn identification du tuteur -->
- 
-   <!-- information du baccalauréat -->
-                               <md-toolbar>
-                            <div class="md-toolbar-tools">
-                              <h2>Etudes antérieures</h2>
                             </div>
-                          </md-toolbar>
-                        <div layout-gt-sm="row" style='margin-top: 15px;'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Dernier établissement:</label>
-                            <input name="lastSchool" ng-model="$ctrl.student.lastSchool" required />
-                                <div ng-messages="stdRegistrationForm.lastSchool.$error">
-                                    <div ng-message="required">le champ établissement est obligatoire</div>
+                        </div>
+                    </div>
 
-                                </div>   
-                          </md-input-container>
+                    <!-- Father -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-male fa-title"></i><h5>Identification du père</h5>
+                        </div>
+                        <div class="sf-card-body">
+                            <div class="sf-grid c3">
+                                <md-input-container class="md-block span2">
+                                    <label>Nom et prénoms</label>
+                                    <input name="fatherName" ng-model="$ctrl.student.fatherName" required>
+                                    <div ng-messages="stdRegistrationForm.fatherName.$error">
+                                        <div ng-message="required">Le nom du père est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Profession</label>
+                                    <input name="fatherProfession" ng-model="$ctrl.student.fatherProfession">
+                                </md-input-container>
 
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Type du diplôme d'entrée</label>
-                                    <md-select name="enteringDegree" ng-model="$ctrl.student.enteringDegree" ng-change='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' required >
-                                        <md-option value="BACCALAUREAT">BACCALAUREAT</md-option>
-                                        <md-option value="BREVET_DE_TECHNICIEN">BREVET DE TECHNICIEN</md-option>
+                                <md-input-container class="md-block">
+                                    <label>Pays de résidence</label>
+                                    <md-select name="fatherCountry" ng-model="$ctrl.student.fatherCountry" required>
+                                        <md-option ng-repeat="country in $ctrl.countries" ng-value="country.sortname">{{country.name}}</md-option>
+                                    </md-select>
+                                    <div ng-messages="stdRegistrationForm.fatherCountry.$error">
+                                        <div ng-message="required">Le pays de résidence est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Ville de résidence</label>
+                                    <md-select name="fatherCity" ng-model="$ctrl.student.fatherCity" md-on-open="$ctrl.getCities($ctrl.student.fatherCountry)">
+                                        <md-option ng-repeat="city in $ctrl.cities" ng-value="city.name">{{city.name}}</md-option>
+                                    </md-select>
+                                </md-input-container>
+                                <span></span>
+
+                                <md-input-container class="md-block">
+                                    <label>Téléphone</label>
+                                    <input name="fatherPhoneNumber" ng-model="$ctrl.student.fatherPhoneNumber" ng-pattern="/^[0-9]{9}$/" required>
+                                    <div ng-messages="stdRegistrationForm.fatherPhoneNumber.$error">
+                                        <div ng-message="required">Le téléphone du père est obligatoire.</div>
+                                        <div ng-message="pattern">9 chiffres attendus.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block span2">
+                                    <label>Email</label>
+                                    <input name="fatherEmail" type="email" ng-model="$ctrl.student.fatherEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/">
+                                    <div ng-messages="stdRegistrationForm.fatherEmail.$error">
+                                        <div ng-message-exp="['minlength', 'maxlength', 'pattern', 'email']">Saisissez un email valide (au moins 10 caractères).</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mother -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-female fa-title"></i><h5>Identification de la mère</h5>
+                        </div>
+                        <div class="sf-card-body">
+                            <div class="sf-grid c3">
+                                <md-input-container class="md-block span2">
+                                    <label>Nom et prénoms</label>
+                                    <input name="motherName" ng-model="$ctrl.student.motherName" required>
+                                    <div ng-messages="stdRegistrationForm.motherName.$error">
+                                        <div ng-message="required">Le nom de la mère est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Profession</label>
+                                    <input name="motherProfession" ng-model="$ctrl.student.motherProfession">
+                                </md-input-container>
+
+                                <md-input-container class="md-block">
+                                    <label>Pays de résidence</label>
+                                    <md-select name="motherCountry" ng-model="$ctrl.student.motherCountry" required>
+                                        <md-option ng-repeat="country in $ctrl.countries_1" ng-value="country.sortname">{{country.name}}</md-option>
+                                    </md-select>
+                                    <div ng-messages="stdRegistrationForm.motherCountry.$error">
+                                        <div ng-message="required">Le pays de résidence est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Ville de résidence</label>
+                                    <md-select name="motherCity" ng-model="$ctrl.student.motherCity" md-on-open="$ctrl.getCities_1($ctrl.student.motherCountry)">
+                                        <md-option ng-repeat="city in $ctrl.cities_1" ng-value="city.name">{{city.name}}</md-option>
+                                    </md-select>
+                                </md-input-container>
+                                <span></span>
+
+                                <md-input-container class="md-block">
+                                    <label>Téléphone</label>
+                                    <input name="motherPhoneNumber" ng-model="$ctrl.student.motherPhoneNumber" ng-pattern="/^[0-9]{9}$/" required>
+                                    <div ng-messages="stdRegistrationForm.motherPhoneNumber.$error">
+                                        <div ng-message="required">Le téléphone de la mère est obligatoire.</div>
+                                        <div ng-message="pattern">9 chiffres attendus.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block span2">
+                                    <label>Email</label>
+                                    <input name="motherEmail" type="email" ng-model="$ctrl.student.motherEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/">
+                                    <div ng-messages="stdRegistrationForm.motherEmail.$error">
+                                        <div ng-message-exp="['minlength', 'maxlength', 'pattern', 'email']">Saisissez un email valide (au moins 10 caractères).</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sponsor -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-handshake-o fa-title"></i><h5>Sponsor</h5>
+                            <small>Personne qui prend en charge la scolarité</small>
+                        </div>
+                        <div class="sf-card-body">
+                            <div class="sf-radio">
+                                <span>Le sponsor est :</span>
+                                <md-radio-group ng-model="$ctrl.sponsor">
+                                    <md-radio-button value="PERE" class="md-primary">le père</md-radio-button>
+                                    <md-radio-button value="MERE" class="md-primary">la mère</md-radio-button>
+                                    <md-radio-button value="AUTRE" class="md-primary">une autre personne</md-radio-button>
+                                </md-radio-group>
+                            </div>
+
+                            <div class="sf-sub" ng-hide="$ctrl.chkSponsor($ctrl.sponsor)">
+                                <div class="sf-grid c3">
+                                    <md-input-container class="md-block span2">
+                                        <label>Nom et prénoms</label>
+                                        <input name="sponsorName" ng-model="$ctrl.student.sponsorName" ng-required="!$ctrl.chkSponsor($ctrl.sponsor)">
+                                        <div ng-messages="stdRegistrationForm.sponsorName.$error">
+                                            <div ng-message="required">Le nom du sponsor est obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Profession</label>
+                                        <input name="sponsorProfession" ng-model="$ctrl.student.sponsorProfession">
+                                    </md-input-container>
+
+                                    <md-input-container class="md-block">
+                                        <label>Pays de résidence</label>
+                                        <md-select name="sponsorCountry" ng-model="$ctrl.student.sponsorCountry" ng-required="!$ctrl.chkSponsor($ctrl.sponsor)">
+                                            <md-option ng-repeat="country in $ctrl.countries_2" ng-value="country.sortname">{{country.name}}</md-option>
+                                        </md-select>
+                                        <div ng-messages="stdRegistrationForm.sponsorCountry.$error">
+                                            <div ng-message="required">Le pays de résidence est obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Ville de résidence</label>
+                                        <md-select name="sponsorCity" ng-model="$ctrl.student.sponsorCity" md-on-open="$ctrl.getCities_2($ctrl.student.sponsorCountry)">
+                                            <md-option ng-repeat="city in $ctrl.cities_2" ng-value="city.name">{{city.name}}</md-option>
+                                        </md-select>
+                                    </md-input-container>
+                                    <span></span>
+
+                                    <md-input-container class="md-block">
+                                        <label>Téléphone</label>
+                                        <input name="sponsorPhoneNumber" ng-model="$ctrl.student.sponsorPhoneNumber" ng-pattern="/^[0-9]{9}$/" ng-required="!$ctrl.chkSponsor($ctrl.sponsor)">
+                                        <div ng-messages="stdRegistrationForm.sponsorPhoneNumber.$error">
+                                            <div ng-message="required">Le téléphone du sponsor est obligatoire.</div>
+                                            <div ng-message="pattern">9 chiffres attendus.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block span2">
+                                        <label>Email</label>
+                                        <input name="sponsorEmail" type="email" ng-model="$ctrl.student.sponsorEmail" minlength="10" maxlength="100" ng-pattern="/^.+@.+\..+$/">
+                                        <div ng-messages="stdRegistrationForm.sponsorEmail.$error">
+                                            <div ng-message-exp="['minlength', 'maxlength', 'pattern', 'email']">Saisissez un email valide (au moins 10 caractères).</div>
+                                        </div>
+                                    </md-input-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Previous studies -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-book fa-title"></i><h5>Études antérieures</h5>
+                        </div>
+                        <div class="sf-card-body">
+                            <div class="sf-grid c3">
+                                <md-input-container class="md-block">
+                                    <label>Dernier établissement</label>
+                                    <input name="lastSchool" ng-model="$ctrl.student.lastSchool" required>
+                                    <div ng-messages="stdRegistrationForm.lastSchool.$error">
+                                        <div ng-message="required">Le dernier établissement est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Diplôme d'entrée</label>
+                                    <md-select name="enteringDegree" ng-model="$ctrl.student.enteringDegree" ng-change="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)" required>
+                                        <md-option value="BACCALAUREAT">Baccalauréat</md-option>
+                                        <md-option value="BREVET_DE_TECHNICIEN">Brevet de technicien</md-option>
                                         <md-option value="BTS">BTS</md-option>
                                         <md-option value="DUT">DUT</md-option>
                                         <md-option value="GCE/A">GCE/A</md-option>
                                         <md-option value="HND">HND</md-option>
-                                        <md-option value="LICENCE">LICENCE</md-option>
-                                        <md-option value="MASTER">MASTER</md-option>
-                                      </md-select>
+                                        <md-option value="LICENCE">Licence</md-option>
+                                        <md-option value="MASTER">Master</md-option>
+                                    </md-select>
                                     <div ng-messages="stdRegistrationForm.enteringDegree.$error">
-                                        <div ng-message="required">le champ diplôme de résidence est obligatoire</div>
-                                    </div>  
-                          </md-input-container>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Matricule du diplôme:</label>
-                            <input name="degreeId" ng-model="$ctrl.student.degreeId" required />
-                                <div ng-messages="stdRegistrationForm.degreeId.$error">
-                                    <div ng-message="required">le champ matricule est obligatoire</div>
-
-                                </div>   
-                          </md-input-container>
-                        </div> 
-                        <div layout-gt-sm="row" style='margin-top: 5px;' ng-show='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)'>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Série:</label>
-                            <md-select name="degreeOption" ng-model="$ctrl.student.degreeOption" ng-required='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' >
-
-                                        <md-option value="A">A</md-option>
-                                        <md-option value="C">C</md-option>
-                                        <md-option value="TI">TI</md-option>
-                                        <md-option value="D">D</md-option>
-                                        <md-option value="E">E</md-option>
-                                        <md-option value="F1">F1</md-option>
-                                        <md-option value="F3">F3</md-option>
-                                        <md-option value="F4">F4</md-option>
-                                        <md-option value="F5">F5</md-option>
-                                        <md-option value="ESF">ESF</md-option>
-                                        <md-option value="SCIENCE">SCIENCE</md-option>
-                                        <md-option value="ART">ART</md-option>
-                                      </md-select>
-                                    <div ng-messages="stdRegistrationForm.degreeOption.$error">
-                                        <div ng-message="required">le champ Série est obligatoire</div>
-                                    </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Sous centre d'examen:</label>
-                            <input name="degreeExamCenter" ng-model="$ctrl.student.degreeExamCenter" ng-required='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' />
-                                <div ng-messages="stdRegistrationForm.degreeExamCenter.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                         
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Session:</label>
-                            <input name="degreeSession" ng-model="$ctrl.student.degreeSession" ng-required='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' />
-                                <div ng-messages="stdRegistrationForm.degreeSession.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-
-                               </div>   
-                          </md-input-container>
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Reférence:</label>
-                            <input name="degreeReferenceId" ng-model="$ctrl.student.degreeReferenceId" ng-required='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' />
-                                <div ng-messages="stdRegistrationForm.degreeReferenceId.$error">
-                                    <div ng-message="required">le champ Prénom est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Jury:</label>
-                            <input name="degreeJuryNumber" ng-model="$ctrl.student.degreeJuryNumber" ng-required='$ctrl.isBaccalaureat($ctrl.student.enteringDegree)' />
-                                <div ng-messages="stdRegistrationForm.degreeJuryNumber.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-
-                               </div>   
-                          </md-input-container>                            
-                        </div> 
- <!-- FIn identification du baccalauréat -->
- 
- 
-<!-- informations complémentaire -->
-                            <md-toolbar>
-                            <div class="md-toolbar-tools">
-                              <h2>Informationis complémentaires</h2>
+                                        <div ng-message="required">Le diplôme d'entrée est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Matricule du diplôme</label>
+                                    <input name="degreeId" ng-model="$ctrl.student.degreeId" required>
+                                    <div ng-messages="stdRegistrationForm.degreeId.$error">
+                                        <div ng-message="required">Le matricule du diplôme est obligatoire.</div>
+                                    </div>
+                                </md-input-container>
                             </div>
-                          </md-toolbar>
-                         <div layout-gt-sm="row" style='margin-top: 15px;' >
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Activités sportives:</label>
-                            <input name="sport" ng-model="$ctrl.student.sport"  />
-                                <div ng-messages="stdRegistrationForm.sport.$error">
-                                    <div ng-message="required">Ce champ est obligatoire</div>
 
-                                </div>   
-                          </md-input-container>
-                          </div> 
-                          <div layout-gt-sm="row" >
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Activités associatives:</label>
-                            <input name="association" ng-model="$ctrl.student.association"  />
-                                <div ng-messages="stdRegistrationForm.association.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                        </div> 
-                           <div layout-gt-sm="row" style='margin-top: -15px;' >
-                           <md-input-container class="md-block" flex-gt-sm>
-                            <label>Activités culturelles:</label>
-                            <input name="cultural" ng-model="$ctrl.student.cultural" />
-                                <div ng-messages="stdRegistrationForm.cultural.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                           </div>
-                           <div layout-gt-sm="row" >
-
-                          <md-input-container class="md-block" flex-gt-sm>
-                            <label>Connaissances informatique:</label>
-                            <input name="computer" ng-model="$ctrl.student.computer"  />
-                                <div ng-messages="stdRegistrationForm.computer.$error">
-                                    <div ng-message="required">Ce champ  est obligatoire</div>
-                                    <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                                </div> 
-                          </md-input-container>
-                          </div>
-<div layout-gt-sm="row" class="text-info small" style="background-color: white">
-                <md-checkbox name='certified'
-                  ng-model="data.cb2"
-                  aria-label="Checkbox 2"
-                  ng-true-value="'yup'"
-                  ng-false-value="'nope'"
-                  class="md-primary md-align-top-left" required flex>
-                    
-                Je certifie que les informations que je fournies à travers le présent formulaire sont exactes et vérifiables  <br/>
-                <div ng-messages="stdRegistrationForm.certified.$error">
-                   
-                    
-                </div> 
-              </md-checkbox>                
-            </div>
-<div layout-gt-sm="row" style="background-color: white">
-    <md-input-container class="md-block" flex-gt-sm></md-input-container>
-</div> <br /> <br />
-<!--
-            <div layout-gt-sm="row" style="background-color: white">
-                
-                <md-input-container class="md-block" flex-gt-sm>
-                    <span ng-show="stdRegistrationForm.$invalid" class='small text-danger pull-right'>Vérifiez que vous avez charger votre photo et renseigner tous les champs obligatoires.</span>
-                </md-input-container>
-                <md-input-container class="md-block " flex-gt-sm>
-                    <div class="pull-right " >
-
-                        <md-button type="submit"   class="md-raised md-primary" ng-disabled="stdRegistrationForm.$invalid">Enrégistrer</md-button>
+                            <div class="sf-sub" ng-show="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                <div class="sf-grid c5">
+                                    <md-input-container class="md-block">
+                                        <label>Série</label>
+                                        <md-select name="degreeOption" ng-model="$ctrl.student.degreeOption" ng-required="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                            <md-option ng-repeat="serie in ['A', 'C', 'TI', 'D', 'E', 'F1', 'F3', 'F4', 'F5', 'ESF', 'SCIENCE', 'ART']" ng-value="serie">{{serie}}</md-option>
+                                        </md-select>
+                                        <div ng-messages="stdRegistrationForm.degreeOption.$error">
+                                            <div ng-message="required">La série est obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Sous-centre d'examen</label>
+                                        <input name="degreeExamCenter" ng-model="$ctrl.student.degreeExamCenter" ng-required="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                        <div ng-messages="stdRegistrationForm.degreeExamCenter.$error">
+                                            <div ng-message="required">Champ obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Session</label>
+                                        <input name="degreeSession" ng-model="$ctrl.student.degreeSession" ng-required="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                        <div ng-messages="stdRegistrationForm.degreeSession.$error">
+                                            <div ng-message="required">Champ obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Référence</label>
+                                        <input name="degreeReferenceId" ng-model="$ctrl.student.degreeReferenceId" ng-required="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                        <div ng-messages="stdRegistrationForm.degreeReferenceId.$error">
+                                            <div ng-message="required">Champ obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                    <md-input-container class="md-block">
+                                        <label>Jury</label>
+                                        <input name="degreeJuryNumber" ng-model="$ctrl.student.degreeJuryNumber" ng-required="$ctrl.isBaccalaureat($ctrl.student.enteringDegree)">
+                                        <div ng-messages="stdRegistrationForm.degreeJuryNumber.$error">
+                                            <div ng-message="required">Champ obligatoire.</div>
+                                        </div>
+                                    </md-input-container>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    
-                </md-input-container>
-                <img id="spinner" ng-src="img/spinner.gif" style="display:none;">
-                
-            </div>
--->
 
- <!-- FIn informations complémentaires -->
-                      </form>
-                  
+                    <!-- Additional information -->
+                    <div class="sf-card">
+                        <div class="sf-card-head">
+                            <i class="fa fa-star-o fa-title"></i><h5>Informations complémentaires</h5>
+                        </div>
+                        <div class="sf-card-body">
+                            <div class="sf-grid c2">
+                                <md-input-container class="md-block">
+                                    <label>Activités sportives</label>
+                                    <input name="sport" ng-model="$ctrl.student.sport">
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Activités associatives</label>
+                                    <input name="association" ng-model="$ctrl.student.association">
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Activités culturelles</label>
+                                    <input name="cultural" ng-model="$ctrl.student.cultural">
+                                </md-input-container>
+                                <md-input-container class="md-block">
+                                    <label>Connaissances informatiques</label>
+                                    <input name="computer" ng-model="$ctrl.student.computer">
+                                </md-input-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certification -->
+                    <div class="sf-certify">
+                        <md-checkbox name="certified" ng-model="data.cb2" ng-true-value="'yup'" ng-false-value="'nope'" class="md-primary" required aria-label="Certification"></md-checkbox>
+                        <span>Je certifie que les informations fournies dans ce formulaire sont exactes et vérifiables.</span>
+                    </div>
+                </form>
+            </md-content>
+        </md-tab>
+
+        <!-- ===== Tab 2: pedagogical registration ===== -->
+        <md-tab label="Inscription pédagogique">
+            <md-content>
+                <div class="sf-card">
+                    <div class="sf-card-head">
+                        <i class="fa fa-list-ul fa-title"></i><h5>Unités d'enseignement</h5>
+                        <div class="sf-right">
+                            <span style="font-size: 12px; color: #6B7480;" ng-if="$ctrl.subjects.length">{{$ctrl.subjects.length}} UE</span>
+                            <button type="button" class="btn btn-danger btn-sm" style="border-radius: 6px;" ng-click="$ctrl.addSubject()">
+                                <i class="fa fa-plus"></i>&nbsp; Ajouter une UE
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="sf-table" ng-if="$ctrl.subjects.length">
+                        <thead>
+                        <tr>
+                            <th style="width: 15%;">Code</th>
+                            <th>Intitulé de l'UE</th>
+                            <th style="width: 14%;">Classe</th>
+                            <th style="width: 14%;">Semestre</th>
+                            <th style="width: 70px;"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr ng-repeat="subject in $ctrl.subjects">
+                            <td class="sf-code" ng-bind="subject.codeUe"></td>
+                            <td>{{subject.nomUe}}<span class="sf-rep" ng-if="subject.isRepeated === 1" title="UE reprise">Reprise</span></td>
+                            <td><span class="sf-badge cls" ng-bind="subject.classe"></span></td>
+                            <td ng-bind="subject.semester"></td>
+                            <td class="sf-act">
+                                <button type="button" class="btn btn-default btn-xs del" title="Retirer l'UE"
+                                        ng-if="subject.isRepeated !== 1" ng-click="$ctrl.deleteSubject(subject)"><i class="fa fa-trash-o"></i></button>
+                                <button type="button" class="btn btn-default btn-xs del" title="Retirer l'UE reprise (administrateur)"
+                                        ng-if="subject.isRepeated === 1 && <?= $isAdmin ? 'true' : 'false' ?>" ng-click="$ctrl.deleteSubject(subject)"><i class="fa fa-trash-o"></i></button>
+                                <button type="button" class="btn btn-default btn-xs" disabled title="Seul un administrateur peut retirer une UE reprise"
+                                        ng-if="subject.isRepeated === 1 && !<?= $isAdmin ? 'true' : 'false' ?>"><i class="fa fa-lock"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="sf-empty" ng-if="!$ctrl.subjects.length">
+                        <i class="fa fa-list-ul"></i> Aucune UE dans l'inscription pédagogique.
+                    </div>
                 </div>
             </md-content>
-    </div>
-  </div>                     
+        </md-tab>
 
-    </md-content>
-    
+        <!-- ===== Tabs 3–5: not built yet ===== -->
+        <md-tab label="Historique des inscriptions">
+            <md-content>
+                <div class="sf-card"><div class="sf-empty"><i class="fa fa-history"></i> Historique des inscriptions : bientôt disponible.</div></div>
+            </md-content>
+        </md-tab>
+        <md-tab label="Discipline">
+            <md-content>
+                <div class="sf-card"><div class="sf-empty"><i class="fa fa-gavel"></i> Discipline : bientôt disponible.</div></div>
+            </md-content>
+        </md-tab>
+        <md-tab label="Notes">
+            <md-content>
+                <div class="sf-card"><div class="sf-empty"><i class="fa fa-line-chart"></i> Notes : bientôt disponible.</div></div>
+            </md-content>
+        </md-tab>
+    </md-tabs>
 </div>
-
-
-                  </md-content>
-
-                </div>
-                <!-- End First tab -->
-
-
-
-                <!--End tab-->
-            </div>  
-        </div>
-                              </md-content>
-      </md-tab>
-      <!-- EN TAB --> 
-       
-
-            <md-tab label="Inscription pédagogique">
-                <md-content class="md-padding">
-                    <br />
-                    <button  type="button" ng-click="$ctrl.addSubject()" class="btn btn-danger btn" ><i class="fa fa-plus" ></i> Ajouter une UE</button></span>
-                                <br />
-                                <br />
-                                <br />
-                                <div style='background-color: #ffffff'>          
-                    <table class="table table-condensed table-hover table-striped">
-                                            <thead>
-                                                <tr class="bg-primary">
-                                                    <th width="15%">Code</th>
-                                                    <th>Intitulé UE</th>
-                                                    <th>Classe</th>
-                                                    <th>Semestre</th>
-
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr ng-repeat="subject in $ctrl.subjects">
-                                                  
-                                                  <td width="15%" ng-bind="subject.codeUe"></td>
-                                                  <td ng-bind="subject.nomUe"></td>
-                                                  <td ng-bind="subject.classe"></td>
-                                                  <td ng-bind="subject.semester"></td>
-                                                  <td>
-
-                                                      <i ng-show="subject.isRepeated!=1" style='cursor: pointer; color: red;'
-                                                         ng-click="$ctrl.deleteSubject(subject)" class="fa fa-trash-o"></i>   
-                                                      
-                                                      <i ng-show="subject.isRepeated===1" 
-                                                         ng-style="<?=($this->access('global.system.admin', null))?'cursor = pointer; color = red;':'cursor = pointer; color = grey;'?>" 
-                                                         ng-click="<?=($this->access('global.system.admin', null))?'$ctrl.deleteSubject(subject)':''?>" class="fa fa-trash-o"></i>                                                            
-                                                 <!--     <i ng-show="subject.isRepeated===1" style="cursor: pointer; color: grey;"  class="fa fa-trash-o"></i> -->
-                                                      <span></span>
-                                                  </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>  
-                </md-content>
-            </md-tab>
-            
-            <md-tab label="Historique des inscritpions">
-                <md-content class="md-padding">
-                    hello
-                </md-content>
-            </md-tab>
-            
-            
-            <md-tab label="Discipline">
-                <md-content class="md-padding">
-                    hello
-                </md-content>
-            </md-tab>
-            
-            <md-tab label="Notes">
-                <md-content class="md-padding">
-                    hello
-                </md-content>
-            </md-tab>
- 
-        
-        </md-tabs>       
-    </md-content>
-</div>
-

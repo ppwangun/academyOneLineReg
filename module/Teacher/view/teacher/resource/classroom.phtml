@@ -1,242 +1,307 @@
-
-
+<?php
+// Access rights, computed once (a PHP false would print "" and break the Angular expressions)
+$isAdmin            = (bool) $this->access('global.system.admin', null);
+$canCreateCampus    = $isAdmin || $this->access('campus.create', null);
+$canUpdateCampus    = $isAdmin || $this->access('campus.update', null);
+$canCreateBuilding  = $isAdmin || $this->access('building.create', null);
+$canCreateClassroom = $isAdmin || $this->access('campus.create', null);   // same right as in the original
+$b = fn($v) => $v ? 'true' : 'false';
+?>
 <link rel="stylesheet" href="js/calendar/fullcalendar/dist/fullcalendar.css"/>
 <?= $this->headScript()
         ->prependFile($this->basePath('js/calendar/fullcalendar/dist/gcal.js'))
         ->prependFile($this->basePath('js/calendar/fullcalendar/dist/fullcalendar.min.js'))
         ->prependFile($this->basePath('js/calendar/angular-ui-calendar/src/calendar.js'))
         ->prependFile($this->basePath('js/calendar/angular/angular.min.js'))
-         ->prependFile($this->basePath('js/calendar/moment/min/moment.min.js'))
+        ->prependFile($this->basePath('js/calendar/moment/min/moment.min.js'))
         ->prependFile($this->basePath('js/calendar/jquery/dist/jquery.min.js'))
-        ?>
+?>
 
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Campus, bâtiments et salles – same look as the other pages
+   ============================================================ */
+.gs-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.gs-page, .gs-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
+/* Header */
+/* Header: back link on the left, title centred */
+.gs-header          { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 18px; }
+.gs-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.gs-back:hover      { color: #1F3A5F; }
+.gs-title           { text-align: center; }
+.gs-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.gs-crumb           { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: #6B7480; }
+.gs-crumb .on       { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-weight: 400; }
+@media (max-width: 992px) { .gs-header { grid-template-columns: 1fr; } .gs-back { justify-self: center; } }
+.gs-crumb .fa-angle-right { color: #B0B8C4; }
 
+/* 3 columns */
+.gs-cols            { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
 
+/* Cards */
+.gs-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.gs-card-head       { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.gs-step            { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+                      background: #E8EEF6; color: #1F3A5F; font-size: 12px; font-weight: 400; flex: none; }
+.gs-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.gs-card-head small { display: block; font-size: 11.5px; color: #6B7480; text-transform: none; letter-spacing: 0; font-weight: 400; margin-top: 2px; }
+.gs-right           { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.gs-right .btn      { border-radius: 6px; }
+.gs-count           { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 11.5px; font-weight: 400; }
+
+/* Add form */
+.gs-form            { padding: 0 16px 12px; background: #FBFCFE; border-bottom: 1px solid #EEF1F5; }
+.gs-form md-input-container { margin-top: 26px; margin-bottom: 4px; }
+.gs-form-actions    { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+.gs-form-actions .btn { border-radius: 6px; }
+
+/* Lists */
+.gs-list            { list-style: none; margin: 0; padding: 6px; max-height: calc(100vh - 300px); overflow-y: auto; }
+.gs-item            { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
+.gs-item:hover      { background: #F4F6F8; }
+.gs-item.active     { background: #EEF3F9; border-color: #D3DDEA; }
+.gs-item.active .gs-ico { background: #1F3A5F; color: #FFFFFF; }
+.gs-item.static     { cursor: default; }
+.gs-ico             { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px;
+                      background: #EEF3F9; color: #1F3A5F; flex: none; }
+.gs-txt             { flex: 1 1 auto; min-width: 0; }
+.gs-code            { font-weight: 400; color: #8B1A1A; font-size: 13px; }   /* colour instead of bold */
+.gs-name            { display: block; font-size: 11.5px; color: #6B7480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-acts            { display: flex; gap: 4px; opacity: .55; }
+.gs-item:hover .gs-acts, .gs-item.active .gs-acts { opacity: 1; }
+.gs-acts .btn       { border-radius: 6px; padding: 2px 7px; }
+.gs-acts .gs-del:hover { background: #FDEEEE; color: #B42318; border-color: #F0C6C3; }
+.gs-chev            { color: #B0B8C4; }
+
+.gs-empty           { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; color: #9AA0A6; text-align: center; font-size: 12.5px; }
+.gs-empty .fa       { font-size: 24px; color: #CBD2DC; }
+
+/* "Modifier" buttons in the danger colour (the theme turns btn-danger green) */
+.gs-form-actions .gs-btn-edit       { background: #B42318 !important; border-color: #B42318 !important; color: #FFFFFF !important; }
+.gs-form-actions .gs-btn-edit:hover { background: #8E1B12 !important; border-color: #8E1B12 !important; }
+.gs-form-actions .gs-btn-edit[disabled] { opacity: .55; }
+
+@media (max-width: 1100px) { .gs-cols { grid-template-columns: 1fr; } }
 </style>
 
+<div class="gs-page" ng-init="$ctrl.initResources()">
 
-<div class="well" style="margin-left: -30px; margin-right: -30px;" ng-init="$ctrl.initResources()">
-        
-            <div class="row">
-                <div class='col-md-6'>
-                    <div >
-                    
-                    <span> <a href="home">Annuler</a></span>
-                    </div>
+    <!-- ============ Header ============ -->
+    <div class="gs-header">
+        <a class="gs-back" href="home"><i class="fa fa-arrow-left"></i> Retour</a>
+        <div class="gs-title">
+        <h4>Campus, bâtiments et salles de cours</h4>
+        <div class="gs-crumb">
+            <span>Choisissez un campus, puis un bâtiment, pour gérer ses salles.</span>
+            <span ng-if="selectedCampusId || selectedBuilding">
+                <i class="fa fa-map-marker"></i>
+                <span class="on" ng-repeat="camp in $ctrl.campuses | filter:{id: selectedCampusId}:true">{{camp.code}}</span>
+                <span ng-if="selectedBuilding && $ctrl.showClassroom"><i class="fa fa-angle-right"></i> <span class="on">{{selectedBuilding.code}}</span></span>
+            </span>
+        </div>
+        </div>
+    </div>
 
-                    
+    <div class="gs-cols">
+
+        <!-- ============ 1. Campus ============ -->
+        <div class="gs-card">
+            <div class="gs-card-head">
+                <span class="gs-step">1</span>
+                <h5>Campus <small>Sites de l'établissement</small></h5>
+                <div class="gs-right">
+                    <span class="gs-count" ng-if="$ctrl.campuses.length">{{$ctrl.campuses.length}}</span>
+                    <button type="button" class="btn btn-sm" ng-show="<?= $b($canCreateCampus || $canUpdateCampus) ?>"
+                            ng-class="$ctrl.showCampusForm ? 'btn-default' : 'btn-danger'"
+                            ng-click="$ctrl.showCampusForm = $ctrl.showCampusForm ? 0 : 1">
+                        <i class="fa" ng-class="$ctrl.showCampusForm ? 'fa-times' : 'fa-plus'"></i>&nbsp; {{$ctrl.showCampusForm ? 'Fermer' : 'Ajouter'}}
+                    </button>
                 </div>
-        
-
-
-                
             </div>
-</div>
-<div class="row">
-<div class="col-md-4"> 
-     <div class="form-view">
-         
-        <md-content  >
-            <h3>Gérer les campus</h3>
-            <md-checkbox  ng-model="$ctrl.showCampusForm" ng-disabled="" aria-label="Checkbox Indeterminate" ng-
 
-                ng-true-value="1"
-                ng-false-value="0"             
-                class="md-primary">
-
-            </md-checkbox>
-            <i ng-show="$ctrl.showCampusForm">Cacher le formulaire</i>  
-            <i ng-hide="$ctrl.showCampusForm">Afficher le formulaire</i>             
-            <form   name="classroomForm" ng-show="$ctrl.showCampusForm">
-                
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Nom du Campus:</label>
-                        <input name="name" ng-model="$ctrl.campus.campusName" required />
-                            <div ng-messages="classroomForm.name.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
-                    </md-input-container>
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Code campus:</label>
-                        <input name="name" ng-model="$ctrl.campus.campusCode" required />
-                            <div ng-messages="classroomForm.code.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
-                    </md-input-container>                 
-
-                <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('campus.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="addCampus($ctrl.campus)" class="btn btn-danger" ng-disabled="classroomForm.$invalid" ><i class="fa fa-plus"></i> &nbsp;Enrégistrer</button>
-                <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('campus.update', null))?true:false?> && $ctrl.isUpdate" type="button" ng-click="updateCampus($ctrl.campus)" class="btn btn-danger" ng-disabled="classroomForm3.$invalid" ><i class="fa fa-plus"></i> &nbsp;Modifier</button>
-         
-           
-
-
-
+            <form name="classroomForm" novalidate class="gs-form" ng-show="$ctrl.showCampusForm">
+                <md-input-container class="md-block">
+                    <label>Nom du campus</label>
+                    <input name="name" ng-model="$ctrl.campus.campusName" required>
+                    <div ng-messages="classroomForm.name.$error">
+                        <div ng-message="required">Le nom du campus est obligatoire.</div>
+                    </div>
+                </md-input-container>
+                <md-input-container class="md-block">
+                    <label>Code du campus</label>
+                    <input name="code" ng-model="$ctrl.campus.campusCode" required minlength="2">
+                    <div ng-messages="classroomForm.code.$error">
+                        <div ng-message="required">Le code du campus est obligatoire.</div>
+                        <div ng-message="minlength">Au moins 2 caractères.</div>
+                    </div>
+                </md-input-container>
+                <div class="gs-form-actions">
+                    <button type="button" class="btn btn-danger btn-sm" ng-show="<?= $b($canCreateCampus) ?> && !$ctrl.isUpdate"
+                            ng-disabled="classroomForm.$invalid" ng-click="addCampus($ctrl.campus)">
+                        <i class="fa fa-save"></i>&nbsp; Enregistrer
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm gs-btn-edit" ng-show="<?= $b($canUpdateCampus) ?> && $ctrl.isUpdate"
+                            ng-disabled="classroomForm.$invalid" ng-click="updateCampus($ctrl.campus)">
+                        <i class="fa fa-check"></i>&nbsp; Modifier
+                    </button>
+                </div>
             </form>
-        </md-content>  
-         
-            <table id="tblfilieres"  class="table table-striped table-hover table-condensed datatable">
-                <thead>
-                    <tr>
-                        <!--<th  > Nom campus</th>-->
-                        <th >Code</th>
-                        <th ></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr ng-repeat="camp in $ctrl.campuses" 
-                                        ng-style="{'background-color': camp.id === selectedCampusId ? 'gainsboro' : 'initial','color': camp.id === selectedCampusId ? 'white' : 'initial'}"
-                                        >
-                     <!-- <td ng-bind="camp.name"></td> -->
-                        <td ng-bind="camp.code" ng-click='showBuildings(camp)'></td>
-                        <td>
-                          <div class="btn-group">
-                          <button  type="button" ng-click="deleteCampus(fil)" class="btn btn-default btn btn-xs" ><i class="fa fa-trash-o "></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>         
-    </div>
-    
-    <!-- comment --></div>
 
-<div class=" col-md-4 ">
-    <div class="form-view">
+            <ul class="gs-list" ng-if="$ctrl.campuses.length">
+                <li class="gs-item" ng-repeat="camp in $ctrl.campuses" ng-class="{active: camp.id === selectedCampusId}" ng-click="showBuildings(camp)">
+                    <span class="gs-ico"><i class="fa fa-university"></i></span>
+                    <span class="gs-txt">
+                        <span class="gs-code">{{camp.code}}</span>
+                        <span class="gs-name" ng-if="camp.name">{{camp.name}}</span>
+                    </span>
+                    <span class="gs-acts">
+                        <button type="button" class="btn btn-default btn-xs gs-del" title="Supprimer le campus"
+                                ng-click="$event.stopPropagation(); deleteCampus(camp)"><i class="fa fa-trash-o"></i></button>
+                    </span>
+                    <i class="fa fa-angle-right gs-chev"></i>
+                </li>
+            </ul>
+            <div class="gs-empty" ng-if="!$ctrl.campuses.length">
+                <i class="fa fa-university"></i> Aucun campus enregistré.
+            </div>
+        </div>
 
-        
-        
-        <md-content ng-show='$ctrl.showBuilding' >
-            <h3>Gérer les bâtiments</h3>
-            <md-checkbox  ng-model="$ctrl.showBuildingForm" ng-disabled="" aria-label="Checkbox Indeterminate" ng-
+        <!-- ============ 2. Buildings ============ -->
+        <div class="gs-card">
+            <div class="gs-card-head">
+                <span class="gs-step">2</span>
+                <h5>Bâtiments <small>du campus sélectionné</small></h5>
+                <div class="gs-right" ng-show="$ctrl.showBuilding">
+                    <span class="gs-count" ng-if="$ctrl.buildings.length">{{$ctrl.buildings.length}}</span>
+                    <button type="button" class="btn btn-sm" ng-show="<?= $b($canCreateBuilding) ?>"
+                            ng-class="$ctrl.showBuildingForm ? 'btn-default' : 'btn-danger'"
+                            ng-click="$ctrl.showBuildingForm = $ctrl.showBuildingForm ? 0 : 1">
+                        <i class="fa" ng-class="$ctrl.showBuildingForm ? 'fa-times' : 'fa-plus'"></i>&nbsp; {{$ctrl.showBuildingForm ? 'Fermer' : 'Ajouter'}}
+                    </button>
+                </div>
+            </div>
 
-                ng-true-value="1"
-                ng-false-value="0"             
-                class="md-primary">
-
-            </md-checkbox>  
-            <i ng-show="$ctrl.showBuildingForm">Cacher le formulaire</i>  
-            <i ng-hide="$ctrl.showBuildingForm">Afficher le formulaire</i>  
-            
-            <form   name="classroomForm2" ng-show="$ctrl.showBuildingForm">
-
-               
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Nom du bâtiment:</label>
-                        <input name="name" ng-model="$ctrl.building.name" required />
-                            <div ng-messages="classroomForm2.name.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
+            <div ng-show="$ctrl.showBuilding">
+                <form name="classroomForm2" novalidate class="gs-form" ng-show="$ctrl.showBuildingForm">
+                    <md-input-container class="md-block">
+                        <label>Nom du bâtiment</label>
+                        <input name="name" ng-model="$ctrl.building.name" required>
+                        <div ng-messages="classroomForm2.name.$error">
+                            <div ng-message="required">Le nom du bâtiment est obligatoire.</div>
+                        </div>
                     </md-input-container>
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Code bâtiment:</label>
-                        <input name="name" ng-model="$ctrl.building.code" required />
-                            <div ng-messages="classroomForm2.code.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
-                    </md-input-container>                
-
-                <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('building.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="addBuilding($ctrl.campus,$ctrl.building)" class="btn btn-danger" ng-disabled="classroomForm2.$invalid" ><i class="fa fa-plus"></i> &nbsp;Enrégistrer</button>
-            </form>
-          
-        </md-content>  
-        
-            <table id="tblfilieres"  class="table table-striped table-hover table-condensed datatable">
-                <thead>
-                    <tr>
-                        <!--<th  > Nom campus</th>-->
-                        <th >Code</th>
-                        <th ></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr ng-repeat="build in $ctrl.buildings" ng-style="{'background-color': build.id === selectedBuilding.id ? 'gainsboro' : 'initial','color': build.id === selectedBuildingId ? 'white' : 'initial'}" >
-                     <!-- <td ng-bind="camp.name"></td> -->
-                        <td ng-bind="build.code" ng-click='showClassrooms(build)'></td>
-                        <td style="text-align: right;">
-                          <div class="btn-group">
-                              <button  type="button" ng-click="$ctrl.assignBuildingToSchool(build)" class="btn btn-default btn btn-xs" ><i class="fa fa-adjust "></i></button>
-                          <button  type="button" ng-click="deleteCampus(fil)" class="btn btn-default btn btn-xs" ><i class="fa fa-trash-o "></i></button>
-                          </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-                
-           
-    </div>
-</div>
-<div class=" col-md-4 ">
-    <div class="form-view">
-
-        
-         
-        <md-content  ng-show='$ctrl.showClassroom'>
-            <h3>Gérer les salles de cours</h3>
-            <md-checkbox  ng-model="$ctrl.showClassroomForm" ng-disabled="" aria-label="Checkbox Indeterminate" ng-
-
-                ng-true-value="1"
-                ng-false-value="0"             
-                class="md-primary">
-
-            </md-checkbox>
-            <i ng-show="$ctrl.showClassroomForm">Cacher le formulaire</i>  
-            <i ng-hide="$ctrl.showClassroomForm">Afficher le formulaire</i> 
-            <form   name="classroomForm3" ng-show="$ctrl.showClassroomForm">
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Nom due la salle de cours:</label>
-                        <input name="name" ng-model="$ctrl.classroom.name" required />
-                            <div ng-messages="classroomForm3.name.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
+                    <md-input-container class="md-block">
+                        <label>Code du bâtiment</label>
+                        <input name="code" ng-model="$ctrl.building.code" required minlength="2">
+                        <div ng-messages="classroomForm2.code.$error">
+                            <div ng-message="required">Le code du bâtiment est obligatoire.</div>
+                            <div ng-message="minlength">Au moins 2 caractères.</div>
+                        </div>
                     </md-input-container>
-                    <md-input-container class="md-block" flex-gt-sm  >
-                        <label>Code salle de cours:</label>
-                        <input name="name" ng-model="$ctrl.classroom.code" required />
-                            <div ng-messages="classroomForm3.code.$error">
-                                <div ng-message="required">le champ code de spécialité est obligatoire</div>
-                                <div ng-message="minlength">le code doit avoir au moins 2 caractères</div>
-                            </div> 
-                    </md-input-container>                 
+                    <div class="gs-form-actions">
+                        <button type="button" class="btn btn-danger btn-sm" ng-show="<?= $b($canCreateBuilding) ?> && !$ctrl.isUpdate"
+                                ng-disabled="classroomForm2.$invalid" ng-click="addBuilding($ctrl.campus, $ctrl.building)">
+                            <i class="fa fa-save"></i>&nbsp; Enregistrer
+                        </button>
+                    </div>
+                </form>
 
-                <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('campus.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="addClassroom(selectedBuilding,$ctrl.classroom)" class="btn btn-danger" ng-disabled="classroomForm3.$invalid" ><i class="fa fa-plus"></i> &nbsp;Enrégistrer</button>
-                <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('campus.create', null))?true:false?> && $ctrl.isUpdate" type="button" ng-click="updateCampus()" class="btn btn-danger" ng-disabled="classroomForm3.$invalid" ><i class="fa fa-plus"></i> &nbsp;Modifier</button>
-         
+                <ul class="gs-list" ng-if="$ctrl.buildings.length">
+                    <li class="gs-item" ng-repeat="build in $ctrl.buildings" ng-class="{active: build.id === selectedBuilding.id}" ng-click="showClassrooms(build)">
+                        <span class="gs-ico"><i class="fa fa-building-o"></i></span>
+                        <span class="gs-txt">
+                            <span class="gs-code">{{build.code}}</span>
+                            <span class="gs-name" ng-if="build.name">{{build.name}}</span>
+                        </span>
+                        <span class="gs-acts">
+                            <button type="button" class="btn btn-default btn-xs" title="Affecter le bâtiment à une école"
+                                    ng-click="$event.stopPropagation(); $ctrl.assignBuildingToSchool(build)"><i class="fa fa-link"></i></button>
+                            <button type="button" class="btn btn-default btn-xs gs-del" title="Supprimer le bâtiment"
+                                    ng-click="$event.stopPropagation(); deleteBuilding(build)"><i class="fa fa-trash-o"></i></button>
+                        </span>
+                        <i class="fa fa-angle-right gs-chev"></i>
+                    </li>
+                </ul>
+                <div class="gs-empty" ng-if="!$ctrl.buildings.length">
+                    <i class="fa fa-building-o"></i> Aucun bâtiment sur ce campus.
+                </div>
+            </div>
 
+            <div class="gs-empty" ng-hide="$ctrl.showBuilding">
+                <i class="fa fa-hand-o-left"></i> Choisissez d'abord un campus.
+            </div>
+        </div>
 
+        <!-- ============ 3. Classrooms ============ -->
+        <div class="gs-card">
+            <div class="gs-card-head">
+                <span class="gs-step">3</span>
+                <h5>Salles de cours <small>du bâtiment sélectionné</small></h5>
+                <div class="gs-right" ng-show="$ctrl.showClassroom">
+                    <span class="gs-count" ng-if="$ctrl.classrooms.length">{{$ctrl.classrooms.length}}</span>
+                    <button type="button" class="btn btn-sm" ng-show="<?= $b($canCreateClassroom) ?>"
+                            ng-class="$ctrl.showClassroomForm ? 'btn-default' : 'btn-danger'"
+                            ng-click="$ctrl.showClassroomForm = $ctrl.showClassroomForm ? 0 : 1">
+                        <i class="fa" ng-class="$ctrl.showClassroomForm ? 'fa-times' : 'fa-plus'"></i>&nbsp; {{$ctrl.showClassroomForm ? 'Fermer' : 'Ajouter'}}
+                    </button>
+                </div>
+            </div>
 
-            </form>
-        </md-content>  
-        
-            <table id="tblfilieres"  class="table table-striped table-hover table-condensed datatable">
-                <thead>
-                    <tr>
-                        <!--<th  > Nom campus</th>-->
-                        <th >Code</th>
-                        <th ></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr ng-repeat="class in $ctrl.classrooms"  >
-                     <!-- <td ng-bind="camp.name"></td> -->
-                        <td ng-bind="class.code" ng-click='showClassrooms(build)'></td>
-                        <td>
-                          <div class="btn-group">
-                          <button  type="button" ng-click="deleteCampus(fil)" class="btn btn-default btn btn-xs" ><i class="fa fa-trash-o "></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-                
-           
+            <div ng-show="$ctrl.showClassroom">
+                <form name="classroomForm3" novalidate class="gs-form" ng-show="$ctrl.showClassroomForm">
+                    <md-input-container class="md-block">
+                        <label>Nom de la salle</label>
+                        <input name="name" ng-model="$ctrl.classroom.name" required>
+                        <div ng-messages="classroomForm3.name.$error">
+                            <div ng-message="required">Le nom de la salle est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container class="md-block">
+                        <label>Code de la salle</label>
+                        <input name="code" ng-model="$ctrl.classroom.code" required minlength="2">
+                        <div ng-messages="classroomForm3.code.$error">
+                            <div ng-message="required">Le code de la salle est obligatoire.</div>
+                            <div ng-message="minlength">Au moins 2 caractères.</div>
+                        </div>
+                    </md-input-container>
+                    <div class="gs-form-actions">
+                        <button type="button" class="btn btn-danger btn-sm" ng-show="<?= $b($canCreateClassroom) ?> && !$ctrl.isUpdate"
+                                ng-disabled="classroomForm3.$invalid" ng-click="addClassroom(selectedBuilding, $ctrl.classroom)">
+                            <i class="fa fa-save"></i>&nbsp; Enregistrer
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm gs-btn-edit" ng-show="<?= $b($canCreateClassroom) ?> && $ctrl.isUpdate"
+                                ng-disabled="classroomForm3.$invalid" ng-click="updateCampus()">
+                            <i class="fa fa-check"></i>&nbsp; Modifier
+                        </button>
+                    </div>
+                </form>
+
+                <ul class="gs-list" ng-if="$ctrl.classrooms.length">
+                    <li class="gs-item static" ng-repeat="room in $ctrl.classrooms">
+                        <span class="gs-ico"><i class="fa fa-th-large"></i></span>
+                        <span class="gs-txt">
+                            <span class="gs-code">{{room.code}}</span>
+                            <span class="gs-name" ng-if="room.name">{{room.name}}</span>
+                        </span>
+                        <span class="gs-acts">
+                            <button type="button" class="btn btn-default btn-xs gs-del" title="Supprimer la salle"
+                                    ng-click="deleteClassroom(room)"><i class="fa fa-trash-o"></i></button>
+                        </span>
+                    </li>
+                </ul>
+                <div class="gs-empty" ng-if="!$ctrl.classrooms.length">
+                    <i class="fa fa-th-large"></i> Aucune salle dans ce bâtiment.
+                </div>
+            </div>
+
+            <div class="gs-empty" ng-hide="$ctrl.showClassroom">
+                <i class="fa fa-hand-o-left"></i> Choisissez d'abord un bâtiment.
+            </div>
+        </div>
     </div>
 </div>

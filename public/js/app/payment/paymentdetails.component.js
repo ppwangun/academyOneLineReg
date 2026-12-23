@@ -32,6 +32,15 @@ function paymentCtrl($timeout,$http,$location,$mdDialog,$scope,$routeParams,toas
       var dateOut = new Date(date);
       return dateOut;
     };
+    
+   // or the variable your controller already uses ("ctrl", "self"…)
+    $scope.$watchCollection(function () { return $ctrl.payments; }, function (list) {
+        var total = 0;
+        angular.forEach(list || [], function (p) {
+            total += parseFloat(p.amount) || 0;   // column "Montant"
+        });
+        $ctrl.totalPayments = total;
+    });    
     $ctrl.init = function(){
     
 

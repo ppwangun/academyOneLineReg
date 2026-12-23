@@ -1,0 +1,397 @@
+<?php
+// Access rights, computed once (a PHP false would print "" and break the Angular expressions)
+$isAdmin   = (bool) $this->access('global.system.admin', null);
+$canManage = $isAdmin || $this->access('manage.student', null);
+$canExport = $isAdmin || $this->access('student.export', null);
+$b = fn($v) => $v ? 'true' : 'false';
+?>
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datables.min.css">
+
+<style>
+/* ============================================================
+   Liste des étudiants – same look as the other pages
+   ============================================================ */
+.sl-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.sl-header          { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.sl-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.sl-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+.sl-toolbar         { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sl-toolbar .btn    { border-radius: 6px; }
+.sl-toolbar .btn-icon { width: 32px; padding-left: 0; padding-right: 0; color: #2E5C8A; }
+.sl-toolbar .btn-icon:hover { color: #1F3A5F; background: #F4F8FD; }
+.sl-toolbar .dropdown-menu { border-radius: 8px; border-color: #E3E7ED; box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; font-size: 13px; min-width: 230px; }
+.sl-toolbar .dropdown-menu > li > a { padding: 8px 14px; color: #1F2933; }
+.sl-toolbar .dropdown-menu > li > a .fa { width: 18px; color: #2E5C8A; }
+.sl-toolbar .dropdown-menu > li > a.sl-danger, .sl-toolbar .dropdown-menu > li > a.sl-danger .fa { color: #B42318; }
+.sl-sep             { width: 1px; height: 24px; background: #D5DBE3; margin: 0 2px; }
+.sl-filter-dot      { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #C62828; margin-left: 4px; vertical-align: top; }
+
+/* ---------- Status tiles (click = filter) ---------- */
+.sl-tiles           { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+.sl-tile            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; padding: 10px 12px 12px; cursor: pointer; transition: border-color .15s, box-shadow .15s; min-width: 0; }
+.sl-tile:hover      { border-color: #C9D6E5; }
+.sl-tile.on         { border-color: #1F3A5F; box-shadow: 0 0 0 2px rgba(31,58,95,.12); }
+.sl-tile.zero       { opacity: .55; }
+.sl-tile.all        { background: #F7F9FC; }
+.sl-tile .n         { font-size: 20px; font-weight: 700; color: #1F2933; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sl-tile.all .n     { color: #1F3A5F; }
+.sl-tile .p         { font-size: 11px; font-weight: 600; color: #6B7480; margin-left: 4px; }
+.sl-tile .l         { font-size: 11.5px; color: #6B7480; margin-top: 4px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-tile .d         { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.sl-tile .bar       { height: 4px; background: #F1F4F8; border-radius: 0 4px 4px 0; margin-top: 8px; overflow: hidden; }
+.sl-tile .bar i     { display: block; height: 100%; min-width: 2px; background: #2E5C8A; border-radius: 0 4px 4px 0; }
+.sl-tile.on .bar i  { background: #1F3A5F; }
+
+/* Card */
+.sl-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.sl-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.sl-card-head h5    { margin: 0 24px 0 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.sl-card-head .fa-title { color: #1F3A5F; }
+.sl-active          { display: flex; gap: 6px; flex-wrap: wrap; }
+.sl-chip            { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 12px; background: #EAF1F8; color: #1F3A5F; font-size: 12px; font-weight: 600; }
+.sl-chip button     { border: 0; background: transparent; color: #6B7480; padding: 0 4px; }
+.sl-chip button:hover { color: #B42318; }
+.sl-count           { margin-left: auto; font-size: 12px; color: #6B7480; }
+.sl-body            { padding: 12px 16px 16px; }
+.sl-hint            { font-size: 12px; color: #6B7480; margin-bottom: 8px; }
+.sl-hint .fa        { color: #2E5C8A; }
+
+/* Table */
+.sl-table                       { width: 100% !important; font-size: 12.5px; border-collapse: collapse; table-layout: fixed; }
+.sl-table thead th              { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
+                                  padding: 9px 8px !important; border: 0 !important; border-bottom: 1px solid #E3E7ED !important; white-space: nowrap; }
+.sl-table tbody td              { padding: 8px !important; border-top: 0 !important; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; overflow: visible; }
+.sl-table tbody tr              { cursor: pointer; }
+.sl-table tbody tr:hover td     { background: #F4F8FD; }
+.sl-mat                         { font-family: Consolas, monospace; color: #2E5C8A; font-weight: 600; }
+.sl-name                        { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-class                       { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 11.5px; font-weight: 600; }
+.sl-muted                       { color: #6B7480; font-size: 12px; }
+
+/* Status badges */
+.sl-st              { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.sl-st::before      { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st-0               { background: #FDEEEE; color: #B42318; }   /* Attente inscription */
+.st-1               { background: #E6F4EC; color: #1E6B42; }   /* Terminé */
+.st-2               { background: #FBF1DC; color: #8A5A00; }   /* Inscription administrative */
+.st-3               { background: #EAF1F8; color: #1F3A5F; }   /* Inscription académique */
+.st-4               { background: #F1F3F5; color: #5F6B7A; }   /* Suspendue */
+.st-5, .st-6        { background: #2B2F36; color: #FFFFFF; }   /* Abandon / Exclu */
+.st-7               { background: #E6F4EC; color: #1E6B42; }   /* Diplômé */
+
+/* Contact dropdown */
+.sl-contact .btn    { border-radius: 6px; padding: 2px 8px; color: #2E5C8A; }
+.sl-contact          { position: relative; }
+.sl-contact .dropdown-menu { z-index: 1050; width: 270px; padding: 6px 0; border-radius: 8px; border-color: #E3E7ED; box-shadow: 0 8px 24px rgba(16,24,40,.14); font-size: 12.5px; cursor: default; }
+.sl-cblock          { padding: 8px 14px; }
+.sl-cblock + .sl-cblock { border-top: 1px solid #EEF1F5; }
+.sl-cblock strong   { display: block; font-size: 11px; color: #6B7480; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.sl-cblock div      { color: #1F2933; display: flex; gap: 8px; align-items: center; word-break: break-all; }
+.sl-cblock .fa      { width: 14px; color: #2E5C8A; }
+.sl-cblock a        { color: #1F2933; }
+.sl-cblock.fees     { display: flex; justify-content: space-between; align-items: center; background: #F7F9FC; }
+.sl-cblock.fees strong { margin: 0; color: #1F3A5F; }
+.sl-cblock.fees span { font-weight: 700; color: #1F3A5F; }
+
+/* ---------- DataTables controls ---------- */
+.sl-body .dataTables_wrapper::after { content: ""; display: block; clear: both; }
+
+/* "Afficher _MENU_ lignes" (show entries) */
+.sl-body .dataTables_length        { float: left; margin: 0 12px 10px 0; }
+.sl-body .dataTables_length label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #6B7480; font-weight: 600; }
+.sl-body .dataTables_length select { height: 32px; min-width: 70px; margin: 0 !important; padding: 0 28px 0 10px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: #1F3A5F; outline: 0; cursor: pointer;
+                                     -webkit-appearance: none; -moz-appearance: none; appearance: none;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.sl-body .dataTables_length select:hover { border-color: #2E5C8A; }
+.sl-body .dataTables_length select:focus { border-color: #2E5C8A; box-shadow: 0 0 0 3px rgba(46,92,138,.12); }
+
+/* Copier / Imprimer buttons */
+.sl-body .dt-buttons               { float: left; display: inline-flex; gap: 8px; margin: 0 0 10px; }
+.sl-body .dt-buttons .dt-button,
+.sl-body .dt-buttons .btn          { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 !important; padding: 0 14px !important;
+                                     background: #FFFFFF !important; background-image: none !important; border: 1px solid #D5DBE3 !important;
+                                     border-radius: 6px !important; color: #1F3A5F !important; font-size: 12.5px; font-weight: 600; line-height: 1;
+                                     box-shadow: none !important; text-shadow: none; cursor: pointer; }
+.sl-body .dt-buttons .dt-button:hover,
+.sl-body .dt-buttons .btn:hover    { background: #F4F8FD !important; border-color: #2E5C8A !important; color: #2E5C8A !important; }
+.sl-body .dt-buttons .buttons-copy::before  { content: "\f0c5"; font-family: FontAwesome; font-weight: normal; }
+.sl-body .dt-buttons .buttons-print::before { content: "\f02f"; font-family: FontAwesome; font-weight: normal; }
+.sl-body .dt-buttons .buttons-excel::before { content: "\f1c3"; font-family: FontAwesome; font-weight: normal; }
+
+/* Search box */
+.sl-body .dataTables_filter        { float: right; margin: 0 0 10px; }
+.sl-body .dataTables_filter label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #6B7480; font-weight: 600; }
+.sl-body .dataTables_filter input  { width: 260px; height: 32px; margin: 0 !important; padding: 4px 10px 4px 32px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; color: #1F2933; outline: 0;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239AA0A6' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+.sl-body .dataTables_filter input:focus { border-color: #2E5C8A; box-shadow: 0 0 0 3px rgba(46,92,138,.12); }
+
+/* Info + pagination */
+.sl-body .dataTables_info          { float: left; padding-top: 14px !important; font-size: 12px; color: #6B7480; }
+.sl-body .dataTables_paginate      { float: right; padding-top: 8px; }
+.sl-body .pagination               { margin: 0; }
+.sl-body .pagination > li > a,
+.sl-body .pagination > li > span   { min-width: 32px; height: 32px; line-height: 30px; padding: 0 10px; margin-left: 4px; text-align: center;
+                                     border: 1px solid #D5DBE3; border-radius: 6px !important; color: #1F3A5F; font-size: 12.5px; }
+.sl-body .pagination > li > a:hover { background: #F4F8FD; border-color: #2E5C8A; color: #2E5C8A; }
+.sl-body .pagination > .active > a,
+.sl-body .pagination > .active > a:hover { background: #1F3A5F; border-color: #1F3A5F; color: #FFFFFF; }
+.sl-body .pagination > .disabled > a { color: #B0B8C4; background: #FFFFFF; border-color: #E3E7ED; }
+
+/* Filter side panel */
+.sl-side-wrap                   { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 1040; }
+.sl-side-wrap md-sidenav,
+.sl-side-wrap md-backdrop       { pointer-events: auto; }
+.sl-side-wrap md-sidenav        { width: 360px; min-width: 360px; max-width: 90vw; display: flex; flex-direction: column; background: #FFFFFF; }
+.sl-side-head                   { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid #EEF1F5; }
+.sl-side-head h5                { margin: 0; font-size: 14px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.sl-side-head .close-btn        { margin-left: auto; border: 0; background: #F1F4F8; color: #6B7480; width: 30px; height: 30px; border-radius: 50%; }
+.sl-side-head .close-btn:hover  { background: #FDEEEE; color: #B42318; }
+.sl-side-body                   { flex: 1 1 auto; overflow-y: auto; padding: 4px 16px 16px; }
+.sl-side-body md-input-container { width: 100%; margin-top: 26px; margin-bottom: 4px; }
+.sl-sublabel                    { font-size: 11px; font-weight: 700; color: #6B7480; text-transform: uppercase; letter-spacing: .4px;
+                                  margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dashed #E3E7ED; }
+.sl-side-foot                   { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #EEF1F5; background: #FBFCFE; }
+.sl-side-foot .btn              { border-radius: 6px; flex: 1; }
+
+@media (max-width: 1100px) { .sl-tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .sl-tiles { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<div class="sl-page" ng-init="$ctrl.init(); $ctrl.filter = $ctrl.filter || {}">
+
+    <!-- ============ Header ============ -->
+    <div class="sl-header">
+        <div>
+            <h4>Liste des étudiants</h4>
+            <small>Double-cliquez sur un étudiant pour ouvrir son dossier.</small>
+        </div>
+
+        <div class="sl-toolbar">
+            <!-- Import -->
+            <div class="btn-group" ng-show="<?= $b($canManage) ?>">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                    <i class="fa fa-upload"></i>&nbsp; Importer <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                    <li><a href="" ng-click="$ctrl.loadStdData()"><i class="fa fa-users"></i> Étudiants</a></li>
+                    <li><a href="" ng-click="$ctrl.loadStdPvData()"><i class="fa fa-file-text-o"></i> PV des résultats</a></li>
+                </ul>
+            </div>
+
+            <!-- Tools -->
+            <div class="btn-group" ng-show="<?= $b($canManage) ?>">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                    <i class="fa fa-wrench"></i>&nbsp; Outils <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right">
+                    <li><a href="" ng-click="$ctrl.updateStdMpc()"><i class="fa fa-refresh"></i> Mettre à jour les MPC</a></li>
+                    <li><a href="" ng-click="$ctrl.picturesGenerator()"><i class="fa fa-picture-o"></i> Générer les photos</a></li>
+                    <li class="divider"></li>
+                    <li><a href="" class="sl-danger" ng-click="$ctrl.clearDuplicates()"><i class="fa fa-trash"></i> Supprimer les doublons d'inscription</a></li>
+                </ul>
+            </div>
+
+            <span class="sl-sep"></span>
+
+            <button type="button" class="btn btn-default btn-sm btn-icon" title="Exporter les données (Excel)" ng-show="<?= $b($canExport) ?>" ng-click="$ctrl.studentsDataGenerator()">
+                <i class="fa fa-file-excel-o"></i>
+            </button>
+            <a href="#!/stdList" class="btn btn-default btn-sm btn-icon" title="Imprimer la liste des étudiants"><i class="fa fa-print"></i></a>
+            <a href="#!/registrationStat" class="btn btn-default btn-sm btn-icon" title="Statistiques d'inscription"><i class="fa fa-bar-chart-o"></i></a>
+            <button type="button" class="btn btn-default btn-sm btn-icon" title="Actualiser" ng-click="$ctrl.init()"><i class="fa fa-refresh"></i></button>
+            <button type="button" class="btn btn-default btn-sm" ng-click="toggleRight()" ng-hide="isOpenRight()" title="Filtres">
+                <i class="fa fa-filter"></i>&nbsp; Filtres<span class="sl-filter-dot" ng-if="$ctrl.filter.status !== undefined || $ctrl.filter.classe"></span>
+            </button>
+
+            <a href="" class="btn btn-danger btn-sm" ng-show="<?= $b($canManage) ?>">
+                <i class="fa fa-plus"></i>&nbsp; Nouvel étudiant
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ Status tiles (click = filter) ============ -->
+    <div class="sl-tiles" ng-if="$ctrl.students.length">
+        <div class="sl-tile all" ng-class="{on: $ctrl.filter.status === undefined}" ng-click="$ctrl.filter.status = undefined" title="Afficher tous les étudiants">
+            <div class="n">{{$ctrl.students.length | number:0}}</div>
+            <div class="l">Tous les étudiants</div>
+            <div class="bar"><i style="width: 100%;"></i></div>
+        </div>
+        <div class="sl-tile"
+             ng-repeat="st in [{id: 0, c: '#B42318'}, {id: 1, c: '#2E7D4F'}, {id: 4, c: '#8A94A3'}, {id: 5, c: '#2B2F36'}, {id: 6, c: '#2B2F36'}]"
+             ng-class="{on: $ctrl.filter.status === st.id, zero: !($ctrl.students | filter:{status: st.id}:true).length}"
+             ng-click="$ctrl.filter.status = ($ctrl.filter.status === st.id ? undefined : st.id)"
+             title="{{['Attente inscription', 'Terminé', 'Inscription administrative', 'Inscription académique', 'Suspendue', 'Abandon', 'Exclu', 'Diplômé'][st.id]}} : cliquez pour filtrer">
+            <div class="n">{{($ctrl.students | filter:{status: st.id}:true).length | number:0}}<span class="p">{{($ctrl.students | filter:{status: st.id}:true).length / $ctrl.students.length * 100 | number:0}} %</span></div>
+            <div class="l"><span class="d" ng-style="{background: st.c}"></span> {{['Attente inscription', 'Terminés', 'Inscr. administrative', 'Inscr. académique', 'Suspendus', 'Abandons', 'Exclus', 'Diplômés'][st.id]}}</div>
+            <div class="bar"><i ng-style="{width: (($ctrl.students | filter:{status: st.id}:true).length / $ctrl.students.length * 100) + '%'}"></i></div>
+        </div>
+    </div>
+
+    <!-- ============ List ============ -->
+    <div class="sl-card">
+        <div class="sl-card-head">
+            <i class="fa fa-users fa-title"></i><h5>Étudiants</h5>
+            <div class="sl-active">
+                <span class="sl-chip" ng-if="$ctrl.filter.status !== undefined">
+                    Statut : {{['Attente inscription', 'Terminé', 'Inscription administrative', 'Inscription académique', 'Suspendue', 'Abandon', 'Exclu', 'Diplômé'][$ctrl.filter.status]}}
+                    <button type="button" title="Retirer" ng-click="$ctrl.filter.status = undefined"><i class="fa fa-times"></i></button>
+                </span>
+                <span class="sl-chip" ng-if="$ctrl.filter.classe">
+                    Classe : {{$ctrl.filter.classe}}
+                    <button type="button" title="Retirer" ng-click="$ctrl.filter.classe = ''"><i class="fa fa-times"></i></button>
+                </span>
+            </div>
+            <span class="sl-count" ng-if="$ctrl.students.length">
+                {{($ctrl.students | filter:{status: $ctrl.filter.status}:true | filter:{class: $ctrl.filter.classe}).length}} / {{$ctrl.students.length}} étudiant(s)
+            </span>
+        </div>
+
+        <div class="sl-body">
+            <table datatable="ng" dt-options="$ctrl.dtOptions" dt-column-defs="$ctrl.dtColumnDefs" class="table sl-table">
+                <thead>
+                <tr>
+                    <th style="width: 11%;">Matricule</th>
+                    <th style="width: 27%;">Nom et prénom</th>
+                    <th style="width: 10%;">Classe</th>
+                    <th style="width: 11%;">Naissance</th>
+                    <th style="width: 15%;">Inscription</th>
+                    <th style="width: 8%;">Contact</th>
+                    <th style="width: 18%;">Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="std in $ctrl.students | filter:{status: $ctrl.filter.status}:true | filter:{class: $ctrl.filter.classe}"
+                    ng-dblclick="$ctrl.redirect(std.id)">
+                    <td class="sl-mat" ng-bind="std.matricule"></td>
+                    <td class="sl-name" title="{{std.nom}} {{std.prenom}}">{{std.nom}} {{std.prenom}}</td>
+                    <td><span class="sl-class" ng-bind="std.class"></span></td>
+                    <td ng-bind="$ctrl.formatDate(std.dateNaissance) | date:'dd/MM/yyyy'"></td>
+                    <td class="sl-muted" ng-bind="$ctrl.formatDate(std.dateInscription) | date:'dd/MM/yyyy HH:mm'"></td>
+
+                    <!-- Contact -->
+                    <td>
+                        <div class="dropdown sl-contact" ng-dblclick="$event.stopPropagation()">
+                            <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown" title="Contacts">
+                                <i class="fa fa-address-book-o"></i> <span class="caret"></span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" onclick="event.stopPropagation()">
+                                <div class="sl-cblock">
+                                    <strong>Étudiant</strong>
+                                    <div><i class="fa fa-phone"></i> {{std.phone_number || '—'}}</div>
+                                    <div><i class="fa fa-envelope-o"></i> <a ng-if="std.email" href="mailto:{{std.email}}">{{std.email}}</a><span ng-if="!std.email">—</span></div>
+                                </div>
+                                <div class="sl-cblock">
+                                    <strong>Père</strong>
+                                    <div><i class="fa fa-phone"></i> {{std.fatherPhoneNumber || '—'}}</div>
+                                    <div><i class="fa fa-envelope-o"></i> <a ng-if="std.fatherEmail" href="mailto:{{std.fatherEmail}}">{{std.fatherEmail}}</a><span ng-if="!std.fatherEmail">—</span></div>
+                                </div>
+                                <div class="sl-cblock">
+                                    <strong>Mère</strong>
+                                    <div><i class="fa fa-phone"></i> {{std.motherPhoneNumber || '—'}}</div>
+                                    <div><i class="fa fa-envelope-o"></i> <a ng-if="std.motherEmail" href="mailto:{{std.motherEmail}}">{{std.motherEmail}}</a><span ng-if="!std.motherEmail">—</span></div>
+                                </div>
+                                <div class="sl-cblock">
+                                    <strong>Sponsor</strong>
+                                    <div><i class="fa fa-phone"></i> {{std.sponsorPhoneNumber || '—'}}</div>
+                                    <div><i class="fa fa-envelope-o"></i> <a ng-if="std.sponsorEmail" href="mailto:{{std.sponsorEmail}}">{{std.sponsorEmail}}</a><span ng-if="!std.sponsorEmail">—</span></div>
+                                </div>
+                                <div class="sl-cblock fees">
+                                    <strong>Solde scolarité</strong>
+                                    <span>{{std.fees | number:0}} FCFA</span>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        <span class="sl-st st-{{std.status}}">
+                            {{['Attente inscription', 'Terminé', 'Inscription administrative', 'Inscription académique', 'Suspendue', 'Abandon', 'Exclu', 'Diplômé'][std.status]}}
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============ Filter side panel ============ -->
+<div class="sl-side-wrap" ng-cloak>
+    <md-sidenav class="md-sidenav-right md-whiteframe-4dp" md-component-id="right">
+        <div class="sl-side-head">
+            <i class="fa fa-filter" style="color: #1F3A5F;"></i><h5>Filtres</h5>
+            <button type="button" class="close-btn" title="Fermer" ng-click="close()"><i class="fa fa-times"></i></button>
+        </div>
+
+        <form name="filterForm" novalidate class="sl-side-body">
+            <!-- Work immediately on the list -->
+            <div class="sl-sublabel">Liste affichée</div>
+            <md-input-container class="md-block">
+                <label>Statut</label>
+                <md-select name="status" ng-model="$ctrl.filter.status">
+                    <md-option ng-value="undefined">Tous les statuts</md-option>
+                    <md-option ng-value="0">Attente inscription</md-option>
+                    <md-option ng-value="2">Inscription administrative</md-option>
+                    <md-option ng-value="3">Inscription académique</md-option>
+                    <md-option ng-value="1">Terminé</md-option>
+                    <md-option ng-value="4">Suspendue</md-option>
+                    <md-option ng-value="5">Abandon</md-option>
+                    <md-option ng-value="6">Exclu</md-option>
+                    <md-option ng-value="7">Diplômé</md-option>
+                </md-select>
+            </md-input-container>
+            <md-input-container class="md-block">
+                <label>Classe (code)</label>
+                <input name="classe" ng-model="$ctrl.filter.classe" ng-model-options="{debounce: 250}">
+            </md-input-container>
+
+            <!-- Academic structure (needs $ctrl.applyFilters in the controller) -->
+            <div class="sl-sublabel">Structure académique</div>
+            <md-input-container class="md-block">
+                <label>Faculté</label>
+                <md-select name="faculty" ng-model="$ctrl.filter.faculty" md-on-open="loadFaculties()">
+                    <md-option ng-repeat="faculty in faculties" ng-value="faculty.id">{{faculty.name}}</md-option>
+                </md-select>
+            </md-input-container>
+            <md-input-container class="md-block">
+                <label>Filière</label>
+                <md-select name="filiere" ng-model="$ctrl.filter.filiere">
+                    <md-option ng-repeat="filiere in filieres" ng-value="filiere.id">{{filiere.name}}</md-option>
+                </md-select>
+            </md-input-container>
+            <md-input-container class="md-block">
+                <label>Spécialité</label>
+                <md-select name="speciality" ng-model="$ctrl.filter.speciality">
+                    <md-option ng-repeat="spe in specialities" ng-value="spe.id">{{spe.name}}</md-option>
+                </md-select>
+            </md-input-container>
+            <md-input-container class="md-block">
+                <label>Programme de formation</label>
+                <md-select name="degree" ng-model="$ctrl.filter.degree">
+                    <md-option ng-repeat="degree in degrees" ng-value="degree.id">{{degree.name}}</md-option>
+                </md-select>
+            </md-input-container>
+            <md-input-container class="md-block">
+                <label>Cycle</label>
+                <md-select name="cycle" ng-model="$ctrl.filter.cycle">
+                    <md-option ng-value="1">Premier cycle</md-option>
+                    <md-option ng-value="2">Deuxième cycle</md-option>
+                    <md-option ng-value="3">Troisième cycle</md-option>
+                </md-select>
+            </md-input-container>
+        </form>
+
+        <div class="sl-side-foot">
+            <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.filter = {}">Réinitialiser</button>
+            <button type="button" class="btn btn-danger btn-sm" ng-click="$ctrl.applyFilters && $ctrl.applyFilters($ctrl.filter); close()">
+                <i class="fa fa-check"></i>&nbsp; Appliquer
+            </button>
+        </div>
+    </md-sidenav>
+</div>

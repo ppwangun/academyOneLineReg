@@ -1,236 +1,341 @@
-<link rel="stylesheet" href='js/datatables-plugins/dataTables.bootstrap.css'>
+<?php
+// Access rights, computed once (echoed as real JavaScript booleans below)
+$isAdmin        = (bool) $this->access('global.system.admin', null);
+$canCancel      = $isAdmin || $this->access('exam.cancel', null);
+$canCreate      = $isAdmin || $this->access('exam.create', null);
+$canAttendance  = $isAdmin || $this->access('exam.attendance.validation', null);
+$canAnonymat    = $isAdmin || $this->access('exam.anonymat.reporting', null);
+$canMarks       = $isAdmin || $this->access('exam.mark.reporting', null);
+$canRollback    = $isAdmin || $this->access('exam.mark.reporting.rollback', null);
+?>
+<link rel="stylesheet" href="js/datatables-plugins/dataTables.bootstrap.css">
 
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
 
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+/* ============================================================
+   Fiche examen – same look as the other pages
+   ============================================================ */
+.fx-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.fx-page, .fx-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
-.md-select-menu-container {z-index: 120000;}
+/* Header */
+/* Header: back link on the left, title centred, buttons on the right */
+.fx-header          { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; margin-bottom: 18px; }
+.fx-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.fx-back:hover      { color: #1F3A5F; }
+.fx-title           { text-align: center; }
+.fx-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.fx-code            { font-family: Consolas, Menlo, monospace; color: #8B1A1A; font-weight: 400; margin-left: 6px; }
+.fx-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+.fx-toolbar         { justify-self: end; display: flex; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; }   /* Étiquette, Notes and Annuler on one line */
+@media (max-width: 992px) { .fx-header { grid-template-columns: 1fr; } .fx-back, .fx-toolbar { justify-self: center; } .fx-toolbar { flex-wrap: wrap; justify-content: center; } }
+.fx-toolbar .btn    { border-radius: 6px; white-space: nowrap; }
+.fx-btn-danger      { color: #B42318 !important; border-color: #F1C8C4 !important; }
+.fx-btn-danger:hover { background: #FDEEEE !important; }
 
+/* Cards */
+.fx-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.fx-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; }
+.fx-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; }
+.fx-card-head .fa-title { color: #1F3A5F; }
+.fx-card-head-right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fx-card-body       { padding: 8px 16px 4px; }
+.fx-card-body md-input-container { margin-top: 26px; margin-bottom: 8px; }
+.fx-card-body [layout-gt-sm="row"] > * + * { margin-left: 16px; }
+.fx-field-label     { display: block; font-size: 12px; font-weight: 400; color: #6B7480; margin: 18px 0 6px; }
 
+/* Workflow steps */
+.fx-steps           { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+.fx-step            { display: flex; flex-direction: column; gap: 10px; border: 1px solid #E3E7ED; border-radius: 8px; padding: 12px; }
+.fx-step-head       { display: flex; align-items: center; gap: 10px; }
+.fx-step-num        { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #EEF3F9; color: #1F3A5F; font-weight: 700; font-size: 12px;
+                      display: flex; align-items: center; justify-content: center; }
+.fx-step-title      { font-weight: 400; font-size: 14px; color: #1F3A5F; }
+.fx-step-desc       { font-size: 12px; color: #6B7480; min-height: 32px; }
+.fx-step .btn       { border-radius: 6px; width: 100%; }
+.fx-step.is-locked  { background: #FAFAFA; }
+.fx-step.is-locked .fx-step-num { background: #F1F3F6; color: #9AA0A6; }
 
+/* Students table */
+.fx-table                 { width: 100%; font-size: 13px; border-collapse: collapse; }
+/* Light navy header, normal case, not bold */
+.fx-table th              { background: #E8EEF6; color: #1F3A5F; font-weight: 400; font-size: 12.5px;
+                            padding: 10px; border-bottom: 1px solid #D3DDEA; text-align: left; white-space: nowrap; }
+.fx-table td              { padding: 9px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.fx-table tbody tr:hover td { background: #F4F8FD; }
+.fx-table .num            { text-align: center; white-space: nowrap; }
+.fx-table .fx-marks       { border-left: 1px solid #EEF1F5; }
+.fx-rownum                { color: #9AA0A6; width: 36px; text-align: right; }
+.fx-mat                   { font-family: Consolas, Menlo, monospace; font-size: 12px; color: #8B1A1A; font-weight: 400; }   /* colour instead of bold */
+.fx-name                  { font-weight: 400; color: #1F3A5F; }   /* colour instead of bold */
+.fx-pill                  { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #F1F3F6; color: #374151; font-size: 12px; white-space: nowrap; }
+.fx-present               { display: inline-flex; align-items: center; gap: 4px; color: #1E6B42; font-weight: 400; font-size: 12px; }
+.fx-absent                { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; background: #FDEEEE; color: #B42318; font-weight: 400; font-size: 12px; }
+.fx-unknown               { color: #C0C6CF; }
+.fx-anon                  { font-family: Consolas, Menlo, monospace; font-size: 12px; color: #4A5A70; }
+.fx-mark                  { font-weight: 400; color: #1F2933; }
+.fx-mark.final            { font-weight: 400; color: #1E6B42; }   /* final mark shown in green instead of bold */
+.fx-r                     { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #FDEEEE; color: #B42318; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+.fx-legend                { font-size: 11.5px; color: #6B7480; }
+.fx-icon-btn              { border: 1px solid #E3E7ED; background: #FFFFFF; border-radius: 6px; padding: 4px 10px; color: #4A5A70; font-size: 12px; }
+.fx-icon-btn:hover        { border-color: #2E5C8A; color: #2E5C8A; }
+/* "Revenir à l'étape précédente": light danger colour */
+.fx-icon-btn.fx-rollback       { background: #FDEEEE; border-color: #F5C2BE; color: #B42318; }
+.fx-icon-btn.fx-rollback:hover { background: #FBDADA; border-color: #E8A39D; color: #8E1B12; }
+.fx-empty                 { text-align: center; color: #9AA0A6; padding: 28px 10px !important; }
+
+@media (max-width: 1100px) { .fx-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 
+<div class="fx-page" ng-init="$ctrl.init();">
 
-<div class="well" style="margin-left: -30px; margin-right: -30px;" ng-init="$ctrl.init();">
-        
-            <div class="row">
-                <div class='col-md-4'>
-                    <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('exam.cancel', null))?true:false;?>&&$ctrl.markCalculationStatus===false"  type="button" ng-click="$ctrl.cancelExam()" class="btn btn-danger"  ng-disabled="examForm.$invalid">Annuler l'examen</button>
-                    <button  ng-show=" <?=($this->access('global.system.admin', null))||($this->access('exam.create', null))?true:false?> && !$ctrl.isUpdate" type="button" ng-click="$ctrl.newExam()" class="btn btn-danger" ng-disabled="examForm.$invalid" >Enrégistrer</button>
-                    <span> <a href="#!/examlist">Retour</a></span>
-                </div>
-                <div class="col-md-2"></div>
-
-                
-                <div class="pul-middle" ng-show="$ctrl.isUpdate">
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown">
-                            Autres options
-                            <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu pull-right" role="menu">
-                            <li><a ng-show="<?=($this->access('global.system.admin', null))||($this->access('exam.cancel', null))?true:false?>" href="" ng-click="$ctrl.cancelExam()" ><span>Annuler examen</span></a>
-                            </li>
-                            <li><a href="" ng-click="$ctrl.showPrintExamEtiquette()"><span>Imprimer étiquette</span></a>
-                            </li>
-                            <li><a href="" ng-click="$ctrl.showPrintList()" ><span>Imprimer liste étudiants</span></a>
-                            <li><a href="" ng-click="$ctrl.showPrintNotes()" ><span>Imprimer notes</span></a>    
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                
-            </div>
-</div>
-
-<div class="form-view-main">
-    <div class="form-view">
-        <div   ng-cloak class="md-inline-form">
-
-
-    <md-content layout-padding >
-        <form   name="examForm">
-            
-        <div layout-gt-sm='row' >
-            <div layout-gt-sm='column' >
-                <label>Code Examen: </label>
-            </div>
-            <div flex="60"><span class="text-primary" style=" font-size: 18px;">&nbsp;&nbsp; {{$ctrl.examCode}}</span></div>
-
-             <div layout-gt-sm='column' >
-                   <md-datepicker name="dateExam" ng-model="$ctrl.dateExam" md-placeholder="Date de l'examen" md-is-open="$ctrl.isOpen" required></md-datepicker>   
-
-            </div>  
+    <!-- ============ Header ============ -->
+    <div class="fx-header">
+        <a class="fx-back" href="#!/examlist"><i class="fa fa-arrow-left"></i> Retour à la liste des examens</a>
+        <div class="fx-title">
+            <h4>
+                {{$ctrl.isUpdate ? 'Évaluation' : 'Nouvelle évaluation'}}
+                <span class="fx-code" ng-if="$ctrl.examCode">{{$ctrl.examCode}}</span>
+            </h4>
+            <small ng-if="$ctrl.selectedUe && $ctrl.selectedUe.id !== -1">{{$ctrl.selectedUe.code}} · {{$ctrl.selectedUe.name}}</small>
         </div>
-   
-        <div layout-gt-sm='row' >
-            <md-input-container class="md-block" flex-gt-sm flex='40'>
-                  <label>Classe:</label>
-                  <md-autocomplete  md-search-text="$ctrl.searchClasse" 
-                                   md-selected-item="$ctrl.selectedClasse"  
-                                   md-items="item in $ctrl.query($ctrl.searchClasse)" 
-                                   md-item-text="item.code" 
-                                   md-min-length="0"
-                                   placeholder="Faites de la classe" 
-                                   md-selected-item-change="selectedItemChange(item)"
-                                   md-input-name="classe"
-                                   md-no-asterisk
-                                   required>
-                      <md-item-template>
-                        <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
-
-                      </md-item-template>
-                      <md-not-found>
-                        Aucun élément correspondant à "{{$ctrl.searchClasse}}" n'a été trouvé.
-
-                      </md-not-found>
-                </md-autocomplete>
-                      <div ng-messages="examForm.classe.$error">
-                          <div ng-message="required">Ce champ est obligatoire</div>
-                      </div> 
-            </md-input-container >
-            
-        <div layout-gt-sm='column' flex="35" >
-        <md-input-container >
-            <label>Type d'examen</label>
-            <md-select name="typeExam" ng-model="$ctrl.selectedExamType"  ng-change="$ctrl.activateExamSesion($ctrl.selectedExamType)" md-no-asterisk required>
-                <md-option ng-disabled="true"><em>---Choix type d'évaluation---</em></md-option>
-              <md-option ng-repeat="examtype in $ctrl.examtypes" ng-value="examtype.code" >
-                {{examtype.name}}
-              </md-option>
-            </md-select>
-            <div class="errors" ng-messages="examForm.typeExam.$error">
-              <div ng-message="required">Champ obligatoire</div>
-            </div>
-        </md-input-container>
-        </div>            
-            
-            <div layout-gt-sm='column' flex="35" >
-        <md-input-container>
-        <label>Semestre</label>
-        <md-select name="semester" ng-model="$ctrl.selectedSem" ng-model-options="{trackBy: '$value.code'}" md-on-open="$ctrl.asignedSemToClasse($ctrl.selectedClasse.code);" ng-change="$ctrl.activateUeSelect(); $ctrl.loadUE($ctrl.selectedClasse,$ctrl.selectedSem.id)"
-                   md-no-asterisk required ng-disabled="!$ctrl.isActivatedSemesterSelect" >
-            <md-option ng-disabled="true"><em>---Choix du Semestre---</em></md-option>
-          <md-option ng-repeat="sem in $ctrl.semesters" ng-value="sem"  >
-            {{sem.name}}
-          </md-option>
-        </md-select>
-        <div class="errors" ng-messages="examForm.semester.$error">
-          <div ng-message="required">Champ obligatoire</div>
+        <div class="fx-toolbar">
+            <!-- Print actions (existing exam) -->
+            <button type="button" class="btn btn-default btn-sm" ng-show="$ctrl.isUpdate" ng-click="$ctrl.showPrintExamEtiquette()">
+                <i class="fa fa-tag"></i>&nbsp; Étiquette
+            </button>
+            <button type="button" class="btn btn-default btn-sm" ng-show="$ctrl.isUpdate" ng-click="$ctrl.showPrintNotes()">
+                <i class="fa fa-print"></i>&nbsp; Notes
+            </button>
+<?php if ($canCancel): ?>
+            <button type="button" class="btn btn-default btn-sm fx-btn-danger" ng-show="$ctrl.markCalculationStatus === false"
+                    ng-disabled="examForm.$invalid" ng-click="$ctrl.cancelExam()">
+                <i class="fa fa-ban"></i>&nbsp; Annuler l'examen
+            </button>
+<?php endif; ?>
+<?php if ($canCreate): ?>
+            <button type="button" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="examForm.$invalid" ng-click="$ctrl.newExam()">
+                <i class="fa fa-check"></i>&nbsp; Enregistrer
+            </button>
+<?php endif; ?>
         </div>
-      </md-input-container>  
-    
-            
-     
-        <md-input-container ng-show="$ctrl.showExamSession" style="margin-top:20px;">
-            <label>Session d'evaluation</label>
-            <md-select name="session1"  ng-model="$ctrl.selectedExamSession" ng-model-options="{trackBy: '$value.id'}" md-on-open="$ctrl.asignedExamSession($ctrl.selectedSem.id);" 
-                        ng-change="$ctrl.resetSubject();" md-no-asterisk ng-required="$ctrl.showExamSession">
-                <md-option ng-disabled="true"><em>---Choix de la session d'evaluation---</em></md-option>
-               <md-option ng-repeat="examSession in $ctrl.examSessions" ng-value="examSession"  >
-                {{examSession.sessionName}}
-              </md-option>
-
-            </md-select>
-            <div class="errors" ng-messages="examForm.session1.$error">
-              <div ng-message="required">Champ obligatoire</div>
-            </div>
-        </md-input-container>  
-    </div>             
-
     </div>
-     
-    <div layout-gt-sm='row' flex="100" style="margin-top:15px;">
-        <md-input-container flex="50">
-            <label>Unité d'enseignement</label>
-            <md-select   name="ue" ng-disabled="!$ctrl.isActivatedUeSelect" ng-model="$ctrl.selectedUe"  
-                       ng-model-options="{trackBy: '$value.id'}"  md-on-open="$ctrl.loadUE($ctrl.selectedClasse,$ctrl.selectedSem.id,$ctrl.selectedExamSession.id);$ctrl.setTsubjectToNull();" 
-                       ng-change="$ctrl.loadStd();"  md-no-asterisk ng-required="true">
-                <md-option ng-disabled="true"  ng-value="{id:-1}"><em>Choisissez une UE</em></md-option>
-              <md-option ng-repeat="ue in $ctrl.ues" ng-value="ue" >
-                {{ue.code}}[{{ue.name}}]
-                
-              </md-option>
-            </md-select>
-            <div class="errors" ng-messages="examForm.ue.$error">
-                <div ng-message="required">Champ obligatoire</div>
-            </div>
-        </md-input-container>  
-    
-        <md-input-container flex="50">
-            <label>Matière</label>
-            <md-select ng-disabled="!$ctrl.isActivatedMatiereSelect " name="matiere" ng-model="$ctrl.selectedSubject"
-                       ng-change="$ctrl.loadStd();"
-                       ng-model-options="{trackBy: '$value.id'}"  ng-required="$ctrl.isMatiereRequired" md-no-asterisk>
-              <md-option ng-disabled="true"><em>---Choix de la Matière---</em></md-option>
 
-              <md-option ng-repeat="subject in $ctrl.subjects" ng-value="subject" >
-                {{subject.subjectCode}}[{{subject.subjectName}}]
-              </md-option>
-            </md-select>
-            <div class="errors" ng-messages="examForm.matiere.$error">
-              <div ng-message="required">Champ obligatoire</div>
-            </div>
-        </md-input-container>  
-    </div>           
-
-
-
-
-        </form>
-  </md-content>
-</div>
-
-<div layout='row' style="padding-top: 25px" ng-show="showButtonGroup===true&&$ctrl.markCalculationStatus===false">
-    <div style='justifyContent: space-between;'><a class="btn btn-success"  ng-click="$ctrl.showPrintList()"><span class="fa fa-print"></span>&nbsp;Imprimer la liste d'étudiants</a></div>&nbsp;&nbsp;
-    <div style='justifyContent: space-between;'><a ng-show="<?=($this->access('global.system.admin', null))||($this->access('exam.attendance.validation', null))?true:false?>" class="btn btn-primary" ng-click="!isAttendanceButtonActive || $ctrl.showUpdateAttendance()" ng-disabled="!isAttendanceButtonActive"><span class="fa fa-save"></span>&nbsp;Valider Présence effective à l'examen</a></div>&nbsp;&nbsp;
-    <div style='justifyContent: space-between;'><a ng-show="<?=($this->access('global.system.admin', null))||($this->access('exam.anonymat.reporting', null))?true:false?>" class="btn btn-primary" ng-click="!isAnonymatButtonActive || $ctrl.showUpdateAttendance()" ng-disabled="!isAnonymatButtonActive"><span class="fa fa-eye-slash"></span>&nbsp;Anonymats</a></div>&nbsp;&nbsp;
-    <div style='justifyContent: space-between;'><a ng-show="<?=($this->access('global.system.admin', null))||($this->access('exam.mark.reporting', null))?true:false?>" class="btn btn-danger" ng-click="!isReportNoteButtonActive || $ctrl.showUpdateAttendance()" ng-disabled="!isReportNoteButtonActive"><span class="fa fa-pencil-square-o"></span>&nbsp;Report des notes</a></div>&nbsp;&nbsp;
-    <div style='justifyContent: space-between;'><a class="btn btn-danger" ng-click="$ctrl.rollBack()" title="rollback" ng-show="<?=($this->access('global.system.admin', null))||($this->access('exam.mark.reporting.rollback', null))?true:false?>"><span class="fa fa-undo"></span></a></div>
-</div>
-        
-<p>&nbsp;</p>
-              <!--tabs widget-->
-                <div class="row" >
-                    <ul class="nav nav-tabs">
-                        <li class="active"><a href=""> Liste des étudiants participants à l'examen &nbsp; <i title='Synchroniser  les listes' style="color:lightgrey;  font-size: 22px; cursor: pointer;" class="fa fa-cogs" ng-click="$ctrl.updateExamRegistration()"></i>&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<i style="color:lightgrey; font-size: 22px; cursor: pointer;" title="Dupliquer la note" class="fa fa-copy" ng-click="$ctrl.duplicateNotes()"></i></a></li>
-
-                    </ul>
-
-                                        <table class="table table-striped table-condensed">
-                                            <thead>
-                                                <tr class="bg-primary">
-                                                    <th>Num</th>
-                                                    <th>Matricule</th>
-                                                    <th>Nom</th>
-                                                    <th >Classe</th>
-                                                    <th >Présence</th>
-                                                    <th>Anonymat</th>
-                                                    <th>Note_E</th>
-                                                    <th>Note_V</th>
-                                                    <th>Note_F</th>
-
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr ng-repeat="std in $ctrl.registeredStd" >
-                                                  <td >{{$index+1}}</td>
-                                                  <td ng-bind="std.matricule"></td>
-                                                  <td ng-bind="std.nom"></td>
-                                                  <td ng-bind="std.studentCurrentClasse"></td>
-                                                  <td ng-bind='std.attendance==="P"?"":"A"' ng-class="{'zf-green fa fa-check': std.attendance==='P','zf-red': std.attendance==='A' }"> </td>
-                                                  <td ng-bind="std.anonymat"></td>
-                                                  <td ng-bind='std.isMarkFromCatchUpExam===1?std.registeredMark+"[R]":std.registeredMark' ng-class="{'zf-red': std.isMarkFromCatchUpExam===1}"></td>
-                                                  <td ng-bind='(std.isMarkFromCatchUpExam===1&&std.isMarkValidated===1)?std.validatedMark+"[R]":std.validatedMark' ng-class="{'zf-red': (std.isMarkFromCatchUpExam===1&&isMarkValidated===1)}"></td>
-                                                  <td ng-bind='(std.isMarkFromCatchUpExam===1&&std.isMarkConfirmed===1)?std.confirmedMark+"[R]":std.confirmedMark' ng-class="{'zf-red': (std.isMarkFromCatchUpExam===1&&std.isMarkConfirmed===1)}" ></td>
-       
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                 </div>
-                <!--End tab-->
-                
-            </div>  
+    <!-- ============ Exam information ============ -->
+    <form name="examForm" novalidate class="fx-card md-inline-form" ng-cloak>
+        <div class="fx-card-head">
+            <i class="fa fa-file-text-o fa-title"></i><h5>Informations sur l'examen</h5>
         </div>
+        <div class="fx-card-body">
 
+            <div layout-gt-sm="row">
+                <md-input-container class="md-block" flex-gt-sm="40">
+                    <label>Classe</label>
+                    <md-autocomplete md-search-text="$ctrl.searchClasse"
+                                     md-selected-item="$ctrl.selectedClasse"
+                                     md-items="item in $ctrl.query($ctrl.searchClasse)"
+                                     md-item-text="item.code"
+                                     md-min-length="0"
+                                     placeholder="Rechercher une classe…"
+                                     md-selected-item-change="selectedItemChange(item)"
+                                     md-input-name="classe"
+                                     md-no-asterisk
+                                     required>
+                        <md-item-template>
+                            <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
+                        </md-item-template>
+                        <md-not-found>Aucune classe ne correspond à « {{$ctrl.searchClasse}} ».</md-not-found>
+                    </md-autocomplete>
+                    <div ng-messages="examForm.classe.$error">
+                        <div ng-message="required">Choisissez une classe.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block" flex-gt-sm>
+                    <label>Type d'évaluation</label>
+                    <md-select name="typeExam" ng-model="$ctrl.selectedExamType" md-no-asterisk required
+                               ng-change="$ctrl.activateExamSesion($ctrl.selectedExamType)">
+                        <md-option ng-repeat="examtype in $ctrl.examtypes" ng-value="examtype.code">{{examtype.name}}</md-option>
+                    </md-select>
+                    <div ng-messages="examForm.typeExam.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <div flex-gt-sm="25">
+                    <label class="fx-field-label">Date de l'examen</label>
+                    <md-datepicker name="dateExam" ng-model="$ctrl.dateExam" md-placeholder="jj/mm/aaaa" md-is-open="$ctrl.isOpen" required></md-datepicker>
+                </div>
+            </div>
+
+            <div layout-gt-sm="row">
+                <md-input-container class="md-block" flex-gt-sm>
+                    <label>Semestre</label>
+                    <md-select name="semester" ng-model="$ctrl.selectedSem" ng-model-options="{trackBy: '$value.code'}"
+                               md-on-open="$ctrl.asignedSemToClasse($ctrl.selectedClasse.code);"
+                               ng-change="$ctrl.activateUeSelect(); $ctrl.loadUE($ctrl.selectedClasse, $ctrl.selectedSem.id)"
+                               ng-disabled="!$ctrl.isActivatedSemesterSelect" md-no-asterisk required>
+                        <md-option ng-repeat="sem in $ctrl.semesters" ng-value="sem">{{sem.name}}</md-option>
+                    </md-select>
+                    <div ng-messages="examForm.semester.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block" flex-gt-sm ng-show="$ctrl.showExamSession">
+                    <label>Session d'évaluation</label>
+                    <md-select name="session1" ng-model="$ctrl.selectedExamSession" ng-model-options="{trackBy: '$value.id'}"
+                               md-on-open="$ctrl.asignedExamSession($ctrl.selectedSem.id);"
+                               ng-change="$ctrl.resetSubject();" ng-required="$ctrl.showExamSession" md-no-asterisk>
+                        <md-option ng-disabled="true" ng-value="{id: -1}"><em>Choisissez une session</em></md-option>
+                        <md-option ng-repeat="examSession in $ctrl.examSessions" ng-value="examSession">{{examSession.sessionName}}</md-option>
+                    </md-select>
+                    <div ng-messages="examForm.session1.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+            </div>
+
+            <div layout-gt-sm="row">
+                <md-input-container class="md-block" flex-gt-sm="50">
+                    <label>Unité d'enseignement</label>
+                    <md-select name="ue" ng-model="$ctrl.selectedUe" ng-model-options="{trackBy: '$value.id'}"
+                               ng-disabled="!$ctrl.isActivatedUeSelect"
+                               md-on-open="$ctrl.loadUE($ctrl.selectedClasse, $ctrl.selectedSem.id, $ctrl.selectedExamSession.id); $ctrl.setTsubjectToNull();"
+                               ng-change="$ctrl.loadStd();" md-no-asterisk ng-required="true">
+                        <md-option ng-disabled="true" ng-value="{id: -1}"><em>Choisissez une UE</em></md-option>
+                        <md-option ng-repeat="ue in $ctrl.ues" ng-value="ue">{{ue.code}} · {{ue.name}}</md-option>
+                    </md-select>
+                    <div ng-messages="examForm.ue.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container class="md-block" flex-gt-sm="50">
+                    <label>Matière</label>
+                    <md-select name="matiere" ng-model="$ctrl.selectedSubject" ng-model-options="{trackBy: '$value.id'}"
+                               ng-disabled="!$ctrl.isActivatedMatiereSelect"
+                               ng-change="$ctrl.loadStd();" ng-required="$ctrl.isMatiereRequired" md-no-asterisk>
+                        <md-option ng-repeat="subject in $ctrl.subjects" ng-value="subject">{{subject.subjectCode}} · {{subject.subjectName}}</md-option>
+                    </md-select>
+                    <div ng-messages="examForm.matiere.$error">
+                        <div ng-message="required">Champ obligatoire.</div>
+                    </div>
+                </md-input-container>
+            </div>
+        </div>
+    </form>
+
+    <!-- ============ Workflow ============ -->
+    <div class="fx-card" ng-show="showButtonGroup === true && $ctrl.markCalculationStatus === false">
+        <div class="fx-card-head">
+            <i class="fa fa-tasks fa-title"></i><h5>Déroulement de l'examen</h5>
+<?php if ($canRollback): ?>
+            <div class="fx-card-head-right">
+                <button type="button" class="fx-icon-btn fx-rollback" title="Annuler la dernière étape (rollback)" ng-click="$ctrl.rollBack()">
+                    <i class="fa fa-undo"></i>&nbsp; Revenir à l'étape précédente
+                </button>
+            </div>
+<?php endif; ?>
+        </div>
+        <div class="fx-steps">
+            <div class="fx-step">
+                <div class="fx-step-head"><span class="fx-step-num">1</span><span class="fx-step-title">Liste des étudiants</span></div>
+                <div class="fx-step-desc">Imprimer la liste d'émargement pour la salle d'examen.</div>
+                <button type="button" class="btn btn-default btn-sm" ng-click="$ctrl.showPrintList()">
+                    <i class="fa fa-print"></i>&nbsp; Imprimer la liste
+                </button>
+            </div>
+<?php if ($canAttendance): ?>
+            <div class="fx-step" ng-class="{'is-locked': !isAttendanceButtonActive}">
+                <div class="fx-step-head"><span class="fx-step-num">2</span><span class="fx-step-title">Présence</span></div>
+                <div class="fx-step-desc">Valider la présence effective des étudiants à l'examen.</div>
+                <button type="button" class="btn btn-primary btn-sm" ng-disabled="!isAttendanceButtonActive"
+                        ng-click="!isAttendanceButtonActive || $ctrl.showUpdateAttendance()">
+                    <i class="fa fa-check-square-o"></i>&nbsp; Valider la présence
+                </button>
+            </div>
+<?php endif; ?>
+<?php if ($canAnonymat): ?>
+            <div class="fx-step" ng-class="{'is-locked': !isAnonymatButtonActive}">
+                <div class="fx-step-head"><span class="fx-step-num">3</span><span class="fx-step-title">Anonymats</span></div>
+                <div class="fx-step-desc">Attribuer les numéros d'anonymat aux copies.</div>
+                <button type="button" class="btn btn-primary btn-sm" ng-disabled="!isAnonymatButtonActive"
+                        ng-click="!isAnonymatButtonActive || $ctrl.showUpdateAttendance()">
+                    <i class="fa fa-eye-slash"></i>&nbsp; Saisir les anonymats
+                </button>
+            </div>
+<?php endif; ?>
+<?php if ($canMarks): ?>
+            <div class="fx-step" ng-class="{'is-locked': !isReportNoteButtonActive}">
+                <div class="fx-step-head"><span class="fx-step-num">4</span><span class="fx-step-title">Report des notes</span></div>
+                <div class="fx-step-desc">Saisir les notes obtenues par chaque étudiant.</div>
+                <button type="button" class="btn btn-danger btn-sm" ng-disabled="!isReportNoteButtonActive"
+                        ng-click="!isReportNoteButtonActive || $ctrl.showUpdateAttendance()">
+                    <i class="fa fa-pencil-square-o"></i>&nbsp; Reporter les notes
+                </button>
+            </div>
+<?php endif; ?>
+        </div>
+    </div>
+
+    <!-- ============ Students ============ -->
+    <div class="fx-card">
+        <div class="fx-card-head">
+            <i class="fa fa-users fa-title"></i><h5>Étudiants participants</h5>
+            <span class="fx-legend">{{$ctrl.registeredStd.length || 0}} étudiant(s) · <span class="fx-r">R</span> note issue du rattrapage</span>
+            <div class="fx-card-head-right">
+                <button type="button" class="fx-icon-btn" title="Synchroniser les listes" ng-click="$ctrl.updateExamRegistration()">
+                    <i class="fa fa-refresh"></i>&nbsp; Synchroniser
+                </button>
+                <button type="button" class="fx-icon-btn" title="Dupliquer la note" ng-click="$ctrl.duplicateNotes()">
+                    <i class="fa fa-copy"></i>&nbsp; Dupliquer les notes
+                </button>
+            </div>
+        </div>
+        <table class="fx-table">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Classe</th>
+                <th class="num">Présence</th>
+                <th class="num">Anonymat</th>
+                <th class="num fx-marks" title="Note enregistrée">Note E</th>
+                <th class="num" title="Note validée">Note V</th>
+                <th class="num" title="Note confirmée (finale)">Note F</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="std in $ctrl.registeredStd">
+                <td class="fx-rownum">{{$index + 1}}</td>
+                <td><span class="fx-mat">{{std.matricule}}</span></td>
+                <td class="fx-name">{{std.nom}}</td>
+                <td><span class="fx-pill">{{std.studentCurrentClasse}}</span></td>
+                <td class="num">
+                    <span class="fx-present" ng-if="std.attendance === 'P'"><i class="fa fa-check"></i> Présent</span>
+                    <span class="fx-absent" ng-if="std.attendance === 'A'">Absent</span>
+                    <span class="fx-unknown" ng-if="std.attendance !== 'P' && std.attendance !== 'A'">—</span>
+                </td>
+                <td class="num"><span class="fx-anon">{{std.anonymat || '—'}}</span></td>
+                <td class="num fx-marks">
+                    <span class="fx-mark">{{std.registeredMark}}</span><span class="fx-r" ng-if="std.isMarkFromCatchUpExam === 1 && std.registeredMark !== null && std.registeredMark !== undefined">R</span>
+                </td>
+                <td class="num">
+                    <span class="fx-mark">{{std.validatedMark}}</span><span class="fx-r" ng-if="std.isMarkFromCatchUpExam === 1 && std.isMarkValidated === 1">R</span>
+                </td>
+                <td class="num">
+                    <span class="fx-mark final">{{std.confirmedMark}}</span><span class="fx-r" ng-if="std.isMarkFromCatchUpExam === 1 && std.isMarkConfirmed === 1">R</span>
+                </td>
+            </tr>
+            <tr ng-if="!$ctrl.registeredStd.length">
+                <td colspan="9" class="fx-empty">Aucun étudiant inscrit pour le moment. Choisissez la classe, le semestre et l'UE.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

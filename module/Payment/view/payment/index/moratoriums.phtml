@@ -1,66 +1,134 @@
-
 <link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
-<link rel="stylesheel" type="text/css" href="css/buttons.datables.min.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datables.min.css">
 <style>
-  /*.table th{
-  background-color:#337ab7;
- // color:white;
-  text-align:left;
-  vertical-align:center;
-}*/
-  
+/* ============================================================
+   Moratoires – same look as the other pages (design only)
+   ============================================================ */
+.mo-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; margin-top: 16px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.mo-page, .mo-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
+/* Header: centred title, button on the right, same row */
+.mo-header          { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 16px; }
+.mo-header::before  { content: ""; }
+.mo-title           { text-align: center; }
+.mo-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.mo-header small    { display: block; color: #4A5A70; font-size: 13px; font-weight: 400; margin-top: 3px; }
+.mo-toolbar         { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.mo-toolbar .btn    { border-radius: 6px; white-space: nowrap; }
+@media (max-width: 700px) { .mo-header { grid-template-columns: 1fr; } .mo-header::before { display: none; } .mo-toolbar { justify-self: center; } }
+
+/* Card */
+.mo-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.mo-card-head       { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.mo-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.mo-card-head .fa-title { color: #1F3A5F; }
+.mo-count           { margin-left: auto; font-size: 12.5px; color: #4A5A70; }
+.mo-body            { padding: 12px 16px 16px; }
+.mo-hint            { font-size: 12.5px; color: #4A5A70; margin-bottom: 8px; }
+.mo-hint .fa        { color: #2E5C8A; }
+
+/* Table */
+.mo-table                       { width: 100% !important; font-size: 12.5px; border-collapse: collapse; table-layout: fixed; }
+.mo-table thead th              { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important;
+                                  padding: 9px 8px !important; border: 0 !important; border-bottom: 1px solid #D3DDEA !important; white-space: nowrap; }
+.mo-table tbody td              { padding: 8px !important; border-top: 0 !important; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933;
+                                  background: #FFFFFF !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-table tbody tr:hover td     { background: #F4F6F8 !important; }
+.mo-table .r                    { text-align: right !important; font-variant-numeric: tabular-nums; }
+.mo-table .mat                  { font-family: Consolas, monospace; color: #8B1A1A; }      /* colour instead of bold */
+.mo-table .nm                   { color: #1F3A5F; }
+.mo-table .cls                  { color: #1F3A5F; }
+.mo-table .paid                 { color: #1E6B42; }
+.mo-table .bal                  { color: #B42318; }
+.mo-table .st                   { color: #8A5A00; }
+
+/* ---------- DataTables controls (same as the exam list) ---------- */
+.mo-body .dataTables_wrapper::after { content: ""; display: block; clear: both; }
+.mo-body .dataTables_length        { float: left; margin: 0 12px 10px 0; }
+.mo-body .dataTables_length label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #4A5A70; font-weight: 400; }
+.mo-body .dataTables_length select { height: 32px; min-width: 70px; margin: 0 !important; padding: 0 28px 0 10px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; font-weight: 400; color: #1F3A5F; outline: 0; cursor: pointer;
+                                     -webkit-appearance: none; -moz-appearance: none; appearance: none;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.mo-body .dataTables_length select:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.mo-body .dt-buttons               { float: left; display: inline-flex; gap: 8px; margin: 0 0 10px; }
+.mo-body .dt-buttons .dt-button,
+.mo-body .dt-buttons .btn          { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 !important; padding: 0 14px !important;
+                                     background: #FFFFFF !important; background-image: none !important; border: 1px solid #D5DBE3 !important;
+                                     border-radius: 6px !important; color: #1F3A5F !important; font-size: 12.5px; font-weight: 400; line-height: 1;
+                                     box-shadow: none !important; text-shadow: none; cursor: pointer; }
+.mo-body .dt-buttons .dt-button:hover,
+.mo-body .dt-buttons .btn:hover    { background: #E8EEF6 !important; border-color: #1F3A5F !important; color: #1F3A5F !important; }
+.mo-body .dt-buttons .buttons-copy::before  { content: "\f0c5"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.mo-body .dt-buttons .buttons-print::before { content: "\f02f"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.mo-body .dt-buttons .buttons-excel::before { content: "\f1c3"; font-family: FontAwesome; font-weight: normal; color: #8B1A1A; }
+.mo-body .dataTables_filter        { float: right; margin: 0 0 10px; }
+.mo-body .dataTables_filter label  { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: #4A5A70; font-weight: 400; }
+.mo-body .dataTables_filter input  { width: 260px; height: 32px; margin: 0 !important; padding: 4px 10px 4px 32px; box-sizing: border-box;
+                                     border: 1px solid #D5DBE3; border-radius: 6px; font-size: 12.5px; color: #1F2933; outline: 0;
+                                     background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F3A5F' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+.mo-body .dataTables_filter input:focus { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.mo-body .dataTables_info          { float: left; padding-top: 14px !important; font-size: 12px; color: #6B7480; }
+.mo-body .dataTables_paginate      { float: right; padding-top: 8px; }
+.mo-body .pagination               { margin: 0; }
+.mo-body .pagination > li > a,
+.mo-body .pagination > li > span   { min-width: 32px; height: 32px; line-height: 30px; padding: 0 10px; margin-left: 4px; text-align: center;
+                                     border: 1px solid #D5DBE3; border-radius: 6px !important; color: #1F3A5F; font-size: 12.5px; }
+.mo-body .pagination > li > a:hover { background: #E8EEF6; border-color: #1F3A5F; color: #1F3A5F; }
+.mo-body .pagination > .active > a,
+.mo-body .pagination > .active > a:hover { background: #1F3A5F; border-color: #1F3A5F; color: #FFFFFF; }
+.mo-body .pagination > .disabled > a { color: #B0B8C4; background: #FFFFFF; border-color: #E3E7ED; }
 </style>
-<div class="row" ng-init="$ctrl.init() ">
-                <div class="col-lg-12">
-                    <h4 class="page-header">Détail des paiements</h4>
-                </div>
-                <!-- /.col-lg-12 -->
-            </div>
-            <!-- /.row -->
-            <div class="row">
-                <div class="col-lg-12">
-                    <!-- Panneau des boutton -->
-                    <div class="panel panel-default small">
-                        <div class="panel-heading" style="margin-bottom: 15px;">
 
-                            <a href="#!/newmoratorium" class="btn btn-danger" id='newacadyr'>Créer</a>
-                           
-                            
-                        </div>
-                        
-                  <!--class="table table-striped table-bordered table-hover table-condensed datatable"-->
-                            <table  datatable="ng" dt-options="$ctrl.dtOptions"  dt-column-defs="$ctrl.dtColumnDefs"  class="row-border hover table table-striped table-hover table-condensed datatable" style="table-layout: fixed">
-                                <thead>
-                                    <tr class="highlight">
-                                        <th style="width: 15%">Matricule</th>
-                                        <th>Nom</th>
-                                        <th>Prénom</th>
-                                        <th style="width: 10%">Classe</th>
-                                        <th>Dotation</th>
-                                        <th>Montant Payé</th>
-                                        <th>Solde</th>
-                                        <th>Sstatus</th>
-                                   </tr>
-                                </thead>
-                                <tbody>
-                                    <tr ng-repeat="pmt in $ctrl.moratoriums " ng-dblclick="$ctrl.redirect(pmt.id)"  style="cursor: pointer;" >
-                                      <td ng-bind="pmt.matricule"></td>
-                                      <td ng-bind="pmt.nom"></td>
-                                      <td ng-bind="pmt.prenom"></td>
-                                      <td ng-bind="pmt.class"></td>
-                                      <td ng-bind="pmt.feesDotation | currency :'':0"></td>
-                                      <td ng-bind="pmt.feesPaid | currency :'':0"></td>
-                                      <td ng-bind="pmt.feesBalance | currency :'':0"></td>
-                                      <td ng-bind="pmt.moratoriumAutorization"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+<div class="mo-page" ng-init="$ctrl.init() ">
 
-                    </div>
-                    <!-- /.panel -->
-                </div>
-                <!-- /.col-lg-12 -->
-            </div>
+    <!-- ============ Header ============ -->
+    <div class="mo-header">
+        <div class="mo-title">
+            <h4>Détail des paiements</h4>
+            <small>Moratoires de paiement accordés aux étudiants.</small>
+        </div>
+        <div class="mo-toolbar">
+            <a href="#!/newmoratorium" class="btn btn-danger btn-sm" id='newacadyr'><i class="fa fa-plus"></i>&nbsp; Créer</a>
+        </div>
+    </div>
 
-            
+    <!-- ============ List ============ -->
+    <div class="mo-card">
+        <div class="mo-card-head">
+            <i class="fa fa-calendar-check-o fa-title"></i><h5>Liste des moratoires</h5>
+            <span class="mo-count">Montants en FCFA</span>
+        </div>
+
+        <div class="mo-body">
+            <div class="mo-hint"><i class="fa fa-info-circle"></i> Double-cliquez sur une ligne pour ouvrir le détail.</div>
+            <table datatable="ng" dt-options="$ctrl.dtOptions"  dt-column-defs="$ctrl.dtColumnDefs" class="table mo-table" style="table-layout: fixed">
+                <thead>
+                    <tr>
+                        <th style="width: 12%">Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th style="width: 9%">Classe</th>
+                        <th class="r">Dotation</th>
+                        <th class="r">Montant payé</th>
+                        <th class="r">Solde</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="pmt in $ctrl.moratoriums " ng-dblclick="$ctrl.redirect(pmt.id)"  style="cursor: pointer;" >
+                        <td class="mat" ng-bind="pmt.matricule"></td>
+                        <td class="nm" ng-bind="pmt.nom"></td>
+                        <td class="nm" ng-bind="pmt.prenom"></td>
+                        <td class="cls" ng-bind="pmt.class"></td>
+                        <td class="r" ng-bind="pmt.feesDotation | currency :'':0"></td>
+                        <td class="r paid" ng-bind="pmt.feesPaid | currency :'':0"></td>
+                        <td class="r bal" ng-bind="pmt.feesBalance | currency :'':0"></td>
+                        <td class="st" ng-bind="pmt.moratoriumAutorization"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

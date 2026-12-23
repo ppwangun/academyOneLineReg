@@ -62,7 +62,7 @@ class CalculNotesController extends AbstractRestfulController
             
             if(isset($data["isModular"]))
                 $exams = $this->examManager->getModuleExamStatus($data["ue_id"],$data["sem_id"],$data["classe_id"],$this->crtAcadYr->getId());
-            else    $exams = $this->examManager->getExamList($data["ue_id"],$data["subject_id"],$data["sem_id"],$data["classe_id"],$this->crtAcadYr->getId());
+            else    $exams = $this->examManager->getExamList($data["ue_id"],$data["subject_id"],$data["sem_id"],$data["session_id"],$data["classe_id"],$this->crtAcadYr->getId());
             
                 
 
@@ -168,8 +168,8 @@ class CalculNotesController extends AbstractRestfulController
             }
           
             $coshs = $this->entityManager->getRepository(ClassOfStudyHasSemester::class)->findBy(array("teachingUnit"=>$ue,"classOfStudy"=>$classe,"status"=>1,"semester"=>$semester));
-
-            $subjectId = $data["subject_id"]??null;
+           
+            $subjectId = $data["subject_id"]??null; 
                 $evaluations= $this->entityManager->createQueryBuilder();
                 $exp = $evaluations->expr();
                 $evaluations = $evaluations->select( 'er','std','e','es','cosh','ue')
@@ -182,11 +182,13 @@ class CalculNotesController extends AbstractRestfulController
                     ->where('cosh.classOfStudy = :classId')
                     ->andWhere('cosh.semester = :semId')
                     ->andWhere('cosh.teachingUnit = :ueId')
+                        
                     ->andWhere($exp->orX(
                         $exp->eq('e.examSession', ':sessionId'),
                         $exp->isNull('e.examSession')
                         )
                     )
+                        
                     ->andWhere('e.status = 1')
                     ->setParameter('classId', $data["class_id"])    
                     ->setParameter('semId', $data["sem_id"])
@@ -221,14 +223,15 @@ class CalculNotesController extends AbstractRestfulController
                     ->setParameter('subjectId', $subjectId)
                     ->setParameter('sessionId', $data["session_id"])  
                     ->getQuery()
-                    ->getArrayResult();                        
+                    ->getArrayResult(); 
+                
             }
             
             //check first if all the mark are register
             //throw an errow if there is even a single exam that the mark is not yet registered
-    /*        if(!$this->checkAllMarksAreRegistered($ueExams))
+            if(!$this->checkAllMarksAreRegistered($ueExams))
                 return new JsonModel([ "ERROR_NO_CC_OR_EXAM_DONE"  ]);            
-    */        
+    
             $examtypes = array_map(fn($e) => $e['exam']['type'], $evaluations);
             $examtypes = array_unique($examtypes);
             sort($examtypes);
@@ -274,13 +277,15 @@ class CalculNotesController extends AbstractRestfulController
                 ->getArrayResult();                
             }
             
+            $exams = array_map(fn($e)=>$e['exam'],$evaluations);
+            foreach($exams as $exam):
+                if(!$exam["isMarkRegistered"]) return new JsonModel([ "ERROR_ALL_MARK_NOT_AVAILABLE" ]);
+            endforeach;
+              
             $report = $this->calculNote($evaluations,$students,$examSession,$classe,$ue,$subject,$coshs,$semester);
             
             if($report == "ERROR_NO_RULE_DEFINE") return new JsonModel([ "ERROR_NO_RULE_DEFINE" ]);
             if($report == "ERROR_PED_REGISTRATION" ) return new JsonModel([ "ERROR_PED_REGISTRATION"  ]);
-
-            
-
 
 
             array_multisort(array_column($report, 'Nom'), SORT_ASC, $report);
@@ -673,21 +678,22 @@ class CalculNotesController extends AbstractRestfulController
    {
        $this->entityManager->getConnection()->beginTransaction();
        $report = [];
-            $students= array_map(fn($e)=>$e['student'],$students);
-            $students= array_values(array_column($students, null, 'matricule')); 
-     
+            $stds= array_map(fn($e)=>$e['student'],$students);
+            $stds= array_values(array_column($stds, null, 'matricule')); 
+            
+            
             if($examSession->getSessionType()=='RAT')
                 $studentsInExam = array_filter($evaluations,fn($e)=>$e['exam']['type']!= "CC");
             else $studentsInExam = $evaluations;
-    
+
             $studentsInExam = array_map(fn($e)=>$e['student'],$studentsInExam);
             $studentsInExam = array_values(array_column($studentsInExam, null, 'matricule')); 
-         
+              
             //check student that are registered to evaluation are registered to subject
             foreach($studentsInExam  as $std):
                 //$this->checkStudentInExam ($std, $students);
                 
-                if(!$this->checkStudentInExam ($std['matricule'], $students)) return "ERROR_PED_REGISTRATION"; 
+                if(!$this->checkStudentInExam ($std['matricule'], $stds)) return "ERROR_PED_REGISTRATION"; 
             endforeach;
              
             $sequence = 0;
@@ -779,6 +785,8 @@ class CalculNotesController extends AbstractRestfulController
                 $totalWeight = null;
                 $coef =1;
                // var_dump($weightRules); exit;
+                
+                //Apply the calculation rule based on the weight of each exam type
                 foreach($typeAverages as $key=>$value)
                 {   
                     $report[$sequence][$key]=$value;

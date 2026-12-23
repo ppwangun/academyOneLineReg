@@ -1,0 +1,134 @@
+<style>
+/* ============================================================
+   Page de connexion – design only
+   ============================================================ */
+.lg-wrap            { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: center; max-width: 1080px; margin: 24px auto 12px; }
+
+/* Left: presentation */
+.lg-hero            { padding: 8px 4px; }
+.lg-hero .brand     { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3E7ED; font-size: 12.5px; font-weight: 700; color: #1F2933; }
+.lg-hero .brand i   { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #1B6B3A; color: #FFFFFF; font-style: normal; font-size: 13px; }
+.lg-hero h1         { margin: 18px 0 6px; font-size: 40px; font-weight: 800; color: #1F2933; letter-spacing: -.5px; }
+.lg-hero h1 span    { color: #1B6B3A; }
+.lg-hero h2         { margin: 0 0 22px; font-size: 18px; font-weight: 400; color: #4A5A70; }
+.lg-features        { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lg-features li     { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; font-size: 13.5px; color: #1F2933; font-weight: 600; }
+.lg-features li .ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #F1F4F8; color: #1B6B3A; flex: none; }
+.lg-features li a   { margin-left: auto; font-size: 12px; font-weight: 600; color: #1E7A44; white-space: nowrap; }
+.lg-actions         { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lg-actions .btn    { border-radius: 6px; font-weight: 600; background: #FFFFFF; border: 1px solid #D5DBE3; color: #1F2933; height: 40px; padding: 0 18px; line-height: 38px; }
+.lg-actions .btn:hover { background: #F6F8FA; border-color: #1E7A44; color: #1E7A44; }
+.lg-help            { margin-top: 22px; padding: 12px 14px; border-left: 3px solid #D5DBE3; background: #FFFFFF; border-radius: 0 8px 8px 0; font-size: 13px; color: #4A5A70; line-height: 1.6; }
+.lg-help b          { color: #1F2933; }
+
+/* Right: login card */
+.lg-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-top: 3px solid #1B6B3A; border-radius: 12px; box-shadow: 0 14px 40px rgba(16,24,40,.10); padding: 30px 30px 26px; }
+.lg-card .lg-avatar { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: #F1F4F8; color: #1B6B3A; font-size: 22px; }
+.lg-card h4         { margin: 0; text-align: center; font-size: 20px; font-weight: 700; color: #1F2933; }
+.lg-card .sub       { margin: 4px 0 22px; text-align: center; font-size: 13px; color: #6B7480; }
+.lg-error           { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #FDEEEE; border: 1px solid #F0C6C3; color: #B42318; font-size: 13px; font-weight: 600; }
+.lg-field           { position: relative; margin-bottom: 14px; }
+.lg-field > .fa     { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #9AA6B5; font-size: 15px; pointer-events: none; }
+.lg-field .form-control { display: block; width: 100%; box-sizing: border-box; height: 44px !important; padding-left: 40px; padding-right: 44px; border: 1px solid #D5DBE3; border-radius: 8px !important; font-size: 14px; box-shadow: none; }
+.lg-field .form-control:focus { border-color: #1E7A44; box-shadow: 0 0 0 3px rgba(27,107,58,.15); }
+.lg-field .form-control:focus + .fa,
+.lg-field:focus-within > .fa { color: #1E7A44; }
+.lg-eye             { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: #9AA6B5; }
+.lg-eye:hover       { background: #F6F8FA; color: #1F2933; }
+.lg-remember        { display: flex; align-items: center; gap: 8px; margin: 4px 0 18px; font-size: 13px; color: #4A5A70; }
+.lg-remember input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: #1B6B3A; cursor: pointer; }
+.lg-remember label  { margin: 0; font-weight: 600 !important; color: #4A5A70 !important; font-size: 13px !important; cursor: pointer; }
+.lg-submit          { display: block; width: 100%; height: 46px !important; border-radius: 8px !important; font-size: 15px !important; font-weight: 700 !important; letter-spacing: .3px;
+                      background: #1B6B3A !important; border-color: #1B6B3A !important; color: #FFFFFF !important; }
+.lg-submit:hover    { background: #145A30 !important; border-color: #145A30 !important; }
+.lg-secure          { margin-top: 16px; text-align: center; font-size: 11.5px; color: #9AA0A6; }
+
+@media (max-width: 900px) {
+    .lg-wrap        { grid-template-columns: 1fr; }
+    .lg-card        { order: -1; }
+    .lg-hero h1     { font-size: 32px; }
+}
+@media (max-width: 520px) { .lg-features { grid-template-columns: 1fr; } }
+</style>
+
+<div class="lg-wrap">
+
+    <!-- ============ Left: presentation ============ -->
+    <div class="lg-hero">
+        <span class="brand"><i class="fa fa-graduation-cap"></i> Université des Montagnes</span>
+        <h1>UdM<span>Academy</span></h1>
+        <h2>Plateforme web de gestion académique</h2>
+
+        <ul class="lg-features">
+            <li><span class="ico"><i class="fa fa-university"></i></span> Gestion académique <a href="nvdossier">Cliquer ici</a></li>
+            <li><span class="ico"><i class="fa fa-pencil-square-o"></i></span> Gestion des notes</li>
+            <li><span class="ico"><i class="fa fa-credit-card"></i></span> Suivi des paiements de frais de scolarité</li>
+            <li><span class="ico"><i class="fa fa-calendar"></i></span> Planification</li>
+        </ul>
+
+        <div class="lg-actions">
+            <a class="btn" href='help'><i class="fa fa-question-circle"></i>&nbsp; Plus de détails ici</a>
+        </div>
+
+        <div class="lg-help">
+            <b>Besoin d'aide ?</b> En cas de problème, contactez-nous :<br>
+            <i class="fa fa-phone fa-fw"></i> Tél :<br>
+            <i class="fa fa-envelope-o fa-fw"></i> Email :
+        </div>
+    </div>
+
+    <!-- ============ Right: login card ============ -->
+    <div class="lg-card">
+        <form class="" method="POST" action="">
+            <div class="lg-avatar"><i class="fa fa-lock"></i></div>
+            <h4 class="form-signin-heading">Connectez-vous</h4>
+            <div class="sub">Saisissez votre adresse email et votre mot de passe.</div>
+
+            <?php if ( $isLoginError): ?>
+            <div class="lg-error" role="alert">
+                <i class="fa fa-exclamation-circle"></i> Login ou mot de passe incorrect
+            </div>
+            <?php endif; ?>
+
+            <div class="form-group lg-field">
+                <?= $this->formElement($form->get('email')->setAttributes([
+                    'class'=>'form-control',
+                    'placeholder'=>'Votre adresse email',
+                    'required' => true,
+                    'autofocus' => true
+                    ])
+                    ->setLabelAttributes([
+                        'class' => 'sr-only'
+                    ])); ?>
+                <i class="fa fa-envelope-o"></i>
+            </div>
+
+            <div class="form-group lg-field">
+                <?= $this->formElement($form->get('password')->setAttributes([
+                    'class'=>'form-control',
+                    'placeholder'=>'Mot de passe',
+                    'required' => true,
+                    ])
+                    ->setLabelAttributes([
+                        'class' => 'sr-only'
+                    ])); ?>
+                <i class="fa fa-key"></i>
+                <button type="button" class="lg-eye" title="Afficher / masquer le mot de passe"
+                        onclick="var i = this.parentNode.querySelector('input'); i.type = (i.type === 'password' ? 'text' : 'password'); this.firstChild.className = (i.type === 'password' ? 'fa fa-eye' : 'fa fa-eye-slash');"><i class="fa fa-eye"></i></button>
+            </div>
+
+            <div class="lg-remember">
+                <?= $this->formElement($form->get('remember_me')); ?>
+                <?= $this->formLabel($form->get('remember_me')); ?>
+            </div>
+
+            <?= $this->formElement($form->get('redirect_url')); ?>
+            <?php //$this->formElement($form->get('csrf')) ?>
+            <?= $this->formElement($form->get('csrf')) ?>
+
+            <button type="submit" name="login-btn" id='login-btn' class="btn btn-primary btn-lg btn-block lg-submit">Suivant &nbsp;<i class="fa fa-arrow-right"></i></button>
+
+            <div class="lg-secure"><i class="fa fa-shield"></i> Connexion sécurisée</div>
+        </form>
+    </div>
+</div>

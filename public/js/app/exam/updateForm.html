@@ -55,47 +55,14 @@ z-index: 120000}
                         <th>Nom</th>
                         <th>Présence</th>
                         <th>Num Anonymat</th>
-                        <th>Notes</th>
+                        <th style="width: 25%;">Notes</th>
+                        
                     </tr>
                     </thead>
                     <tbody>
-                        <tr ng-repeat="stud in students">
-                            <td ng-bind="stud.num"></td>
-                            <td ng-bind="stud.matricule"></td>
-                            <td ng-bind="stud .nom"></td>
-                            <td >           
-                                <md-checkbox  ng-model="stud.attend" ng-disabled="isDisabledCheckbox" aria-label="Checkbox Indeterminate" 
-                                              ng-true-value="'P'"
-                                              ng-false-value="'A'"             
-                                              class="md-primary">
-            
-                                </md-checkbox>
-                    
-                            </td>
-                            <td>
-                        <md-input-container class="md-block" flex-gt-sm flex="30" >
-                                  <input name="anonymat" ng-model="stud.anonym" aria-label="Anonymat" ng-disabled='!isAnonymatButtonActive||stud.attendance === "A"' md-no-asterisk ng-required='isAnonymatButtonActive' type="number">
-                                      <div ng-messages="updateExamForm.anonymat.$error">
-                                            <div ng-message="required">le champ nom UE est obligatoire</div>
-                                      </div>   
-                                </md-input-container>
-                            
-                            </td>
-                            <td>
-                                <md-input-container class="md-block" flex-gt-sm flex="30">
-                                 
-                                  <input name="note" ng-model="stud.mark * bareme" aria-label="Note" ng-disabled ='!isNoteActive||stud.attend === "A"' md-no-asterisk  type="number" step="0.0000001" >
-                                      <div ng-messages="updateExamForm.note.$error">
-                                            <div ng-message="required">le champ nom UE est obligatoire</div>
-
-                                      </div>   
-                                </md-input-container>                                  
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                    
-                <md-input-container ng-show="isNoteButtonActive || isNoteValidationButtonActive || isNoteFinalisationButtonActive">
+                        <tr><td colspan="5 " ><md-input-container flex-gt-sm flex="70"></md-input-container></td>
+                            <td style="padding-top: 50px;">
+                   <md-input-container  flex-gt-sm flex="30" ng-show="isNoteButtonActive || isNoteValidationButtonActive || isNoteFinalisationButtonActive">
                     <label>Choix le barême de notation {{bareme}}</label>
                     <md-select name="barème" ng-model="bareme"   
                                 md-no-asterisk ng-required="isNoteButtonActive || isNoteValidationButtonActive || isNoteFinalisationButtonActive" >
@@ -119,13 +86,13 @@ z-index: 120000}
                       <md-option  ng-value="1.66"  >
                         /60
                       </md-option>
-                       <md-option  ng-value="1.43"  >
+                       <md-option  ng-value="1.42"  >
                         /70
                        </md-option>
-                      <md-option  ng-value="5"  >
+                      <md-option  ng-value="1.25"  >
                         /80
                       </md-option>  
-                      <md-option  ng-value="1.25"  >
+                      <md-option  ng-value="1.11"  >
                         /90
                       </md-option>  
                       <md-option  ng-value="1"  >
@@ -136,6 +103,45 @@ z-index: 120000}
                       <div ng-message="required">Champ obligatoire</div>
                     </div>
                 </md-input-container> 
+                            </td>
+                        </tr>
+                        <tr ng-repeat="stud in students">
+                            <td ng-bind="stud.num"></td>
+                            <td ng-bind="stud.matricule"></td>
+                            <td ng-bind="stud .nom"></td>
+                            <td >           
+                                <md-checkbox  ng-model="stud.attend" ng-disabled="isDisabledCheckbox" aria-label="Checkbox Indeterminate" 
+                                              ng-true-value="'P'"
+                                              ng-false-value="'A'"             
+                                              class="md-primary">
+            
+                                </md-checkbox>
+                    
+                            </td>
+                            <td>
+                                <md-input-container class="md-block" flex-gt-sm flex="30" >
+                                  <input name="anonymat" ng-model="stud.anonym" aria-label="Anonymat" ng-disabled='!isAnonymatButtonActive||stud.attendance === "A"' md-no-asterisk ng-required='isAnonymatButtonActive' type="number">
+                                      <div ng-messages="updateExamForm.anonymat.$error">
+                                            <div ng-message="required">le champ nom UE est obligatoire</div>
+                                      </div>   
+                                </md-input-container>
+                          
+                            </td>
+                            <td>
+                                <md-input-container class="md-block" flex-gt-sm flex="30">
+                                 
+                                  <input name="note" ng-model="stud.tpMark" aria-label="Note" ng-disabled ='!isNoteActive||stud.attend === "A"' md-no-asterisk  type="number" step="0.0000001" >
+                                      <div ng-messages="updateExamForm.note.$error">
+                                            <div ng-message="required">le champ nom UE est obligatoire</div>
+{{stud.mark=stud.tpMark*bareme}}
+                                      </div>   
+                                </md-input-container>                                  
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                    
+
             <md-dialog-actions layout="row">
 
               <span flex></span>

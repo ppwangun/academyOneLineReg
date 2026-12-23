@@ -31,6 +31,7 @@ class IndexController extends AbstractActionController
     {
        
         //redirect to the login action of authController
+        
         return  $this->redirect()->toRoute('login');
 
     }

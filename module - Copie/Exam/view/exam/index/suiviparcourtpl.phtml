@@ -1,0 +1,131 @@
+<link rel="stylesheet" href="js/datatables-plugins/dataTables.bootstrap.css">
+
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane, .md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Parcours de l'étudiant – same look as the other pages
+   ============================================================ */
+.pe-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+
+/* Header */
+.pe-header          { margin-bottom: 18px; }
+.pe-back            { display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.pe-back:hover      { color: #1F3A5F; }
+.pe-header h4       { margin: 6px 0 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.pe-header small    { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; }
+
+/* Cards */
+.pe-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.pe-card-head       { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 56px; }
+.pe-card-head h5    { margin: 0 24px 0 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.pe-card-head .fa-title { color: #1F3A5F; }
+.pe-right           { margin-left: auto; font-size: 12px; color: #6B7480; }
+
+/* Search bar: class field + button on one line */
+.pe-search          { display: flex; align-items: flex-end; gap: 16px; padding: 4px 16px 14px; flex-wrap: wrap; }
+.pe-search md-input-container { flex: 1 1 360px; margin: 26px 0 0; }
+.pe-search .btn     { border-radius: 6px; margin-bottom: 22px; white-space: nowrap; }
+
+/* Table */
+.pe-body                         { padding: 12px 16px 16px; }
+.pe-table                        { width: 100% !important; font-size: 12.5px; border-collapse: collapse; }
+.pe-table thead th               { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
+                                   padding: 9px 8px !important; border-bottom: 1px solid #E3E7ED !important; text-align: center; white-space: nowrap; }
+.pe-table tbody td               { padding: 8px !important; border-top: 0 !important; border-bottom: 1px solid #EEF1F5; vertical-align: middle; text-align: center; color: #1F2933; }
+.pe-table tbody tr               { cursor: pointer; }
+.pe-table tbody tr:hover td      { background: #F4F8FD; }
+.pe-table .pe-left               { text-align: left; }
+.pe-table .pe-mat                { font-family: Consolas, monospace; color: #2E5C8A; font-weight: 600; }
+.pe-hint                         { font-size: 12px; color: #6B7480; margin-bottom: 8px; }
+.pe-hint .fa                     { color: #2E5C8A; }
+
+/* DataTables controls */
+.pe-body .dataTables_filter input,
+.pe-body .dataTables_length select { border: 1px solid #D5DBE3; border-radius: 6px; padding: 4px 8px; height: 30px; box-sizing: border-box; }
+.pe-body .pagination > .active > a { background: #1F3A5F; border-color: #1F3A5F; }
+
+.pe-empty           { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; color: #9AA0A6; text-align: center; }
+.pe-empty .fa       { font-size: 26px; color: #CBD2DC; }
+</style>
+
+<form name="examForm" novalidate ng-cloak class="pe-page" ng-init="$ctrl.init()"
+      ng-submit="examForm.$valid && $ctrl.loadStdPath($ctrl.selectedClasse.id)">
+
+    <!-- ============ Header ============ -->
+    <div class="pe-header">
+        <a class="pe-back" href="#!/examlist"><i class="fa fa-arrow-left"></i> Retour à la liste des examens</a>
+        <h4>Parcours des étudiants</h4>
+        <small>Choisissez une classe pour afficher le parcours de ses étudiants.</small>
+    </div>
+
+    <!-- ============ Search ============ -->
+    <div class="pe-card">
+        <div class="pe-card-head">
+            <i class="fa fa-search fa-title"></i><h5>Recherche</h5>
+        </div>
+        <div class="pe-search">
+            <md-input-container class="md-block">
+                <label>Classe</label>
+                <md-autocomplete md-search-text="$ctrl.searchClasse"
+                                 md-selected-item="$ctrl.selectedClasse"
+                                 md-items="item in $ctrl.query($ctrl.searchClasse)"
+                                 md-item-text="item.code"
+                                 md-min-length="0"
+                                 placeholder="Rechercher une classe…"
+                                 md-selected-item-change="$ctrl.selectedItemChange(item)"
+                                 md-input-name="classe"
+                                 md-no-asterisk
+                                 required>
+                    <md-item-template>
+                        <span md-highlight-text="$ctrl.searchClasse" md-highlight-flags="^i">{{item.code}}</span>
+                    </md-item-template>
+                    <md-not-found>Aucune classe ne correspond à « {{$ctrl.searchClasse}} ».</md-not-found>
+                </md-autocomplete>
+                <div ng-messages="examForm.classe.$error">
+                    <div ng-message="required">Choisissez une classe.</div>
+                </div>
+            </md-input-container>
+
+            <button type="submit" class="btn btn-danger" ng-disabled="!$ctrl.selectedClasse">
+                <i class="fa fa-road"></i>&nbsp; Afficher le parcours
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ Results ============ -->
+    <div class="pe-card">
+        <div class="pe-card-head">
+            <i class="fa fa-graduation-cap fa-title"></i><h5>Détails du parcours</h5>
+            <span class="pe-right" ng-if="$ctrl.registeredStd.length">
+                {{$ctrl.selectedClasse.code}} · {{$ctrl.registeredStd.length}} étudiant(s)
+            </span>
+        </div>
+
+        <div class="pe-body" ng-if="$ctrl.registeredStd.length">
+            <div class="pe-hint"><i class="fa fa-info-circle"></i> Cliquez sur un étudiant pour voir ses matières à reprendre.</div>
+            <table datatable="ng" dt-options="$ctrl.dtOptions" dt-column-defs="$ctrl.dtColumnDefs"
+                   class="table pe-table">
+                <thead>
+                <tr>
+                    <th ng-repeat="(key, val) in $ctrl.registeredStd[0]"
+                        ng-class="{'pe-left': key === 'Matricule' || key.toLowerCase().indexOf('nom') !== -1}">{{key}}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="row in $ctrl.registeredStd" ng-click="$ctrl.loadBackLogSubjet(row.Matricule.value)">
+                    <td ng-repeat="(key, column) in row"
+                        ng-class="{'pe-left': key === 'Matricule' || key.toLowerCase().indexOf('nom') !== -1,
+                                   'pe-mat': key === 'Matricule'}">{{column.value}}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pe-empty" ng-if="!$ctrl.registeredStd.length">
+            <i class="fa fa-road"></i>
+            Aucun parcours affiché. Choisissez une classe puis cliquez sur « Afficher le parcours ».
+        </div>
+    </div>
+</form>

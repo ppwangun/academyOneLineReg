@@ -1,245 +1,289 @@
+<style>
+/* ============================================================
+   Année académique (fiche) – same look as the other pages (design only)
+   ============================================================ */
+.na-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; margin-left: -30px; margin-right: -30px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.na-page, .na-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
-    
-<form  ng-submit="saveAcadYear()" name="acadForm" novalidate ng-cloak>
-        <div class="well" style="margin-left: -30px; margin-right: -30px;">
+/* Header: back link on the left, centred title, actions on the right (same row) */
+.na-header          { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; margin-bottom: 16px; }
+.na-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.na-back:hover      { color: #1F3A5F; }
+.na-title           { text-align: center; }
+.na-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.na-mode            { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 400; }
+.na-mode.new        { background: #EAF1F8; color: #1F3A5F; }
+.na-mode.edit       { background: #FDEEEE; color: #B42318; border: 1px solid #F5C2BE; }
+.na-toolbar         { justify-self: end; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.na-toolbar .btn    { border-radius: 6px; }
+.na-btn-edit        { background: #B42318 !important; border-color: #B42318 !important; color: #FFFFFF !important; }   /* "Modifier" in solid red */
+.na-btn-edit:hover  { background: #932015 !important; border-color: #932015 !important; }
+.na-delete          { color: #B42318 !important; border-color: #F5C2BE !important; }
+.na-delete:hover    { background: #FDEEEE !important; }
+.na-outline         { color: #1F3A5F !important; border-color: #D3DDEA !important; background: #FFFFFF !important; }
+.na-outline:hover   { background: #E8EEF6 !important; border-color: #1F3A5F !important; }
+.na-outline .fa     { color: #8B1A1A; }
+.na-sep             { width: 1px; height: 24px; background: #D5DBE3; margin: 0 2px; }
+@media (max-width: 1200px) { .na-header { grid-template-columns: 1fr; } .na-back, .na-toolbar { justify-self: center; } .na-toolbar { flex-wrap: wrap; justify-content: center; } }
 
-            <div class="row"  ng-init="init()">
-                <div class='col-lg-2'>
+/* Cards */
+.na-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; }
+.na-card-head       { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.na-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.na-card-head .fa-title { color: #1F3A5F; }
+.na-card-body       { padding: 4px 16px 16px; }
+.na-card-body md-input-container { width: 100%; margin-top: 26px; margin-bottom: 4px; }
+.na-row             { display: grid; grid-template-columns: 2fr 3fr; gap: 0 20px; }
+.na-dates           { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px 20px; align-items: end; margin-top: 14px; }
+.na-date            { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.na-date > span     { font-size: 13px; color: #4A5A70; }
+.na-default         { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #E3E7ED; border-radius: 8px; background: #F7F9FC; font-size: 13px; color: #1F3A5F; white-space: nowrap; }
+.na-default md-checkbox { margin: 0; }
+.na-periods         { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.na-period          { border: 1px solid #EEF1F5; border-radius: 8px; background: #F7F9FC; padding: 10px 14px 14px; }
+.na-period h6       { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: #8B1A1A; }   /* sub-title in dark red */
+.na-period .na-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.na-page md-datepicker { display: flex; align-items: center; margin: 0; }
+.na-page md-datepicker .md-datepicker-input-container { flex: 1 1 auto; width: auto; margin-left: 0; }
+.na-page md-datepicker .md-datepicker-input { max-width: none; width: 100%; font-size: 13px; color: #1F3A5F; }
+.na-page md-datepicker .md-datepicker-button md-icon { color: #1F3A5F; fill: #1F3A5F; }
 
-                    <button  type="submit" class="btn btn-danger" ng-hide="isUpdate" ng-disabled="acadForm.$invalid">Enrégistrer</button>
-                    <button  type="button" ng-click="updateAcadYear()"class="btn btn-danger" ng-show="isUpdate" ng-disabled="acadForm.$invalid">Modifier</button>
-                    <span> <a href="#!/acadyr-list">Retour</a></span>
-                </div>
-                <div class="col-lg-3"></div>
-                <div >
-                    <button  type="button" ng-click="deleteAcadYear()"class="btn btn-default" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-trash-o"></i>&nbsp;Supprimer</button>
-                    <button  type="button" class="btn btn-primary" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-lock"></i>&nbsp;Clôturer</button>
-                    <button  type="button" ng-click="activeYrDataMigration()" class=" btn btn-primary" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-exchange"></i>&nbsp;Migrer les données</button>
-                </div>
+/* Checkbox in navy */
+.na-page md-checkbox .md-icon                 { border-color: #8A94A3 !important; }
+.na-page md-checkbox.md-checked .md-icon      { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+
+/* Tabs (uib-tabset) */
+.na-tabs .nav-tabs  { border-bottom: 1px solid #EEF1F5; padding: 0 12px; background: #FFFFFF; border-radius: 8px 8px 0 0; }
+.na-tabs .nav-tabs > li > a { border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0; margin: 0 4px 0 0; padding: 13px 12px 10px;
+                              color: #6B7480; font-size: 13.5px; font-weight: 400; background: transparent !important; }
+.na-tabs .nav-tabs > li > a:hover { color: #1F3A5F; }
+.na-tabs .nav-tabs > li.active > a,
+.na-tabs .nav-tabs > li.active > a:hover,
+.na-tabs .nav-tabs > li.active > a:focus { color: #1F3A5F; border-bottom-color: #1F3A5F !important; }
+.na-tabs .tab-content { padding: 14px 16px 16px; }
+
+/* Tables */
+.na-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; margin-bottom: 12px; }
+.na-table thead th          { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important;
+                              padding: 9px 10px; border-bottom: 1px solid #D3DDEA; white-space: nowrap; }
+.na-table tbody td          { padding: 8px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.na-table tbody tr:hover td { background: #F4F6F8; }
+.na-table .code             { font-family: Consolas, monospace; color: #8B1A1A; }   /* colour instead of bold */
+.na-table .nm               { color: #1F3A5F; }
+.na-table .date             { color: #6B7480; white-space: nowrap; }
+.na-table .act              { width: 100px; text-align: right; white-space: nowrap; }
+.na-table .act .btn         { border-radius: 6px; padding: 2px 8px; color: #1F3A5F; }
+.na-table .act .btn.del:hover { background: #FDEEEE; color: #B42318; border-color: #F5C2BE; }
+.na-table md-input-container { width: 100%; margin: 18px 0 0; }
+.na-assign .btn             { border-radius: 6px; }
+.na-add                     { border-radius: 6px; }
+.na-table td.assoc         { width: 140px; text-align: right; white-space: nowrap; }
+.na-save-assoc             { margin-top: 14px; white-space: nowrap; }   /* same green button as on the other pages (theme btn-danger) */   /* same colours as the other "Enregistrer" buttons (theme) */
+.na-help                    { font-size: 12px; color: #6B7480; margin-top: 4px; }
+/* Multiple select: checkboxes of the options in navy (the select menu is outside the page, hence the global selector) */
+md-select-menu[multiple] md-option[selected] .md-icon,
+md-select-menu[multiple] md-option.md-checkbox-enabled[selected] .md-icon { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+md-select-menu[multiple] md-option .md-icon { border-color: #8A94A3; }
+
+@media (max-width: 992px) { .na-row, .na-dates, .na-periods { grid-template-columns: 1fr; } }
+</style>
+
+<div class="na-page">
+
+    <form ng-submit="saveAcadYear()" name="acadForm" novalidate ng-cloak>
+
+        <!-- ============ Header ============ -->
+        <div class="na-header" ng-init="init()">
+            <a class="na-back" href="#!/acadyr-list"><i class="fa fa-arrow-left"></i> Retour aux années académiques</a>
+            <div class="na-title">
+                <h4>Année académique</h4>
+                <span class="na-mode {{isUpdate ? 'edit' : 'new'}}">{{isUpdate ? 'Modification' : 'Nouvelle année'}}</span>
+            </div>
+            <div class="na-toolbar">
+                <button type="button" ng-click="activeYrDataMigration()" class="btn btn-default btn-sm na-outline" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-exchange"></i>&nbsp; Migrer les données</button>
+                <button type="button" class="btn btn-default btn-sm na-outline" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-lock"></i>&nbsp; Clôturer</button>
+                <button type="button" ng-click="deleteAcadYear()" class="btn btn-default btn-sm na-delete" ng-disabled="acadForm.$invalid||!isUpdate"><i class="fa fa-trash-o"></i>&nbsp; Supprimer</button>
+                <span class="na-sep"></span>
+                <button type="submit" class="btn btn-danger btn-sm" ng-hide="isUpdate" ng-disabled="acadForm.$invalid"><i class="fa fa-save"></i>&nbsp; Enregistrer</button>
+                <button type="button" ng-click="updateAcadYear()" class="btn btn-danger btn-sm na-btn-edit" ng-show="isUpdate" ng-disabled="acadForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</button>
             </div>
         </div>
-        <div class="form-view-main">
-            <div class="form-view">
-<div   ng-cloak class="md-inline-form">
 
-
-    <md-content layout-padding >
-
-    <div layout-gt-sm layout-gt-xs layout-xs='row' >
-        <md-input-container class="md-block"  flex='40'>
-
-            <label>Code</label>
-            <input type="text" name="code" ng-model="acadyr.code" ng-required="true" md-no-asterisk /> 
-            <div ng-messages="acadForm.code.$error">
-                    <div ng-message="required">le champ code est obligatoire</div>
-            </div> 
-        </md-input-container>
-        <md-input-container class="md-block"  flex='60'>
-            <label>Intitulé</label>
-            <input type="text"  name="name" ng-model="acadyr.name" ng-required="true" md-no-asterisk  /> 
-            <div ng-messages="acadForm.name.$error">
-                    <div ng-message="required">le champ nom est obligatoire</div>
-            </div>
-        </md-input-container>
-    </div>
-
-      <md-datepicker ng-model="acadyr.startingDate"  md-placeholder="Date de début">
-                        
-      </md-datepicker>
-   
-      <md-datepicker ng-model="acadyr.endingDate"  md-placeholder="Date de fin">
-                         
-      </md-datepicker>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  Année en cours? 
-      <md-checkbox
-             ng-model="acadyr.isDefault"
-            aria-label="Checkbox 2"
-            ng-true-value="true"
-            ng-false-value="false"
-            class="md-warn md-align-top-left" flex>
-          
-
-    </md-checkbox>
-  
-   <div layout-gt-sm layout-gt-xs layout-xs='row' >
-            
-    <div layout-gt-sm='column' >
-        <fieldset class="standard">
-            <legend>Admission</legend>
-            <div layout-gt-sm="row">   
-        
-                  <md-datepicker ng-model="acadyr.admissionStartingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de début">
-
-                  </md-datepicker>
-               
-                  <md-datepicker ng-model="acadyr.admissionEndingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de fin">
-
-                  </md-datepicker>
-               
-            </div>
-        </fieldset>
-    </div>
-    <div layout-gt-sm='column' >
-        <fieldset>
-            <legend>Inscription</legend>
-            <div layout-gt-sm="row" class="md-block" >   
-               
-               
-                  <md-datepicker ng-model="acadyr.adminRegistrationStartingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de début">
-
-                  </md-datepicker>
-               
-              
-                 
-                  <md-datepicker ng-model="acadyr.adminRegistrationEndingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de fin">
-
-                  </md-datepicker>
-               
-            </div>
-        </fieldset>
-    </div>            
-            
-
-        </div>
+        <!-- ============ Year ============ -->
+        <div ng-cloak class="md-inline-form na-card">
+            <div class="na-card-head"><i class="fa fa-calendar-o fa-title"></i><h5>Année</h5></div>
+            <div class="na-card-body">
+                <div class="na-row">
+                    <md-input-container class="md-block">
+                        <label>Code</label>
+                        <input type="text" name="code" ng-model="acadyr.code" ng-required="true" md-no-asterisk />
+                        <div ng-messages="acadForm.code.$error">
+                            <div ng-message="required">Le champ code est obligatoire.</div>
                         </div>
+                    </md-input-container>
+                    <md-input-container class="md-block">
+                        <label>Intitulé</label>
+                        <input type="text" name="name" ng-model="acadyr.name" ng-required="true" md-no-asterisk />
+                        <div ng-messages="acadForm.name.$error">
+                            <div ng-message="required">Le champ intitulé est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
 
+                <div class="na-dates">
+                    <div class="na-date">
+                        <span>Date de début</span>
+                        <md-datepicker ng-model="acadyr.startingDate" md-placeholder="Date de début"></md-datepicker>
+                    </div>
+                    <div class="na-date">
+                        <span>Date de fin</span>
+                        <md-datepicker ng-model="acadyr.endingDate" md-placeholder="Date de fin"></md-datepicker>
+                    </div>
+                    <div class="na-default">
+                        <md-checkbox
+                             ng-model="acadyr.isDefault"
+                             aria-label="Checkbox 2"
+                             ng-true-value="true"
+                             ng-false-value="false"
+                             class="md-warn md-align-top-left">
+                        </md-checkbox>
+                        <span>Année en cours</span>
+                    </div>
+                </div>
 
-                </form>
-
-
-                <!--tabs widget-->
-                <div class="row" >
-                    <uib-tabset>
-                        <uib-tab >
-                            <uib-tab-heading>
-                                <span>Périodes de l'année académique</span>
-                            </uib-tab-heading>
-
-
-                  
-
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr class="bg-warning">
-                                                    <th>Code</th>
-                                                    <th>Nom</th>
-                                                    <th>Date de début</th>
-                                                    <th>date de fin</th>
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr ng-repeat="sem in semesters"  >
-                                                  <td ng-bind="sem.code"></td>
-                                                  <td ng-bind="sem.name"></td>
-                                                   <td ng-bind="formatDate(sem.startingDate) | date:'dd/MM/yyyy'"></td>
-                                                  <td ng-bind="formatDate(sem.endingDate) | date:'dd/MM/yyyy'"></td>
-                                                  <td style="width:20%">
-                                                      <div class="btn-group" style="float:right">
-                                                      <button  type="button" ng-click="showUpdateSemester(sem)" class="btn btn-default btn"><i class="fa fa-edit"></i></button>
-                                                      <button  type="button" ng-click="semDelete(sem.id)" class="btn btn-default btn" ><i class="fa fa-trash-o"></i></button></td></span>
-                                                  </div>
-                                                  </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                        <a class="btn btn-primary" ng-click="showSemester(sem)">Ajouter un semestre</a>
-
-                </uib-tab>                
-                        <!--End tab-->
-                <!--tabs widget-->
-                
-                        <uib-tab >
-                            <uib-tab-heading>
-                                <span>Sessions d'évaluation</span>
-                            </uib-tab-heading>
-
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr class="bg-warning">
-                                                    <th>Type de session</th>
-                                                    <th>Code session</th>
-                                                    <th>Intitulé</th>
-
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr ng-repeat="session in examSessions"  >
-                                                   <td ng-bind='session.sessionType==="RAT"?"Rattrapage":"Normale"'></td>
-                                                  <td ng-bind="session.sessionCode"></td>
-                                                  <td ng-bind="session.sessionName"></td>
-
-                                                  <td style="width:20%">
-                                                      <div class="btn-group" style="float:right">
-                                                      <button  type="button" ng-click="showManageSessions(session)" class="btn btn-default btn"><i class="fa fa-edit"></i></button>
-                                                      <button  type="button" ng-click="deleteExamSession(session)" class="btn btn-default btn" ><i class="fa fa-trash-o"></i></button></td></span>
-                                                  </div>
-                                                  </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                        <a class="btn btn-primary" ng-click="showManageSessions(session)">Ajouter une session d'évaluation</a>
-
-                        </uib-tab> 
-                <!--End tab-->
-                <!--tabs widget-->
-                        <uib-tab >
-                            <uib-tab-heading>
-                                <span>Associer les sessions aux semestres</span>
-                            </uib-tab-heading>
-
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr class="bg-warning">
-                                                    <th>Intitulé Semestre</th>
-                                                    <th>sessions</th>
-                                                 
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr >
-                                                    <td>
-                                                        <div layout="row" layout-align="start" flex>
-                                                        <md-input-container flex="100">
-                                                            <label>Semestres</label>
-                                                                <md-select ng-model='selectedSem' >
-                                                                    <md-optgroup>
-                                                                        <md-option ng-repeat="sem in semesters" ng-value ='sem.id'
-                                                                                   
-                                                                                   ng-click='loadSessionsBySem(sem.id)'
-                                                                                   >
-                                                                           {{sem.name}}
-                                                                        </md-option>
-                                                                    </md-optgroup>
-                                                                </md-select>
-                                                        </md-input-container> 
-                                                        </div>
-                                                    </td>
-                                                  <td>
-                                                      <div layout="row" layout-align="start" flex>
-                                                        <md-input-container flex="100">
-                                                            <label>Sessions d'examen</label>
-      
-                                                                <md-select placeholder="Taxes/Retenues applicables" ng-model="selectedSessions" multiple >
-                                                                    <md-option ng-repeat="item in examSessions" ng-value="item.id" >
-                                                                        {{item.sessionName}}</md-option>
-                                                                </md-select>
-                                                        </md-input-container>
-                                                      </div>
-                                                  </td>
-                                                  <td >
-                                                  <button  type="button" ng-click="toggleSessionSelection(selectedSessions,selectedSem)" class="btn btn-default btn-xs btn-danger" ><i class="fa fa-refresh"></i></button>   
-                                                  </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                     
-
-                        </uib-tab>
-                    </uib-tabset>
-                <!--End tab-->                
-            </div>  
+                <div class="na-periods">
+                    <div class="na-period">
+                        <h6><i class="fa fa-id-badge"></i>&nbsp; Admission</h6>
+                        <div class="na-pair">
+                            <md-datepicker ng-model="acadyr.admissionStartingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de début"></md-datepicker>
+                            <md-datepicker ng-model="acadyr.admissionEndingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de fin"></md-datepicker>
+                        </div>
+                    </div>
+                    <div class="na-period">
+                        <h6><i class="fa fa-pencil-square-o"></i>&nbsp; Inscription</h6>
+                        <div class="na-pair">
+                            <md-datepicker ng-model="acadyr.adminRegistrationStartingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de début"></md-datepicker>
+                            <md-datepicker ng-model="acadyr.adminRegistrationEndingDate" md-min-date="acadyr.startingDate" md-max-date="acadyr.endingDate" md-placeholder="Date de fin"></md-datepicker>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </form>
 
+    <!-- ============ Tabs ============ -->
+    <div class="na-card na-tabs">
+        <uib-tabset>
+            <!-- Periods -->
+            <uib-tab>
+                <uib-tab-heading>
+                    <span>Périodes de l'année académique</span>
+                </uib-tab-heading>
+
+                <table class="na-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Code</th>
+                            <th>Nom</th>
+                            <th style="width: 15%;">Date de début</th>
+                            <th style="width: 15%;">Date de fin</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="sem in semesters">
+                            <td class="code" ng-bind="sem.code"></td>
+                            <td class="nm" ng-bind="sem.name"></td>
+                            <td class="date" ng-bind="formatDate(sem.startingDate) | date:'dd/MM/yyyy'"></td>
+                            <td class="date" ng-bind="formatDate(sem.endingDate) | date:'dd/MM/yyyy'"></td>
+                            <td class="act">
+                                <button type="button" ng-click="showUpdateSemester(sem)" class="btn btn-default btn-xs" title="Modifier"><i class="fa fa-edit"></i></button>
+                                <button type="button" ng-click="semDelete(sem.id)" class="btn btn-default btn-xs del" title="Supprimer"><i class="fa fa-trash-o"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <a class="btn btn-default btn-sm na-outline na-add" ng-click="showSemester(sem)"><i class="fa fa-plus"></i>&nbsp; Ajouter un semestre</a>
+            </uib-tab>
+
+            <!-- Exam sessions -->
+            <uib-tab>
+                <uib-tab-heading>
+                    <span>Sessions d'évaluation</span>
+                </uib-tab-heading>
+
+                <table class="na-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Type de session</th>
+                            <th style="width: 20%;">Code session</th>
+                            <th>Intitulé</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="session in examSessions">
+                            <td class="nm" ng-bind='session.sessionType==="RAT"?"Rattrapage":"Normale"'></td>
+                            <td class="code" ng-bind="session.sessionCode"></td>
+                            <td ng-bind="session.sessionName"></td>
+                            <td class="act">
+                                <button type="button" ng-click="showManageSessions(session)" class="btn btn-default btn-xs" title="Modifier"><i class="fa fa-edit"></i></button>
+                                <button type="button" ng-click="deleteExamSession(session)" class="btn btn-default btn-xs del" title="Supprimer"><i class="fa fa-trash-o"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <a class="btn btn-default btn-sm na-outline na-add" ng-click="showManageSessions(session)"><i class="fa fa-plus"></i>&nbsp; Ajouter une session d'évaluation</a>
+            </uib-tab>
+
+            <!-- Sessions per semester -->
+            <uib-tab>
+                <uib-tab-heading>
+                    <span>Associer les sessions aux semestres</span>
+                </uib-tab-heading>
+
+                <table class="na-table na-assign">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Semestre</th>
+                            <th>Sessions</th>
+                            <th style="width: 140px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <md-input-container>
+                                    <label>Semestres</label>
+                                    <md-select ng-model='selectedSem' >
+                                        <md-optgroup>
+                                            <md-option ng-repeat="sem in semesters" ng-value ='sem.id'
+                                                       ng-click='loadSessionsBySem(sem.id)'>
+                                                {{sem.name}}
+                                            </md-option>
+                                        </md-optgroup>
+                                    </md-select>
+                                </md-input-container>
+                            </td>
+                            <td>
+                                <md-input-container>
+                                    <label>Sessions d'examen (choix multiple)</label>
+                                    <md-select placeholder="Sessions d'examen" ng-model="selectedSessions" multiple aria-label="Sessions d'examen"
+                                               md-selected-text="(selectedSessions && selectedSessions.length > 1) ? selectedSessions.length + ' sessions sélectionnées' : undefined">
+                                        <md-option ng-repeat="item in examSessions" ng-value="item.id" >
+                                            {{item.sessionName}}</md-option>
+                                    </md-select>
+                                    <div class="na-help">Cochez une ou plusieurs sessions, puis cliquez en dehors de la liste.</div>
+                                </md-input-container>
+                            </td>
+                            <td class="assoc">
+                                <button type="button" ng-click="toggleSessionSelection(selectedSessions,selectedSem)" class="btn btn-danger btn-sm na-save-assoc" title="Enregistrer l'association"><i class="fa fa-save"></i>&nbsp; Enregistrer</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </uib-tab>
+        </uib-tabset>
+    </div>
+</div>

@@ -1,0 +1,111 @@
+<link rel="stylesheet" type="text/css" href="css/datatables.bootstrap.css">
+<link rel="stylesheet" type="text/css" href="css/buttons.datatables.min.css">
+
+<style>
+/* ============================================================
+   Grilles de paiement des frais de vacation – same look as the teacher pages
+   ============================================================ */
+.md-dialog-container { z-index: 1000; }
+
+.gp-page          { background: #F4F6FA; padding: 12px; border-radius: 6px; }
+.gp-header        { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.gp-header h4     { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 18px; }
+.gp-header small  { display: block; color: #6B7480; font-size: 12.5px; margin-top: 3px; font-weight: normal; }
+.gp-header .btn   { border-radius: 6px; }
+
+.gp-card          { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.gp-card-head     { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap;
+                    padding: 14px 16px; border-bottom: 1px solid #EEF1F5; }
+.gp-card-head h5  { margin: 0; font-size: 13px; font-weight: 600; color: #1F3A5F; text-transform: uppercase; letter-spacing: .4px; }
+.gp-hint          { font-size: 12px; color: #9AA0A6; }
+.gp-card-body     { padding: 10px 16px 16px; }
+
+/* DataTables controls */
+.gp-card .dataTables_wrapper .dataTables_filter input,
+.gp-card .dataTables_wrapper .dataTables_length select { border: 1px solid #DCE2EA; border-radius: 6px; height: 32px; padding: 0 10px; box-shadow: none; }
+.gp-card .dataTables_wrapper .dataTables_filter input:focus { border-color: #2E5C8A; outline: none; }
+.gp-card .dataTables_wrapper .dataTables_info { color: #6B7480; font-size: 12px; }
+
+/* Table */
+.gp-table                 { width: 100% !important; font-size: 13px; border-collapse: collapse !important; margin: 8px 0 !important; }
+.gp-table thead th        { background: #F7F9FC; color: #4A5A70; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px;
+                            border: 0 !important; border-bottom: 1px solid #E3E7ED !important; padding: 10px 12px !important; white-space: nowrap; }
+.gp-table tbody td        { border: 0 !important; border-top: 1px solid #EEF1F5 !important; padding: 10px 12px !important; vertical-align: middle !important; color: #1F2933; }
+.gp-table tbody tr        { cursor: pointer; }
+.gp-table tbody tr:hover td { background: #F4F8FD; }
+.gp-table tr.is-default td { background: #F1F8F4; }
+.gp-table tr.is-default td:first-child { box-shadow: inset 3px 0 0 #2E7D4F; }
+.gp-table .center         { text-align: center; }
+.gp-num                   { color: #9AA0A6; width: 40px; text-align: right; }
+.gp-desc                  { font-weight: 600; }
+.gp-default-badge         { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 1px 9px; border-radius: 10px;
+                            background: #E6F4EC; color: #1E6B42; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.gp-table md-radio-button { margin: 0 auto; display: inline-block; }
+
+.gp-actions               { display: flex; gap: 6px; justify-content: flex-end; }
+.gp-icon-btn              { border: 1px solid #E3E7ED; background: #FFFFFF; border-radius: 6px; width: 30px; height: 28px; color: #4A5A70; padding: 0; }
+.gp-icon-btn:hover:not([disabled]) { border-color: #2E5C8A; color: #2E5C8A; }
+.gp-icon-btn.danger:hover:not([disabled]) { border-color: #B42318; color: #B42318; background: #FDEEEE; }
+.gp-icon-btn[disabled]    { opacity: .4; cursor: not-allowed; }
+</style>
+
+<div class="gp-page" ng-init="init()">
+
+    <!-- Title + action -->
+    <div class="gp-header">
+        <h4>Grilles de paiement des frais de vacation
+            <small>{{allPaymentTypes.length || 0}} grille(s) · la grille par défaut s'applique quand aucune autre n'est précisée</small>
+        </h4>
+        <button type="button" class="btn btn-danger btn-sm" id="newacadyr" ng-click="redirect(-1)">
+            <i class="fa fa-plus"></i>&nbsp; Nouvelle grille
+        </button>
+    </div>
+
+    <div class="gp-card">
+        <div class="gp-card-head">
+            <h5>Grilles de paiement</h5>
+            <span class="gp-hint"><i class="fa fa-info-circle"></i> Double-cliquez sur une grille pour l'ouvrir · cochez « Par défaut » pour la définir comme grille par défaut</span>
+        </div>
+        <div class="gp-card-body">
+            <md-radio-group ng-model="defaultPymtGridId" ng-change="changeDefautlPymtGrid(defaultPymtGridId)" aria-label="Grille de paiement par défaut">
+                <table id="tblfilieres" datatable="ng" dt-options="dtOptions" dt-column-defs="dtColumnDefs1" class="table gp-table">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Description</th>
+                        <th class="center">Par défaut</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="pymt in allPaymentTypes" ng-dblclick="redirect(pymt.id)"
+                        ng-class="{'is-default': pymt.id === defaultPymtGridId}">
+                        <td class="gp-num">{{$index + 1}}</td>
+                        <td>
+                            <span class="gp-desc">{{pymt.description}}</span>
+                            <span class="gp-default-badge" ng-if="pymt.id === defaultPymtGridId"><i class="fa fa-star"></i> Par défaut</span>
+                        </td>
+                        <td class="center" style="width: 110px;">
+                            <md-radio-button class="md-primary" ng-value="pymt.id" aria-label="Définir {{pymt.description}} par défaut"></md-radio-button>
+                        </td>
+                        <td style="width: 90px;">
+                            <div class="gp-actions">
+                                <button type="button" class="gp-icon-btn" title="Ouvrir la grille"
+                                        ng-click="$event.stopPropagation(); redirect(pymt.id)">
+                                    <i class="fa fa-pencil"></i>
+                                </button>
+                                <button type="button" class="gp-icon-btn danger"
+                                        ng-disabled="pymt.id === defaultPymtGridId"
+                                        title="{{pymt.id === defaultPymtGridId ? 'La grille par défaut ne peut pas être supprimée' : 'Supprimer la grille'}}"
+                                        ng-click="$event.stopPropagation(); deletePymentGrid(pymt.id)">
+                                    <i class="fa fa-trash-o"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </md-radio-group>
+        </div>
+    </div>
+</div>

@@ -13,6 +13,18 @@ function paymentCtrl($timeout,$http,$location,$mdDialog,DTOptionsBuilder,DTColum
     $ctrl.filieres =[];
     $ctrl.specialite =[];
     $scope.school = null;
+ 
+    $scope.$watchCollection(function () { return $ctrl.payments; }, function (list) {
+        var t = { debt: 0, dotation: 0, paid: 0, balance: 0, nbDue: 0 };
+        angular.forEach(list || [], function (p) {
+            t.debt     += parseFloat(p.feesDebt)     || 0;   // column "Dette"
+            t.dotation += parseFloat(p.feesDotation) || 0;   // column "Dotation"
+            t.paid     += parseFloat(p.feesPaid)     || 0;   // column "Montant payé"
+            t.balance  += parseFloat(p.feesBalance)  || 0;   // column "Solde"
+            if ((parseFloat(p.feesBalance) || 0) > 0) { t.nbDue++; }
+        });
+        $ctrl.totals = t;
+    });    
     
     $ctrl.init = function(){
 

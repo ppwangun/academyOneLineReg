@@ -1,0 +1,127 @@
+<?= $this->doctype() ?>
+
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <?= $this->headTitle('UdM Gestion Académique')->setSeparator(' - ')->setAutoEscape(false) ?>
+
+        <?= $this->headMeta()
+            ->appendName('viewport', 'width=device-width, initial-scale=1.0')
+            ->appendHttpEquiv('X-UA-Compatible', 'IE=edge')
+        ?>
+
+        <!-- Le styles -->
+        <?= $this->headLink(['rel' => 'shortcut icon', 'type' => 'image/vnd.microsoft.icon', 'href' => $this->basePath() . '/img/favicon.ico'])
+            ->prependStylesheet($this->basePath('css/style.css'))
+            ->prependStylesheet($this->basePath('css/bootstrap-theme.min.css'))
+            ->prependStylesheet($this->basePath('css/bootstrap.min.css'))
+        ?>
+
+        <!-- Scripts -->
+        <?= $this->headScript()
+            ->prependFile($this->basePath('js/bootstrap.min.js'))
+            ->prependFile($this->basePath('js/jquery-3.1.0.min.js'))
+            ->prependFile($this->basePath('js/angular-1.6.7/angular.min.js'))
+        //->prependFile($this->basePath('js/my_js/angulartest.js'))
+        ?>
+
+        <!-- ===================== UdMAcademy public layout theme (design only) ===================== -->
+        <style>
+        :root { --ua-navy: #1F2933; --ua-blue: #1E7A44; --ua-red: #1B6B3A; --ua-bg: #F4F6FA; --ua-line: #E3E7ED; }
+        html, body                       { height: 100%; }
+        body                             { display: flex; flex-direction: column; min-height: 100vh; padding-top: 59px; background: var(--ua-bg); color: #1F2933; }
+
+        /* Top bar (keeps navbar-fixed-top) */
+        .navbar-inverse                  { background: #FFFFFF; background-image: none; border: 0; border-top: 3px solid var(--ua-red); border-bottom: 1px solid var(--ua-line);
+                                           box-shadow: 0 1px 3px rgba(16,24,40,.06); min-height: 56px; filter: none; }
+        .navbar-inverse .navbar-brand    { display: flex; align-items: center; gap: 10px; height: 56px; padding: 12px 15px; color: var(--ua-navy) !important;
+                                           font-size: 17px; font-weight: 700; text-shadow: none; }
+        .navbar-inverse .navbar-brand img { display: block; height: 30px; width: auto; }
+        .navbar-inverse .navbar-nav > li > a { height: 56px; padding: 18px 16px; color: #4A5A70; text-shadow: none; font-weight: 600; }
+        .navbar-inverse .navbar-nav > li > a:hover,
+        .navbar-inverse .navbar-nav > li > a:focus { color: var(--ua-navy); background: #F6F8FA; }
+        .navbar-inverse .navbar-nav > .active > a,
+        .navbar-inverse .navbar-nav > .active > a:hover,
+        .navbar-inverse .navbar-nav > .active > a:focus { color: var(--ua-navy); background: transparent; background-image: none; box-shadow: inset 0 -3px 0 var(--ua-red); }
+        .navbar-inverse .navbar-toggle   { margin-top: 11px; border-color: var(--ua-line); }
+        .navbar-inverse .navbar-toggle .icon-bar { background: var(--ua-navy); }
+        .navbar-inverse .navbar-toggle:hover,
+        .navbar-inverse .navbar-toggle:focus { background: #F6F8FA; }
+        .navbar-inverse .navbar-collapse { border-color: var(--ua-line); }
+
+        /* Content */
+        .ua-main                         { flex: 1 0 auto; width: 100%; padding-top: 24px; padding-bottom: 24px; }
+
+        /* Grey boxes of the page content (jumbotron / well / panel / login form) shown as white cards */
+        .ua-main .jumbotron,
+        .ua-main .well,
+        .ua-main .panel                  { max-width: 460px; margin: 40px auto; padding: 32px 32px 28px; background: #FFFFFF; background-image: none;
+                                           border: 1px solid var(--ua-line); border-top: 3px solid var(--ua-red); border-radius: 10px;
+                                           box-shadow: 0 10px 30px rgba(16,24,40,.08); color: #1F2933; }
+        .ua-main .jumbotron              { max-width: 760px; text-align: center; }
+        .ua-main .jumbotron h1,
+        .ua-main .well h1, .ua-main .well h2, .ua-main .well h3,
+        .ua-main .panel h1, .ua-main .panel h2, .ua-main .panel h3 { margin-top: 0; color: var(--ua-navy); font-weight: 700; }
+        .ua-main .jumbotron h1           { font-size: 30px; }
+        .ua-main .jumbotron p            { font-size: 15px; color: #4A5A70; }
+        .ua-main .panel-heading          { margin: -32px -32px 20px; padding: 16px 32px; background: #F7F9FC !important; background-image: none !important;
+                                           border-bottom: 1px solid var(--ua-line); border-radius: 6px 6px 0 0; color: var(--ua-navy) !important; font-weight: 700; font-size: 15px; }
+        .ua-main .panel-body             { padding: 0; }
+        .ua-main .panel-footer           { margin: 20px -32px -28px; padding: 14px 32px; background: #F7F9FC; border-top: 1px solid var(--ua-line); border-radius: 0 0 10px 10px; }
+
+        /* Form fields and buttons inside those cards */
+        .ua-main label                   { font-size: 12.5px; font-weight: 700; color: #4A5A70; }
+        .ua-main .form-control           { height: 40px; border: 1px solid #D5DBE3; border-radius: 6px; box-shadow: none; font-size: 14px; }
+        .ua-main .form-control:focus     { border-color: var(--ua-blue); box-shadow: 0 0 0 3px rgba(27,107,58,.15); }
+        .ua-main .form-group             { margin-bottom: 16px; }
+        .ua-main .btn                    { border-radius: 6px; font-weight: 600; background-image: none; text-shadow: none; box-shadow: none; }
+        .ua-main .btn-primary,
+        .ua-main .btn-success,
+        .ua-main input[type=submit]      { height: 42px; padding: 0 22px; background: var(--ua-red); border-color: var(--ua-red); color: #FFFFFF; }
+        .ua-main .btn-primary:hover,
+        .ua-main .btn-success:hover,
+        .ua-main input[type=submit]:hover { background: #145A30; border-color: #145A30; }
+        .ua-main .alert                  { border-radius: 6px; font-size: 13px; }
+        .ua-main a                       { color: var(--ua-blue); }
+
+        /* Footer */
+        .ua-footer                       { flex-shrink: 0; border-top: 1px solid var(--ua-line); background: #FFFFFF; }
+        .ua-footer footer                { padding: 14px 15px; color: #6B7480; font-size: 12px; text-align: center; }
+        .ua-footer footer b              { color: var(--ua-navy); }
+        </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+            <div class="container">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand" href="<?= $this->url('home') ?>">
+                        <img src="<?= $this->basePath('img/UdMAcademy.png') ?>" height="28" alt="UdM Gestion Académique <?= \Application\Module::VERSION ?>"/>
+                        <span>Gestion Académique</span>
+                    </a>
+                </div>
+                <div class="collapse navbar-collapse">
+                    <ul class="nav navbar-nav navbar-right">
+                        <li class="active"><a href="<?= $this->url('home') ?>">Accueil</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container ua-main">
+            <?= $this->content ?>
+        </div>
+
+        <div class="ua-footer">
+            <footer>
+                &copy; 2019 - <?= date('Y') ?> <b>UdM Gestion Académique</b> · réalisé par W-TECH
+            </footer>
+        </div>
+
+        <?= $this->inlineScript() ?>
+    </body>
+</html>
