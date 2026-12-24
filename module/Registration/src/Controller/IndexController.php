@@ -56,7 +56,7 @@ class IndexController extends AbstractActionController
         $this->sessionContainer = $sessionContainer;
         $this->examManager = $examManager;
         
-        $this->crtAcadYr = $sessionContainer->currentAcadYr;
+        $this->crtAcadYr = $sessionContainer->currentAcadYr;        
     }
 
     public function indexAction()
@@ -425,7 +425,7 @@ class IndexController extends AbstractActionController
                 $data["motherPhoneNumber"] = trim($data['fatherPhoneNumber']);
                 $data["sponsorPhoneNumber"] = trim($data['sponsorPhoneNumber']);
                 
-                $activeAcadYr = $this->crtAcadYrId;
+                $activeAcadYr = $this->crtAcadYr->getId();
                 $student = $this->entityManager->getRepository(RegisteredStudentView::class)->find($dataString["id"]);
             
                 $hydrator = new ReflectionHydrator();
@@ -450,7 +450,7 @@ class IndexController extends AbstractActionController
     
                 //$output = json_encode($output,$depth=1000000); 
             $view = new ViewModel([
-                'acadYr'=>$activeAcadYr->getCode(),
+                'acadYr'=>$this->crtAcadYr->getCode(),
                 'classe'=>$classe,
                 'diplome'=>$diplome,
                 'filiere'=>$filiere,
@@ -1484,74 +1484,126 @@ class IndexController extends AbstractActionController
         }          
     }
     
+/**
+     * Generate the photos (PNG + JPEG) of the registered students from the binary
+     * stored in the database, and put them in public/zip/photos.zip.
+     * The temporary image files are deleted once the zip is saved (to save disk space).
+     *
+     * Answers JSON:
+     *   success: {"msge": true, "generated": 120, "skipped": 3}
+     *   error  : HTTP 500 + {"msge": false, "message": "..."}  (shown in the "Générer les photos" dialog)
+     */
     public function picturesGeneratorAction()
     {
-        $this->entityManager->getConnection()->beginTransaction();
-        try
-        {
-           // if ($this->getRequest()->isPost()){
-           
-           // Retrieve form data from POST variables
+        // Many photos can take time and memory
+        @set_time_limit(600);
+        @ini_set('memory_limit', '512M');
 
-          $acadYr =  $this->entityManager->getRepository(AcademicYear::class)->findOneBy(array("isDefault"=>1));
-          $semesters = $this->entityManager->getRepository(Semester::class)->findByAcademicYear($acadYr);
-        
-          $students = $this->entityManager->getRepository(RegisteredStudentView::class)->findByStatus(1);
-          
-          $zip = new \ZipArchive();
-          $zip->open($_SERVER["DOCUMENT_ROOT"].'/zip/photos.zip');
-                foreach($students as $key=>$value)
-                {
-                    $stud = $this->entityManager->getRepository(Student::class)->findOneByMatricule($value->getId());
-                    
-                    if($stud->getPhoto())
-                    {
-                        $imgdataBin= base64_decode(stream_get_contents($stud->getPhoto()));
+        try {
+            // ---------- Folders (inside "public", where the "zip/photos.zip" link points) ----------
+            $publicDir = dirname($_SERVER['SCRIPT_FILENAME']);          // .../wacademy/public (folder of index.php)
+            $imgDir    = $publicDir . '\img\tmp';
+            $zipDir    = $publicDir .'\img'. '\zip';
+            $zipFile   = $zipDir . '/photos.zip';
 
-                        
-                            $im = @imagecreatefromstring($imgdataBin);
-
-                        // Specify the location where you want to save the image
-                        $img_file_jpeg = $_SERVER["DOCUMENT_ROOT"].'/img/'.$stud->getMatricule().'.jpeg';
-                        $img_file_png = $_SERVER["DOCUMENT_ROOT"].'/img/'.$stud->getMatricule().'.png';
-                       // $img_file_bmp = $_SERVER["DOCUMENT_ROOT"].'/img/'.$stud->getMatricule().'.bmp';
-
-                        // Save the GD resource as jpeg in the best possible quality (no compression)
-                        // This will strip any metadata or invalid contents (including, the PHP backdoor)
-                        // To block any possible exploits, consider increasing the compression level
-                                                //imagebmp($im, $img_file_bmp);
-                        if (!$im) continue;
-                                                imagepng($im, $img_file_png, 0);
-						imagejpeg($im, $img_file_jpeg);
-						// Libération de la mémoire
-						imagedestroy($im);
-                        if ($zip->open($_SERVER["DOCUMENT_ROOT"].'/zip/photos.zip') === TRUE) {
-                            $zip->addFile($img_file_jpeg, $stud->getMatricule().'.jpeg');
-                            $zip->addFile($img_file_jpeg, $stud->getMatricule().'.png');
-                            //$zip->addFile($_SERVER["DOCUMENT_ROOT"].'/img/'.$stud->getMatricule().'.bmp', $stud->getMatricule().'.bmp');
-                        
-                        
-                        }
-                    }
-                    
+            foreach ([$imgDir, $zipDir] as $dir) {
+                if (!is_dir($dir) && !mkdir($dir, 0775, true)) {
+                    throw new \RuntimeException("Impossible de créer le dossier « $dir ».");
                 }
-                $zip->close();
-            
-          $view = new JsonModel([
-              
-             "msge"=>true
-         ]);
-        // Disable layouts; `MvcEvent` will use this View Model instead
-        //$view->setTerminal(true);
-          $this->entityManager->commit();
-        return $view;            
-            
-        } 
-        catch (Exception $ex) {
-        $this->entityManager->getConnection()->rollBack();
-        throw $ex;
+            }
+            if (!extension_loaded('gd')) {
+                throw new \RuntimeException("L'extension PHP GD n'est pas activée (extension=gd dans php.ini).");
+            }
 
-        }          
+            // ---------- Zip: opened ONCE, created or emptied ----------
+            $zip = new \ZipArchive();
+            $res = $zip->open($zipFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+            if ($res !== true) {
+                throw new \RuntimeException("Impossible de créer le fichier ZIP (code $res).");
+            }
+
+            $students  = $this->entityManager->getRepository(RegisteredStudentView::class)->findByStatus(1);
+            $generated = 0;
+            $skipped   = 0;
+            $tmpFiles  = [];                                 // images to delete after the zip is saved
+
+            foreach ($students as $value) {
+                $stud = $this->entityManager->getRepository(Student::class)->findOneByMatricule($value->getId());
+                if (!$stud || !$stud->getPhoto()) { $skipped++; continue; }
+
+                // ---------- Read the photo (Doctrine BLOB = stream resource, or string) ----------
+                $raw = $stud->getPhoto();
+                if (is_resource($raw)) {
+                    @rewind($raw);                          // the stream may already have been read
+                    $raw = stream_get_contents($raw);
+                }
+                if ($raw === false || $raw === '') { $skipped++; continue; }
+
+                // Stored as base64 text, or as raw binary: accept both
+                $bin = $raw;
+                $b64 = preg_replace('#^data:image/[a-z+]+;base64,#i', '', trim($raw));
+                if (preg_match('#^[A-Za-z0-9+/=\r\n]+$#', $b64)) {
+                    $decoded = base64_decode($b64, true);
+                    if ($decoded !== false) { $bin = $decoded; }
+                }
+
+                $im = @imagecreatefromstring($bin);
+                if (!$im) { $skipped++; continue; }         // not a readable image
+
+                // Safe file name from the matricule
+                $name    = preg_replace('/[^A-Za-z0-9_\-]/', '_', (string) $stud->getMatricule());
+                $pngFile = $imgDir . '/' . $name . '.png';
+                $jpgFile = $imgDir . '/' . $name . '.jpeg';
+
+                // PNG: keep transparency; level 6 = good size/speed balance (0 = huge files)
+                imagealphablending($im, false);
+                imagesavealpha($im, true);
+                $okPng = imagepng($im, $pngFile, 6);
+
+                // JPEG: on a white background (JPEG has no transparency)
+                $w = imagesx($im); $h = imagesy($im);
+                $bg = imagecreatetruecolor($w, $h);
+                imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255));
+                imagecopy($bg, $im, 0, 0, 0, 0, $w, $h);
+                $okJpg = imagejpeg($bg, $jpgFile, 90);
+
+                imagedestroy($bg);
+                imagedestroy($im);                          // free the memory
+
+                // Note: ZipArchive reads these files only when close() is called,
+                // so they are deleted after close(), not here.
+                if ($okPng) { $zip->addFromString($name . '.png',  file_get_contents($pngFile)); }
+                if ($okJpg) { $zip->addFromString($name . '.jpeg', file_get_contents($jpgFile)); }
+                if (is_file($pngFile)) { @unlink($pngFile); }   // delete the PNG file created
+                if (is_file($jpgFile)) { @unlink($jpgFile); }   // delete the JPEG file created
+            }
+
+            if ($generated === 0) {
+                $zip->close();
+                throw new \RuntimeException("Aucune photo valide n'a été trouvée dans la base de données.");
+            }
+            $saved = $zip->close();
+
+
+
+            if (!$saved) {
+                throw new \RuntimeException("Le fichier ZIP n'a pas pu être enregistré.");
+            }
+
+            return new JsonModel([
+                "msge"      => true,
+                "generated" => $generated,
+                "skipped"   => $skipped,
+            ]);
+
+        } catch (\Throwable $ex) {
+            // HTTP 500 + message: shown in the dialog ("La génération des photos a échoué")
+            $this->getResponse()->setStatusCode(500);
+            return new JsonModel([
+                "msge"    => false,
+                "message" => $ex->getMessage(),
+            ]);
+        }
     }    
     
    

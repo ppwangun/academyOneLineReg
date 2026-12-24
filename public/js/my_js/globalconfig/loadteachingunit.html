@@ -1,55 +1,103 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Importer un fichier (dialog) – same look as the other pages (design only)
+   ============================================================ */
+.im-dialog, .im-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.im-dialog                  { width: 620px; max-width: 92vw; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.im-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.im-dialog md-toolbar,
+.im-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.im-dialog md-toolbar::before,
+.im-dialog md-toolbar::after { display: none !important; }
+.im-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.im-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.im-dialog .im-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.im-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.im-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.im-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.im-dialog .md-dialog-content { padding: 0; }
+.im-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+/* File zone */
+.im-drop                    { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 16px;
+                              border: 2px dashed #C9D3E0; border-radius: 10px; background: #F7F9FC; text-align: center; transition: border-color .15s, background .15s; }
+.im-drop:hover              { border-color: #1F3A5F; background: #F3F6FB; }
+.im-drop .fa-file-excel-o   { font-size: 30px; color: #1E6B42; }
+.im-drop .t                 { font-size: 14px; color: #1F3A5F; }
+.im-drop .s                 { font-size: 12.5px; color: #6B7480; }
+.im-drop input[type=file]   { margin-top: 8px; max-width: 100%; font-size: 13px; color: #1F3A5F; }
+.im-drop input[type=file]::file-selector-button { margin-right: 10px; padding: 6px 14px; border: 1px solid #1F3A5F; border-radius: 6px; background: #FFFFFF; color: #1F3A5F; cursor: pointer; }
+.im-drop input[type=file]::file-selector-button:hover { background: #E8EEF6; }
+.im-dialog md-input-container { margin: 0; padding: 0; width: 100%; }
+
+/* Expected columns */
+.im-cols                    { margin-top: 16px; padding: 12px 14px; border: 1px solid #F0DFB4; border-radius: 8px; background: #FBF5E6; }
+.im-cols p                  { margin: 0 0 8px; font-size: 13px; color: #6B4E00; line-height: 1.45; }
+.im-cols p .fa              { color: #8A5A00; margin-right: 4px; }
+.im-chips                   { display: flex; flex-wrap: wrap; gap: 6px; counter-reset: col; }
+.im-chips span              { counter-increment: col; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 12px;
+                              background: #FFFFFF; border: 1px solid #E3D3A6; font-family: Consolas, monospace; font-size: 12.5px; color: #8B1A1A; }
+.im-chips span::before      { content: counter(col); display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+                              background: #1F3A5F; color: #FFFFFF; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.5px; }
+
+/* Actions */
+.im-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 16px -20px 0; padding: 12px 20px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.im-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.im-dialog .im-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.im-dialog .im-cancel:hover { background: #F4F6F8 !important; }
+.im-dialog .im-go           { color: #FFFFFF !important; background: #1B6B3A !important; border: 1px solid #1B6B3A; }   /* same green as the other "Enregistrer" buttons */
+.im-dialog .im-go:hover     { background: #145A30 !important; }
 </style>
 
 
-<md-dialog  style="max-width: 60%;
-            max-height: auto;
-    width: 60%;
-    height: auto;
-    border-radius: 0;" aria-label="Ajouter une matière">
+<md-dialog class="im-dialog" aria-label="Ajouter une matière">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Importer un fichier </h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="im-ico"><i class="fa fa-upload"></i></span> Importer un fichier</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
-      <div class="md-dialog-content" >
-        <md-content layout-padding >
-        <form ng-cloak name="subjectForm">
-            <div layout-gt-sm='column'>
-            <md-input-container class="md-block" flex-gt-sm flex='60'>
-                <div class="custom-file">
-                    <input type="file" accept='.xlsx'   id="file" data-classButton="btn btn-primary" required> 
-                    
+    <div class="md-dialog-content">
+        <md-content>
+            <form ng-cloak name="subjectForm">
+
+                <!-- File -->
+                <md-input-container class="md-block">
+                    <div class="custom-file im-drop">
+                        <i class="fa fa-file-excel-o"></i>
+                        <span class="t">Choisissez le fichier Excel à importer</span>
+                        <span class="s">Format accepté : .xlsx</span>
+                        <input type="file" accept='.xlsx' id="file" data-classButton="btn btn-primary" required>
+                    </div>
+                </md-input-container>
+
+                <!-- Expected columns -->
+                <div class="im-cols">
+                    <p><i class="fa fa-info-circle"></i> La première ligne du fichier doit contenir l'en-tête, avec les colonnes suivantes dans cet ordre exact :</p>
+                    <div class="im-chips">
+                        <span>matricule</span><span>nom</span><span>prenom</span><span>date_naissance</span><span>classe</span><span>fees</span><span>debt</span><span>mpc</span>
+                    </div>
                 </div>
-            </md-input-container>
-            </div>
-        <p class='text-primary'>Le fichier d'import au format csv doit etre defini en spécifiant l'entete dans l'ordre rigoureux des colonnes suivantes:</p>
-        
-        <p class='text-danger'><strong>matricule,nom,prenom,date_naissance,classe,fees,debt,mpc</strong></p>
-    <md-dialog-actions layout="row">
 
+                <md-dialog-actions>
+                    <md-button class="im-cancel" ng-click="cancel()">Annuler</md-button>
+                    <md-button class="md-warn im-go" ng-click="uploadSubject()"><i class="fa fa-upload"></i>&nbsp; Importer</md-button>
+                </md-dialog-actions>
+            </form>
+        </md-content>
+    </div>
 
-      <span flex></span>
-      <md-button ng-click="cancel()"> Annuler</md-button>
-      <md-button class="md-warn" ng-click="uploadSubject()" >
-       Importer
-      </md-button>
-
-    </md-dialog-actions>
-        </form>    
-          </md-content>
-      </div>
-      
-
-  
 </md-dialog>

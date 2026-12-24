@@ -1,109 +1,196 @@
-
 <link rel="stylesheet" href="assets/css/teachers-list/teachers-list.css"/>
 <style>
-  
-  .md-select-menu-container, 
-.md-open-menu-container {
-    z-index:999999 !important;
-}
-/* Custom CSS file (e.g., style.css) */
-.ui-select-container .ui-select-dropdown {
-    z-index: 9999 !important;
-}
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-select-menu-container,
+.md-open-menu-container { z-index: 999999 !important; }
+.ui-select-container .ui-select-dropdown { z-index: 9999 !important; }
 
-/* For md-select (if you switch to the native material component) */
-.md-select-menu-container {
-    z-index: 9999 !important;
-}
+/* ============================================================
+   Nouvelle progression d'UE (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.pn-dialog, .pn-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.pn-dialog                  { width: 600px; max-width: 94vw; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.pn-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.pn-dialog md-toolbar,
+.pn-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.pn-dialog md-toolbar::before,
+.pn-dialog md-toolbar::after { display: none !important; }
+.pn-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.pn-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.pn-dialog .pn-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.pn-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.pn-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.pn-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.pn-dialog .md-dialog-content { padding: 0; }
+.pn-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.pn-code                    { margin-left: 4px; padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.pn-close                   { color: #4A5A70; font-size: 18px; }
+.pn-dialog .md-icon-button:hover .pn-close { color: #B42318; }
+.pn-dialog .md-dialog-content { padding: 14px 20px 6px; }
+
+/* Lesson type */
+.pn-lbl                     { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 400; color: #4A5A70; }
+.pn-dialog md-radio-group   { display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-dialog md-radio-button  { margin: 0; padding: 7px 12px 7px 8px; border: 1px solid #E3E7ED; border-radius: 6px; background: #FFFFFF; }
+.pn-dialog md-radio-button.md-checked { border-color: #1F3A5F; background: #F3F6FB; }
+.pn-dialog md-radio-button .md-label  { font-size: 13px; color: #1F2933; }
+.pn-dialog md-radio-button.md-checked .md-label { color: #1F3A5F; }
+.pn-dialog md-radio-button .md-off            { border-color: #8A94A3 !important; }
+.pn-dialog md-radio-button.md-checked .md-off { border-color: #1F3A5F !important; }
+.pn-dialog md-radio-button .md-on             { background-color: #1F3A5F !important; }
+
+/* Date and times */
+.pn-row                     { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0 16px; margin-top: 18px; align-items: end; }
+.pn-field                   { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pn-field > label           { margin: 0; font-size: 13px; font-weight: 400; color: #4A5A70; }
+.pn-dialog md-datepicker  { display: flex; align-items: center; height: 34px; margin: 0; padding: 0 4px; border: 1px solid #DCE2EA; border-radius: 6px; background: #FFFFFF; }
+.pn-dialog md-datepicker .md-datepicker-button { margin: 0; width: 28px; height: 28px; min-height: 0; padding: 2px; }
+.pn-dialog md-datepicker .md-datepicker-button md-icon { color: #1F3A5F; fill: #1F3A5F; }
+.pn-dialog md-datepicker .md-datepicker-input-container { flex: 1 1 auto; width: auto; margin-left: 2px; padding-bottom: 0; border-bottom: 0 !important; }
+.pn-dialog md-datepicker .md-datepicker-input { max-width: none; width: 100%; font-size: 13px; color: #1F3A5F; }
+.pn-dialog md-datepicker .md-datepicker-triangle-button { right: 2px; }
+.md-datepicker-calendar-pane { z-index: 999999 !important; }
+.pn-dialog .ui-select-container { width: 100% !important; }
+.pn-dialog .ui-select-container .ui-select-toggle,
+.pn-dialog .ui-select-container .form-control { height: 34px; border: 1px solid #DCE2EA; border-radius: 6px; box-shadow: none; font-size: 13px; color: #1F3A5F; background: #FFFFFF; }
+.pn-dialog .ui-select-container .ui-select-toggle:hover { border-color: #A9B6C8; }
+.pn-dialog .ui-select-container.open .ui-select-toggle { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.pn-dialog .ui-select-placeholder { color: #9AA0A6; }
+.pn-dialog .ui-select-choices-row.active > span { background: #1F3A5F; color: #FFFFFF; }
+.pn-dialog .ui-select-highlight { color: #8B1A1A; font-weight: 400; }
+.pn-err                     { min-height: 16px; font-size: 12px; color: #B42318; }
+
+/* Description */
+.pn-dialog md-input-container { width: 100%; margin: 16px 0 4px; }
+.pn-dialog md-input-container label { color: #4A5A70; }
+.pn-dialog textarea         { background: #FFFFFF; color: #1F2933; font-size: 13px; }
+.pn-dialog [ng-message]     { font-size: 12px; }
+
+/* Footer */
+.pn-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; margin: 0; }
+.pn-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.pn-dialog .pn-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.pn-dialog .pn-cancel:hover { background: #F4F6F8 !important; }
+.pn-dialog .pn-go           { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B; }   /* light green, white label */
+.pn-dialog .pn-go .fa       { color: #FFFFFF !important; }
+.pn-dialog .pn-go:hover,
+.pn-dialog .pn-go:focus     { background: #34935C !important; border-color: #34935C; color: #FFFFFF !important; }
+.pn-dialog .pn-go[disabled] { opacity: .55; }
+.pn-dialog .pn-wait         { background: #DFF1E6 !important; border: 1px solid #BFE3CD; display: inline-flex !important; align-items: center; justify-content: center; }
+
+@media (max-width: 600px) { .pn-row { grid-template-columns: 1fr; gap: 10px; } }
 </style>
 
-<md-dialog aria-label="Nouvelle progression d'UE" style="width: 500px;">
+<script>
+/* Date pickers of this dialog in French (dd/mm/yyyy, weeks starting on Monday).
+   Runs when the dialog opens: jQuery is loaded before Angular in layout2.phtml, so this script is executed. */
+(function () {
+    var inj = angular.element(document.body).injector();
+    if (!inj) { return; }
+    var L = inj.get('$mdDateLocale');
+    L.months      = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    L.shortMonths = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+    L.days        = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    L.shortDays   = ['D','L','M','M','J','V','S'];
+    L.firstDayOfWeek = 1;
+    L.formatDate = function (date) {
+        if (!date || isNaN(new Date(date).getTime())) { return ''; }
+        var d = new Date(date);
+        return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+    };
+    L.parseDate = function (text) {
+        var m = /^\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\s*$/.exec(text || '');
+        if (!m) { return new Date(NaN); }
+        var d = new Date(+m[3], +m[2] - 1, +m[1]);
+        return (d.getDate() === +m[1] && d.getMonth() === +m[2] - 1) ? d : new Date(NaN);
+    };
+    L.isDateComplete = function (text) { return /^\s*\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}\s*$/.test(text || ''); };
+    L.monthHeaderFormatter = function (date) { return L.months[date.getMonth()] + ' ' + date.getFullYear(); };
+    L.msgCalendar = 'Calendrier';
+    L.msgOpenCalendar = 'Ouvrir le calendrier';
+})();
+</script>
+
+<md-dialog class="pn-dialog" aria-label="Nouvelle progression d'UE">
     <form ng-cloak name="progressionForm">
         <md-toolbar>
             <div class="md-toolbar-tools">
-                <h2>Nouvelle progression ({{teachingUnitCode}})</h2>
+                <h2><span class="pn-ico"><i class="fa fa-plus-circle"></i></span> Nouvelle progression <span class="pn-code">{{teachingUnitCode}}</span></h2>
                 <span flex></span>
                 <md-button aria-label="cancel button" class="md-icon-button" ng-click="cancel()">
-                    <img src="assets/images/cancel_753345.png" width="24px" height="24px" alt="cancel"/>
-<!--                    <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>-->
+                    <i class="fa fa-times pn-close"></i>
                 </md-button>
             </div>
         </md-toolbar>
 
         <md-dialog-content>
-            <div class="md-dialog-content gap-1" layout="column">
-                <div>
-                    <label class="demo-radio-button-label">Cible de la progression </label>
-                    <md-radio-group layout="row" ng-model="progression.target">
-                        <md-radio-button value="CM">Cours Magistral</md-radio-button>
-                        <md-radio-button value="TD">Travail Dirige</md-radio-button>
-                        <md-radio-button value="TP">Travail Pratique</md-radio-button>
-                    </md-radio-group>
-                </div>
-                <div layout-gt-sm="row">
-                    <md-input-container class="md-block" flex-gt-sm>
+            <div class="md-dialog-content">
+
+                <!-- Lesson type -->
+                <span class="pn-lbl">Cible de la progression</span>
+                <md-radio-group ng-model="progression.target">
+                    <md-radio-button value="CM">Cours magistral</md-radio-button>
+                    <md-radio-button value="TD">Travaux dirigés</md-radio-button>
+                    <md-radio-button value="TP">Travaux pratiques</md-radio-button>
+                </md-radio-group>
+
+                <!-- Date and times -->
+                <div class="pn-row">
+                    <div class="pn-field">
                         <label for="date">Date</label>
-                        <input type="date" name="date" ng-model="progression.date" id="date" required/>
-                        <div ng-messages="progressionForm.date.$error" multiple md-auto-hide="true">
-                            <div ng-message="required">Ce champ est requis !</div>
+                        <md-datepicker name="date" ng-model="progression.date" id="date" md-placeholder="jj/mm/aaaa" required></md-datepicker>
+                        <div class="pn-err" ng-messages="progressionForm.date.$error" multiple md-auto-hide="true">
+                            <div ng-message="required">Ce champ est requis.</div>
                         </div>
-                    </md-input-container>
-                  <!--  <md-input-container class="md-block" flex-gt-sm>
-                        <label for="start_time">Heure de debut</label>
-                        <input type="time" name="start_time" ng-model="progression.start_time" id="start_time"   required/>
-                        <div ng-messages="progressionForm.date.$error" multiple md-auto-hide="true">
-                            <div ng-message="required">Ce champ est requis !</div>
-                        </div>
-                    </md-input-container>-->
-                    <md-input-container >
-                        <label>Heure de debut</label>
-                        <ui-select ng-model="progression.start_time" theme="bootstrap" style="width: 100px;" ng-required="true">
-                          <ui-select-match >{{$select.selected.name}}</ui-select-match>
-                          <ui-select-choices repeat="item in progtimes | filter: $select.search">
-                            <div ng-bind-html="item.name | highlight: $select.search"></div>
-                          </ui-select-choices>
+                    </div>
+
+                    <div class="pn-field">
+                        <label>Heure de début</label>
+                        <ui-select ng-model="progression.start_time" theme="bootstrap" ng-required="true">
+                            <ui-select-match placeholder="--:--">{{$select.selected.name}}</ui-select-match>
+                            <ui-select-choices repeat="item in progtimes | filter: $select.search">
+                                <div ng-bind-html="item.name | highlight: $select.search"></div>
+                            </ui-select-choices>
                         </ui-select>
-        
-                    </md-input-container>  
-                  
-                    <md-input-container >
-                        <label>Heure de fin</label>{{progression.ending_time}}
-                        <ui-select ng-model="progression.end_time" theme="bootstrap" style="width: 100px;" ng-required="true">
-                          <ui-select-match >{{$select.selected.name}}</ui-select-match>
-                          <ui-select-choices repeat="item in progtimes | filter: $select.search">
-                            <div ng-bind-html="item.name | highlight: $select.search"></div>
-                          </ui-select-choices>
+                        <div class="pn-err"></div>
+                    </div>
+
+                    <div class="pn-field">
+                        <label>Heure de fin</label>
+                        <ui-select ng-model="progression.end_time" theme="bootstrap" ng-required="true">
+                            <ui-select-match placeholder="--:--">{{$select.selected.name}}</ui-select-match>
+                            <ui-select-choices repeat="item in progtimes | filter: $select.search">
+                                <div ng-bind-html="item.name | highlight: $select.search"></div>
+                            </ui-select-choices>
                         </ui-select>
-        
-                    </md-input-container>                   
- 
-                   
+                        <div class="pn-err"></div>
+                    </div>
                 </div>
-                <div>
-                    <md-input-container class="md-block">
-                        <label for="description">Desciption</label>
-                        <textarea id="description" name="desciption"
-                              rows="5"
-                              placeholder="Entrez le resume de la seance ici"
+
+                <!-- Description -->
+                <md-input-container class="md-block">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="desciption"
+                              rows="4"
+                              placeholder="Entrez le résumé de la séance ici"
                               ng-model="progression.description"  maxlength="500"></textarea>
-                        <div ng-messages="progression.description.$error" multiple md-auto-hide="true">
-                            <div ng-message="required">La description est requise !</div>
-                            <div ng-message="md-maxlength">La description doit avoir au plus 500 caracteres</div>
-                        </div>
-                    </md-input-container>
-                </div>
+                    <div ng-messages="progression.description.$error" multiple md-auto-hide="true">
+                        <div ng-message="required">La description est requise.</div>
+                        <div ng-message="md-maxlength">La description doit avoir au plus 500 caractères.</div>
+                    </div>
+                </md-input-container>
             </div>
         </md-dialog-content>
 
-        <md-dialog-actions layout="row">
-            <md-button type="button" class="warn" ng-click="cancel()">
-                Annuler
-            </md-button>
-            <md-button ng-if="!isProcessing" class="md-primary" type="submit" ng-click="saveProgression(progressionForm)">
-                Enregistrer
-            </md-button>
-            <md-button aria-label="loader" ng-if="isProcessing" layout="row" layout-align="center"
-                       style="align-items: center" type="button" class="md-primary" disabled="">
+        <md-dialog-actions>
+            <md-button type="button" class="warn pn-cancel" ng-click="cancel()">Annuler</md-button>
+            <md-button ng-if="!isProcessing" class="md-primary pn-go" type="submit" ng-click="saveProgression(progressionForm)"><i class="fa fa-save"></i>&nbsp; Enregistrer</md-button>
+            <md-button aria-label="loader" ng-if="isProcessing" type="button" class="md-primary pn-wait" disabled="">
                 <md-progress-circular class="md-accent md-hue-1" md-diameter="15"></md-progress-circular>
             </md-button>
         </md-dialog-actions>

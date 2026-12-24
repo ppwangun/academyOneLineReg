@@ -1,234 +1,363 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
-//============================================================+
-// File name   : example_048.php
-// Begin       : 2009-03-20
-// Last Update : 2013-05-14
-//
-// Description : Example 048 for TCPDF class
-//               HTML tables and table headers
-//
-// Author: Nicola Asuni
-//
-// (c) Copyright:
-//               Nicola Asuni
-//               Tecnick.com LTD
-//               www.tecnick.com
-//               info@tecnick.com
-//============================================================+
+/* ============================================================
+   Carte d'étudiant – TCPDF
+   Format: standard ID card ISO/IEC 7810 ID-1 = 85.60 × 53.98 mm (bank card size), landscape.
+   Data (from printStudentCardAction): $this->student (array), $this->studentMat, $this->classe,
+   $this->diplome, $this->filiere, $this->faculty, $this->acadYr.
+   Fonts kept from the original: coopbl (institution, title), helvetica (text), freesans (footer).
+   ============================================================ */
 
-/**
- * Creates an example PDF TEST document using TCPDF
- * @package com.tecnick.tcpdf
- * @abstract TCPDF - Example: HTML tables and table headers
- * @author Nicola Asuni
- * @since 2009-03-20
- */
-class PDF extends TCPDF {
-    //
-    // This class extends FPDF so we may customize the header and footer
-    // of the PDFs that are created
-    //
-   //Page header
-    public $faculty;
-    public $facultyCode;
-    public $filiere;
-    public $personOnChargeOfFaculty;
-    
-    public function Header() {
-        // Logo
-        
-        $headertext='';
-        $image_file = K_PATH_IMAGES.'logo.gif';
-        $this->Image($image_file,'', '', PDF_HEADER_LOGO_WIDTH,'', 'GIF', '', 'T', false, 300, 'R', false, false, 0, false, false, false);
-        // Set font
-        $this->SetFont('coopbl', 'B', 10);
-        $this->SetX(-5);
- 
-        $this->SetY(4);
-        
-        $this->Cell(0,'', 'Institut Supérieure UdMAcademy ', 0, false, '', 0, '', 0, false, 'M', 'M');
-        $this->SetY(8);
-        $this->SetFont('helvetica', '', 10);
-        $this->Cell(0,'',$this->faculty, 0, false, '', 0, '', 0, false, 'M', 'M');
-        $this->SetY(12);
-        $this->Cell(0,'',$this->filiere, 0, false, '', 0, '', 0, false, 'M', 'M');
-        // Title
-        $this->SetY(14);
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        
-    }
-    function Footer() {
-        $footertext="Report generated with UdMAcademy 2.0 By WTECH (" . date("d-m-Y H:i") . ")";
-        // Position at 15 mm from bottom
-        $this->SetY(-5);
-        $this->SetFont('helvetica', '', 6);
-        // Page number
-         
-       // $this->Cell(0, 5, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-       // $this->writeHTML($footertext, false, true, false, true);
-        
-        $this->SetY(-5);
-        $this->SetFont('freesans','I',6);
-        $this->SetTextColor(27, 107, 58);
-        $this->Cell(0, 5, 'BP 208-Bangangté Cameroun  Tél. : (237) 243 02 51 41  E-mail : info@udm.aed-cm.org', 0, false, 'L', 0, '', 0, false, 'T', 'M');
-        $this->SetTextColor(0,0,0);
-        $this->SetFont('garamond','I',10);
-       
-    }  // end of the Footer function
-}
+// ---------------- Card size (mm) ----------------
+$W = 85.60;
+$H = 53.98;
 
-// create new PDF document
-$pdf = new PDF('L', PDF_UNIT,'A7', true, 'UTF-8', false);
+$pdf = new TCPDF('L', 'mm', array($W, $H), true, 'UTF-8', false);
 
-// set document information
+// Document information
 $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('Parfait Wangun');
-$pdf->SetTitle('Universté des Montagnes');
+$pdf->SetTitle('Carte d\'étudiant – ' . $this->studentMat);
 $pdf->SetSubject('Student identity card');
-$pdf->SetKeywords('identity,card');
+$pdf->SetKeywords('identity, card, student');
 
-$pdf->faculty = $this->faculty;
-$pdf->facultyCode = "";
-
-$pdf->filiere = $this->filiere;
-
-// set default header data
-//$pdf->SetHeaderData('', 0, 'Universté des Montagnes', $this->faculty."\n".$this->filiere."\n".$this->acadYr);
-
-// set header and footer fonts
-//$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-//$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-$pdf->SetMargins(2.5,14, 2.5,2.5);
-//$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-//$pdf->SetFooterMargin(2.5);
-
-// set auto page breaks
-//$pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-
-// set image scale factor
+// The whole card is drawn by hand: no automatic header, footer, margins or page break
+$pdf->setPrintHeader(false);
+$pdf->setPrintFooter(false);
+$pdf->SetMargins(0, 0, 0);
+$pdf->SetAutoPageBreak(false, 0);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+$pdf->setJPEGQuality(100);
+$pdf->setCellPaddings(0, 0, 0, 0);
 
-// set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
-    $pdf->setLanguageArray($l);
+$pdf->AddPage('L', array($W, $H));
+
+// ---------------- Colours ----------------
+$navy    = array(31, 58, 95);     // #1F3A5F
+$green   = array(30, 107, 66);    // #1E6B42  (institution green, used as an accent only)
+$greenLt = array(230, 244, 236);  // #E6F4EC  light green tint (left panel)
+$darkRed = array(139, 26, 26);    // #8B1A1A
+$grey    = array(107, 116, 128);  // #6B7480
+$line    = array(211, 221, 234);  // #D3DDEA
+$text    = array(31, 41, 51);     // #1F2933
+
+$std    = $this->student;
+$school = 'Université des Montagnes';
+
+// ---------------- Card frame ----------------
+$pdf->SetLineStyle(array('width' => 0.25, 'color' => $line));
+$pdf->RoundedRect(0.6, 0.6, $W - 1.2, $H - 1.2, 2.8, '1111', 'D');
+
+// ============ LEFT PANEL (light green tint): logo, photo, matricule, year ============
+// TCPDF corner order: top-right, bottom-right, bottom-left, top-left -> round only the left corners
+$panelW = 26.0;
+$pdf->SetFillColorArray($greenLt);
+$pdf->RoundedRect(0.6, 0.6, $panelW, $H - 1.2, 2.8, '0011', 'F');
+
+// Logo as a WATERMARK: large and very light, behind the details (drawn first, so the text stays on top)
+$logo = K_PATH_IMAGES . 'logo.gif';
+if (@file_exists($logo)) {
+    $pdf->SetAlpha(0.08);                                    // 8 % opacity
+    $pdf->Image($logo, 36.0, 6.0, 42.0, 42.0, '', '', '', false, 300, '', false, false, 0, 'CM', false, false);
+    $pdf->SetAlpha(1);
 }
 
-// ---------------------------------------------------------
+// Academic year chip at the top of the panel
+$pdf->SetFillColor(255, 255, 255);
+$pdf->RoundedRect(4.1, 3.0, 19.0, 4.2, 1.2, '1111', 'F');
+$pdf->SetFont('helvetica', '', 6);
+$pdf->SetTextColorArray($green);
+$pdf->SetXY(4.1, 3.0);
+$pdf->Cell(19.0, 4.2, (string) $this->acadYr, 0, 0, 'C', false, '', 1, false, 'T', 'M');
 
-// set font
+// Photo in a CIRCLE (clipped), centred in the panel
+$d  = 22.0;                                               // diameter (mm)
+$r  = $d / 2;
+$cx = 0.6 + $panelW / 2;
+$cy = 9.4 + $r;
+$photoBin = null;
+if (!empty($std['photo'])) {
+    $raw = $std['photo'];
+    if (is_resource($raw)) { @rewind($raw); $raw = stream_get_contents($raw); }
+    if ($raw !== false && $raw !== '') {
+        // stored as base64 text, or as raw binary
+        $bin = $raw;
+        $b64 = preg_replace('#^data:image/[a-z+]+;base64,#i', '', trim($raw));
+        if (preg_match('#^[A-Za-z0-9+/=\r\n]+$#', $b64)) {
+            $dec = base64_decode($b64, true);
+            if ($dec !== false) { $bin = $dec; }
+        }
+        $photoBin = $bin;
+    }
+}
+// white disc behind the photo
+$pdf->SetFillColor(255, 255, 255);
+$pdf->Circle($cx, $cy, $r, 0, 360, 'F');
+if ($photoBin !== null) {
+    // fill the whole circle without distortion ("cover"): shorter side of the photo = diameter
+    $iw = $d; $ih = $d;
+    $info = @getimagesizefromstring($photoBin);
+    if ($info && $info[0] > 0 && $info[1] > 0) {
+        $ratio = $info[0] / $info[1];
+        if ($ratio >= 1) { $iw = $d * $ratio; } else { $ih = $d / $ratio; }
+    }
+    $pdf->StartTransform();
+    $pdf->Circle($cx, $cy, $r, 0, 360, 'CNZ');            // clipping path = the circle
+    $pdf->Image('@' . $photoBin, $cx - $iw / 2, $cy - $ih / 2 + ($ih - $d) * 0.15, $iw, $ih, '', '', '', false, 300, '', false, false, 0, false, false, false);   // slightly higher: keeps the face centred
+    $pdf->StopTransform();
+} else {
+    $pdf->SetTextColorArray($grey);
+    $pdf->SetFont('helvetica', '', 5);
+    $pdf->SetXY($cx - $r, $cy - 1.5);
+    $pdf->Cell($d, 3, 'Photo', 0, 0, 'C');
+}
+// rings: navy, then a white outer ring that detaches the photo from the green panel
+$pdf->SetLineStyle(array('width' => 0.45, 'color' => $navy));
+$pdf->Circle($cx, $cy, $r, 0, 360, 'D');
+$pdf->SetLineStyle(array('width' => 0.6, 'color' => array(255, 255, 255)));
+$pdf->Circle($cx, $cy, $r + 0.75, 0, 360, 'D');
+
+// Matricule under the photo (dark red, colour instead of bold)
+$pdf->SetFont('helvetica', '', 4.6);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY(0.6, 35.0);
+$pdf->Cell($panelW, 2.2, 'Matricule', 0, 0, 'C');
+$pdf->SetFont('courier', '', 8.6);
+$pdf->SetTextColorArray($darkRed);
+$pdf->SetXY(0.6, 37.2);
+$pdf->Cell($panelW, 3.8, (string) $this->studentMat, 0, 0, 'C', false, '', 1);
+// "Étudiant(e)" status under the matricule
+$pdf->SetFillColor(255, 255, 255);
+$pdf->RoundedRect(6.1, 44.6, 15.0, 3.6, 1.0, '1111', 'F');
+$pdf->SetFont('helvetica', '', 4.8);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY(6.1, 44.6);
+$pdf->Cell(15.0, 3.6, 'Étudiant(e)', 0, 0, 'C', false, '', 1, false, 'T', 'M');
 
 
+// ============ RIGHT COLUMN: institution, title, details ============
+$x  = 29.5;
+$cw = $W - $x - 3.2;
 
-// add a page
-$pdf->AddPage('L','A7');
-//$pdf->Write(0, $this->classe, '', 0, 'L', true, 0, false, false, 0);
-//$pdf->Write(0, $nomUe.':    '.$codeUe, '', 0, 'L', true, 0, false, false, 0);
-//$pdf->SetFont('helvetica', '', 2);
-//$pdf->Write(0, '', '', 0, 'L', true, 0, false, false, 0);
-//$pdf->SetFont('helvetica', '', 16);
+// Logo + institution in the same box: logo on the left, name / faculty / filière beside it
+$lw = 8.4;                                                // logo box (fitted, never overlaps the text)
+if (@file_exists($logo)) {
+    $pdf->Image($logo, $x, 2.6, $lw, 8.6, '', '', '', false, 300, '', false, false, 0, 'CM', false, false);
+}
+$tx = $x + $lw + 1.6;                                     // text starts after the logo
+$tw = $W - $tx - 3.2;
+$pdf->SetFont('coopbl', '', 7.4);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY($tx, 2.8);
+$pdf->Cell($tw, 3.6, $school, 0, 0, 'L', false, '', 1);
+$pdf->SetFont('helvetica', '', 4.6);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY($tx, 6.6);
+$pdf->Cell($tw, 2.3, (string) $this->faculty, 0, 0, 'L', false, '', 1);
+$pdf->SetXY($tx, 8.9);
+$pdf->Cell($tw, 2.3, (string) $this->filiere, 0, 0, 'L', false, '', 1);
+
+// Short green accent + title
+$pdf->SetFillColorArray($green);
+$pdf->Rect($x, 12.3, 8, 0.55, 'F');
+$pdf->SetFont('coopbl', '', 8.2);
+$pdf->SetTextColorArray($green);
+$pdf->SetXY($x, 13.6);
+$pdf->Cell($cw, 3.8, 'CARTE D\'ÉTUDIANT', 0, 0, 'L', false, '', 1);
+$pdf->SetFont('helvetica', 'I', 4.8);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY($x, 17.4);
+$pdf->Cell($cw, 2.4, 'Student card', 0, 0, 'L');
+
+// small grey label + value (normal case, not bold: colour instead of bold)
+$field = function ($label, $value, $y, $xx, $w, $size = 7.0, $color = null) use ($pdf, $grey, $text) {
+    $pdf->SetFont('helvetica', '', 4.4);
+    $pdf->SetTextColorArray($grey);
+    $pdf->SetXY($xx, $y);
+    $pdf->Cell($w, 2.1, $label, 0, 0, 'L', false, '', 1);
+    $pdf->SetFont('helvetica', '', $size);
+    $pdf->SetTextColorArray($color ?: $text);
+    $pdf->SetXY($xx, $y + 2.1);
+    $pdf->Cell($w, 3.3, ($value !== '' && $value !== null) ? $value : '—', 0, 0, 'L', false, '', 1);   // shrinks to fit
+};
+
+$fullName = trim(($std['nom'] ?? '') . ' ' . ($std['prenom'] ?? ''));
+$born     = (isset($std['dateOfBirth']) && $std['dateOfBirth'] instanceof \DateTimeInterface) ? $std['dateOfBirth']->format('d/m/Y') : '';
+$phone    = trim((string) ($std['phoneNumber'] ?? ''));
+
+$field('Nom et prénom', $fullName, 21.0, $x, $cw, 7.4, $navy);
+$field('Né(e) le', $born, 27.0, $x, 16);
+$field('à', (string) ($std['bornAt'] ?? ''), 27.0, $x + 18, $cw - 18);
+$field('Téléphone', $phone, 33.0, $x, $cw);
+
+// Class badge
+$pdf->SetFont('helvetica', '', 4.4);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY($x, 39.4);
+$pdf->Cell($cw, 2.1, 'Classe', 0, 0, 'L');
+$pdf->SetFillColor(234, 241, 248);                         // #EAF1F8
+$pdf->SetLineStyle(array('width' => 0.2, 'color' => $line));
+$pdf->RoundedRect($x, 41.6, $cw, 4.4, 1.2, '1111', 'DF');
+$pdf->SetFont('helvetica', '', 6.4);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY($x + 1, 41.6);
+$pdf->Cell($cw - 2, 4.4, (string) $this->classe, 0, 0, 'C', false, '', 1, false, 'T', 'M');
+
+// Footer: address (green italic, as in the original)
+$pdf->SetLineStyle(array('width' => 0.2, 'color' => $line));
+$pdf->Line($x, 48.4, $x + $cw, 48.4);
+$pdf->SetFont('freesans', 'I', 3.8);
+$pdf->SetTextColorArray($green);
+$pdf->SetXY($x, 48.9);
+$pdf->Cell($cw, 2.4, 'BP 208 Bangangté – Cameroun · (237) 243 02 51 41 · info@udm.aed-cm.org', 0, 0, 'L', false, '', 1);
+$pdf->SetTextColor(0, 0, 0);
 
 
-$pdf->setFont("coopbl",'',12); 
-$student = $this->student;
+// =====================================================================
+//  VERSO (page 2) – print the PDF double-sided, flipping on the long edge
+// =====================================================================
+$pdf->AddPage('L', array($W, $H));
 
-$html1 = '<div  style="font-family: coopbl; font-size: 14px; color:#fff;  text-align:center; background-color:#1B6B3A; ">CARTE D\'ETUDIANT  '.$this->acadYr.' <br>'
-        . '<span style="font-size: 8px; font-weight:normal;"><i>STUDENT CARD</i></span></div>';
+// Frame + watermark
+$pdf->SetLineStyle(array('width' => 0.25, 'color' => $line));
+$pdf->RoundedRect(0.6, 0.6, $W - 1.2, $H - 1.2, 2.8, '1111', 'D');
+if (@file_exists($logo)) {
+    $pdf->SetAlpha(0.06);
+    $pdf->Image($logo, 22.0, 6.0, 42.0, 42.0, '', '', '', false, 300, '', false, false, 0, 'CM', false, false);
+    $pdf->SetAlpha(1);
+}
 
+// Header band (light tint) with the small logo
+$pdf->SetFillColorArray($greenLt);
+$pdf->RoundedRect(0.6, 0.6, $W - 1.2, 8.4, 2.8, '1001', 'F');      // top corners rounded
+if (@file_exists($logo)) {
+    $pdf->Image($logo, 3.2, 1.6, 10.0, 6.4, '', '', '', false, 300, '', false, false, 0, 'CM', false, false);
+}
+$pdf->SetFont('coopbl', '', 6.6);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY(14.5, 0.6);
+$pdf->Cell(45, 8.4, $school, 0, 0, 'L', false, '', 1, false, 'T', 'M');
+$pdf->SetFont('helvetica', '', 5.2);
+$pdf->SetTextColorArray($green);
+$pdf->SetXY($W - 3.5 - 24, 0.6);
+$pdf->Cell(24, 8.4, 'Année ' . $this->acadYr, 0, 0, 'R', false, '', 1, false, 'T', 'M');
 
+// Conditions of use
+$pdf->SetFont('helvetica', '', 5.4);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY(3.5, 10.6);
+$pdf->Cell(54, 2.6, 'Conditions d\'utilisation', 0, 0, 'L');
+$rules = '<ul style="color:#1F2933; font-size:4.3pt; line-height:1.35;">'
+       . '<li>Cette carte est strictement personnelle. Elle doit être présentée à toute réquisition.</li>'
+       . '<li>Elle donne accès aux services de l\'université pour l\'année académique ' . htmlspecialchars((string) $this->acadYr) . '.</li>'
+       . '<li>Toute falsification ou prêt de la carte entraîne des sanctions disciplinaires.</li>'
+       . '<li>En cas de perte, le signaler sans délai au service de la scolarité.</li>'
+       . '</ul>';
+$pdf->SetFont('helvetica', '', 4.3);
+$pdf->writeHTMLCell(55, 0, 2.2, 13.4, $rules, 0, 0, false, true, 'L', true);
 
-// set JPEG quality
-$pdf->setJPEGQuality(100);
-//var_dump($this->student['photo']); exit;
-//var_dump($this->student['photo']); exit;
-//$imgdata= base64_decode(stream_get_contents($this->student['photo']));
-$imgdata= 'data:image/png;base64,'.stream_get_contents($this->student['photo']);
-//var_dump($imgdata); exit;
-//$pdf->Image('@'.$imgdata,  '', 15, '', '', '', '', 'T', false, 300, 'R', false, false, 1, false, false, false);
+// QR code + matricule (right)
+$qrStyle = array('border' => false, 'padding' => 0, 'fgcolor' => $navy, 'bgcolor' => false);
+$pdf->write2DBarcode((string) $this->studentMat, 'QRCODE,M', $W - 3.5 - 19, 11.0, 19, 19, $qrStyle, 'N');
+$pdf->SetFont('courier', '', 6.4);
+$pdf->SetTextColorArray($darkRed);
+$pdf->SetXY($W - 3.5 - 23, 30.6);
+$pdf->Cell(23, 3, (string) $this->studentMat, 0, 0, 'C', false, '', 1);
 
-//$pdf->writeHTML($html, true, 0, true, 0);
+// Emergency contact + if found
+$emergency = '';
+foreach (array('fatherPhoneNumber', 'motherPhoneNumber', 'sponsorPhoneNumber') as $k) {
+    if (!empty($std[$k]) && trim((string) $std[$k]) !== '') { $emergency = trim((string) $std[$k]); break; }
+}
+$pdf->SetFont('helvetica', '', 4.4);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY(3.5, 31.0);
+$pdf->Cell(26, 2.1, 'En cas d\'urgence, contacter', 0, 0, 'L', false, '', 1);
+$pdf->SetFont('helvetica', '', 6.4);
+$pdf->SetTextColorArray($navy);
+$pdf->SetXY(3.5, 33.1);
+$pdf->Cell(26, 3, ($emergency !== '' ? $emergency : '—'), 0, 0, 'L', false, '', 1);
 
-//$pdf->SetFont('helvetica', '', 10);
-//$html1 ='<div style="background-color:#edf0f5; font-weight: bold; color: grey;">IDENTIFICATION DE l\'ETUDIANT</div>';
-// output the HTML content
-//$pdf->writeHTML($html1, true, 0, true, 0);
-$pdf->SetFont('helvetica', '', 8);
-//$pdf->writeHTMLCell(0, 0, '', 90, $html1, 0, 0, false, 'L', true);
+$pdf->SetFont('helvetica', '', 4.4);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY(31.5, 31.0);
+$pdf->Cell(26, 2.1, 'Carte trouvée ? Merci de la déposer à', 0, 0, 'L', false, '', 1);
+$pdf->SetFont('helvetica', '', 4.6);
+$pdf->SetTextColorArray($text);
+$pdf->SetXY(31.5, 33.1);
+$pdf->MultiCell(26, 2.2, "la scolarité, BP 208 Bangangté – Cameroun", 0, 'L', false, 1, '', '', true, 0, false, true, 4.4, 'T', true);
 
-$htmlEtudiant =$html1.'<table>'
-        .'<tr><td rowspan="6" style="width:100px;"><img width="100" height="100"   src="'. $imgdata .'" /></td><td></td></tr>'
-        . '<tr><td><span style="font-weight: bold"></span> '.$this->student["nom"].' '.$this->student["prenom"].'</td></tr>'
-        . '<tr><td><span style="font-weight: bold">Né le </span> '.$this->student["dateOfBirth"]->format('d/m/Y').'<span style="font-weight: bold"> A</span> '.$this->student["bornAt"].' </td></tr> '
-        .'<tr><td ><span style="font-weight: bold"></span> '.$this->student["phoneNumber"].'</td></tr>'
-        .'<tr><td ><span style="font-size: 16px; font-weight: bold">'.$this->studentMat.'</span></td></tr>'
-        .'<tr><td ><span style="font-size: 16px; font-weight: bold">'.$this->classe.'</span></td></tr>'
-        
-        . '</table>';
+// Signatures
+$pdf->SetLineStyle(array('width' => 0.2, 'color' => $line));
+$pdf->Line(3.5, 47.6, 38.5, 47.6);
+$pdf->Line(47.0, 47.6, $W - 3.5, 47.6);
+$pdf->SetFont('helvetica', '', 4.2);
+$pdf->SetTextColorArray($grey);
+$pdf->SetXY(3.5, 48.0);
+$pdf->Cell(35, 2, 'Le responsable de la scolarité (cachet)', 0, 0, 'C', false, '', 1);
+$pdf->SetXY(47.0, 48.0);
+$pdf->Cell($W - 3.5 - 47.0, 2, 'Signature de l\'étudiant', 0, 0, 'C', false, '', 1);
 
-$pdf->writeHTML($htmlEtudiant, true, false, true, false);
+// Green accent on the bottom edge
+$pdf->SetFillColorArray($green);
+$pdf->Rect(0.6 + 2.8, $H - 1.5, $W - 1.2 - 5.6, 0.9, 'F');
+$pdf->SetTextColor(0, 0, 0);
 
-
-
-ob_end_clean();
-
-//Close and output PDF document
-$pdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '','testID'.$this->studentMat).'.pdf', 'F');
+// ---------------- Output ----------------
+if (ob_get_length()) { ob_end_clean(); }
+$cardFile = preg_replace('/\s+/', '', 'testID' . $this->studentMat) . '.pdf';
+$pdf->Output($_SERVER["DOCUMENT_ROOT"] . '/impressions/' . $cardFile, 'F');
 ?>
 
-       <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Aperçu de la carte d'étudiant (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.sc-dialog, .sc-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sc-dialog                  { width: 900px; max-width: 96vw; max-height: 94vh; border-radius: 10px; overflow: hidden; }
+.sc-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }
+.sc-dialog md-toolbar,
+.sc-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.sc-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.sc-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }
+.sc-dialog .sc-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.sc-dialog .sc-mat          { padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.sc-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.sc-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+.sc-dialog .md-dialog-content { padding: 14px 18px; background: #F4F6FA; }
+.sc-hint                    { margin: 0 0 10px; font-size: 12.5px; color: #4A5A70; }
+.sc-hint .fa                { color: #2E5C8A; margin-right: 4px; }
+.sc-view                    { border: 1px solid #E3E7ED; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+.sc-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; margin: 0; }
+.sc-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression de la fiche d'inscription</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog class="sc-dialog" aria-label="Mango (Fruit)">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2><span class="sc-ico"><i class="fa fa-id-card-o"></i></span> Carte d'étudiant <span class="sc-mat"><?= htmlspecialchars((string) $this->studentMat) ?></span></h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()">
+                    <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <p class="sc-hint"><i class="fa fa-info-circle"></i> Format carte standard (85,6 × 54 mm). 2 pages : recto et verso. Imprimez en <b>recto-verso, retournement sur le bord long</b>, à <b>taille réelle (100 %)</b>.</p>
+                <div class="sc-view">
+                    <embed src="<?= $this->serverUrl() . '/impressions/' . $cardFile ?>" type="application/pdf" style="width:100%;height:560px;" />
+                </div>
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '','testID'.$this->studentMat).'.pdf'?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

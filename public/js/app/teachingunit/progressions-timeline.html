@@ -1,46 +1,96 @@
 <style>
-    .timeline-title{
-        margin-left: 5px;
-    }
-    </style>
+/* ============================================================
+   Timeline de progression (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.tl-dialog, .tl-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.tl-dialog                  { width: 640px; min-width: 0 !important; max-width: 92vw; border-radius: 10px; overflow: hidden; }
 
-<md-dialog aria-label="Timeline" style="min-width: 500px;">
+/* Header */
+.tl-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.tl-dialog md-toolbar,
+.tl-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.tl-dialog md-toolbar::before,
+.tl-dialog md-toolbar::after { display: none !important; }
+.tl-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.tl-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.tl-dialog .tl-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.tl-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.tl-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.tl-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.tl-dialog .md-dialog-content { padding: 0; }
+.tl-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.tl-dialog md-dialog-content { max-height: 70vh; }
+.tl-dialog .md-dialog-content { padding: 16px 20px 20px; }
+.tl-code                    { margin-left: 4px; padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.tl-close                   { color: #4A5A70; font-size: 18px; }
+.tl-dialog .md-icon-button:hover .tl-close { color: #B42318; }
+
+/* States */
+.tl-state                   { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 16px; color: #6B7480; text-align: center; font-size: 13px; }
+.tl-state img               { width: 40px; opacity: .55; }
+.tl-state.error             { color: #B42318; }
+.tl-state .md-button        { margin: 0; border-radius: 6px; text-transform: none; }
+.tl-empty .fa               { font-size: 26px; color: #CBD2DC; }
+
+/* Timeline (overrides progressions-timeline.css inside this dialog) */
+.tl-dialog ul.tl-list       { list-style: none; margin: 0; padding: 0 0 0 22px; position: relative; }
+.tl-dialog ul.tl-list::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: #D3DDEA; border-radius: 1px; }
+.tl-dialog ul.tl-list > li  { position: relative; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #E3E7ED; border-radius: 8px; background: #FFFFFF; }
+.tl-dialog ul.tl-list > li::before { content: ""; position: absolute; left: -21px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1F3A5F; box-sizing: border-box; }
+.tl-dialog ul.tl-list > li:hover { border-color: #C9D3E0; background: #FBFCFE; }
+.tl-dialog .timeline-header { display: flex; align-items: center; gap: 10px; margin: 0; }
+.tl-dialog .timeline-title  { margin: 0 !important; padding: 1px 10px; border-radius: 10px; background: #E8EEF6; color: #1F3A5F; font-size: 12.5px; font-weight: 400; white-space: nowrap; }
+.tl-dialog .timeline-date   { font-size: 12.5px; color: #4A5A70; }
+.tl-dialog .timeline-header .fa-trash { margin-left: auto; padding: 5px 7px; border-radius: 6px; font-size: 13px; }
+.tl-dialog .tl-del          { color: #B42318 !important; cursor: pointer; }
+.tl-dialog .tl-del:hover    { background: #FDEEEE; }
+.tl-dialog .tl-locked       { color: #C9CED6 !important; cursor: not-allowed !important; }
+.tl-dialog .tl-desc         { margin: 6px 0 0 !important; font-size: 13px; color: #1F2933; line-height: 1.45; }
+.tl-dialog .tl-desc:empty   { display: none; }
+</style>
+
+<md-dialog class="tl-dialog" aria-label="Timeline">
     <md-toolbar>
         <div class="md-toolbar-tools">
-            <h2>Timeline de progression {{teachingUnitCode}}</h2>
+            <h2><span class="tl-ico"><i class="fa fa-history"></i></span> Progression <span class="tl-code" ng-if="teachingUnitCode">{{teachingUnitCode}}</span></h2>
             <span flex></span>
             <md-button aria-label="cancel button" class="md-icon-button" ng-click="cancel()">
-                <img src="assets/images/cancel_753345.png" width="24px" height="24px" alt="cancel"/>
-                <!--                    <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>-->
+                <i class="fa fa-times tl-close"></i>
             </md-button>
         </div>
     </md-toolbar>
     <md-dialog-content>
-        <div class="md-dialog-content gap-1" layout="column">
+        <div class="md-dialog-content">
 
             <div class="loading-container" ng-if="!canDisplayTimeline()">
-                <div class="error-block" ng-if="hasFailedLoading()">
-                    <img class="error-icon" src="assets/images/warning_752755.png" alt=""/>
-                    <span class="error-message md-warn">Une erreur s'est produite lors du chargement des donnees</span>
-                    <md-button class="md-raised md-warn" ng-click="loadProgressions()">Re-éssayer</md-button>
+                <div class="tl-state error" ng-if="hasFailedLoading()">
+                    <img src="assets/images/warning_752755.png" alt=""/>
+                    <span>Une erreur s'est produite lors du chargement des données.</span>
+                    <md-button class="md-raised md-warn" ng-click="loadProgressions()">Réessayer</md-button>
                 </div>
-                <div class="loader-block" ng-if="isLoading()">
-                    <md-progress-circular md-mode="indeterminate" md-diameter="20"></md-progress-circular>
+                <div class="tl-state" ng-if="isLoading()">
+                    <md-progress-circular md-mode="indeterminate" md-diameter="28"></md-progress-circular>
+                    <span>Chargement des progressions…</span>
                 </div>
             </div>
             <div ng-if="canDisplayTimeline()">
-                <div ng-if="progressions.length === 0" class="text-align-center" style="font-style: italic">Aucune progression n'a ete enregistree pour l'instant !</div>
-                <ul class="timeline" ng-if="progressions.length > 0">
+                <div ng-if="progressions.length === 0" class="tl-state tl-empty">
+                    <i class="fa fa-calendar-o"></i>
+                    <span>Aucune progression n'a été enregistrée pour l'instant.</span>
+                </div>
+                <ul class="tl-list" ng-if="progressions.length > 0">
                     <li ng-repeat="progression in progressions" >
                         <div class="timeline-header">
-                            <h4 class="timeline-title" style="margin-left: 20px;">{{getProgressionLabel(progression.lectureType)}}</h4>
-                            <span class="timeline-date">{{getProgressionDateString(progression.date, progression.start_time, progression.end_time)}}</span>
-                            <i ng-hide='progression.is_from_schedule' ng-click='deleteProgression(progression.id)' style="cursor: pointer; color:red;" class="fa fa-trash"></i>
-                            <i ng-show='progression.is_from_schedule'  style="cursor: pointer; color:grey;" class="fa fa-trash"></i>
+                            <h4 class="timeline-title">{{getProgressionLabel(progression.lectureType)}}</h4>
+                            <span class="timeline-date"><i class="fa fa-clock-o"></i> {{getProgressionDateString(progression.date, progression.start_time, progression.end_time)}}</span>
+                            <i ng-hide='progression.is_from_schedule' ng-click='deleteProgression(progression.id)' class="fa fa-trash tl-del" title="Supprimer cette progression"></i>
+                            <i ng-show='progression.is_from_schedule' class="fa fa-trash tl-locked" title="Issue de la programmation : suppression impossible ici"></i>
                         </div>
-                        <p style="margin-left: 20px;">{{progression.description}}</p>
+                        <p class="tl-desc">{{progression.description}}</p>
                     </li>
-				                  
                 </ul>
             </div>
         </div>

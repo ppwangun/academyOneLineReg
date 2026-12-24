@@ -592,43 +592,86 @@ $scope.uploadStdPv = function(){
     });
  };
  
-    $scope.generatePictures = function(){
+    $scope.generatePictures = function () {
         $scope.showProgress = true;
         $scope.showGenerateButton = false;
-        $scope.showCloseButton =false;
-        $timeout(
+        $scope.showCloseButton = false;
+        $scope.showDownloadZipLink = false;
+        $scope.pictureError = '';                    // clear any previous error
+
+        $timeout(function () {
             $http.get('picturesGenerator').then(
-            function successCallback(response){
-              // response.data[0]; 
-              $scope.showProgress = false;
-              $scope.showDownloadZipLink =true;
-              $scope.showCloseButton = true;
-              toastr.success("Opération effectué aavec succès");
+                function successCallback(response) {
+                    // response.data[0];
+                    $scope.showProgress = false;
+                    $scope.showDownloadZipLink = true;
+                    $scope.showCloseButton = true;
+                    
+                },
+                function errorCallback(response) {
+                    // stop the progress bar and give the buttons back
+                    $scope.showProgress = false;
+                    $scope.showGenerateButton = true;    // allow a new try
+                    $scope.showCloseButton = true;       // allow closing the dialog
 
-            },
-            function errorCallback(response){
-                toastr.error("Une erreure inattendue s'est produite");
-        }),1000);
-    }
+                    // message shown in the dialog (pictureError) and in toastr
+                    var detail = (response && response.data && (response.data.message || response.data.msg || response.data.error)) || '';
+                    var msg;
+                    if (!response || response.status === -1 || response.status === 0) {
+                        msg = "Le serveur ne répond pas. Vérifiez la connexion puis réessayez.";
+                    } else if (response.status === 404) {
+                        msg = "Service de génération des photos introuvable (erreur 404).";
+                    } else if (response.status >= 500) {
+                        msg = "Erreur du serveur (" + response.status + ")" + (detail ? " : " + detail : ".");
+                    } else {
+                        msg = "Erreur " + response.status + (detail ? " : " + detail : ". Veuillez réessayer.");
+                    }
+                    $scope.pictureError = msg;
+                    
+                   // console.error("generatePictures", response);   // full detail in the console (F12)
+                }
+            );
+        }, 100);
+    };
     
-    $scope.generateData = function(){
-        $scope.showProgress = true;
-        $scope.showGenerateButton = false;
-        $scope.showCloseButton =false;
-        $timeout(
-            $http.get('studentsDataGenerator').then(
-            function successCallback(response){
-              // response.data[0]; 
-              $scope.showProgress = false;
-              $scope.showDownloadLink =true;
-              $scope.showCloseButton = true;
-              toastr.success("Opération effectué aavec succès");
+$scope.generateData = function(){
+    $scope.showProgress = true;
+    $scope.showGenerateButton = false;
+    $scope.showCloseButton = false;
+    $scope.generationError = '';                 // NEW: clear any previous error
+    $timeout(
+        $http.get('studentsDataGenerator').then(
+        function successCallback(response){
+            // response.data[0];
+            $scope.showProgress = false;
+            $scope.showDownloadLink = true;
+            $scope.showCloseButton = true;
+            toastr.success("Opération effectuée avec succès");
 
-            },
-            function errorCallback(response){
-                toastr.error("Une erreure inattendue s'est produite");
-        }),1000);
-    }    
+        },
+       function errorCallback(response){
+            // ---- NEW: stop the progress bar and give the buttons back ----
+            $scope.showProgress = false;
+            $scope.showGenerateButton = true;    // allow a new try
+            $scope.showCloseButton = true;       // allow closing the dialog
+
+            // ---- NEW: message shown in the dialog (pictureError) and in toastr ----
+            var detail = (response && response.data && (response.data.message || response.data.msg || response.data.error)) || '';
+            var msg;
+            if (!response || response.status === -1 || response.status === 0) {
+                msg = "Le serveur ne répond pas. Vérifiez la connexion puis réessayez.";
+            } else if (response.status === 404) {
+                msg = "Service de génération des photos introuvable (erreur 404).";
+            } else if (response.status >= 500) {
+                msg = "Erreur du serveur (" + response.status + ")" + (detail ? " : " + detail : ".");
+            } else {
+                msg = "Erreur " + response.status + (detail ? " : " + detail : ". Veuillez réessayer.");
+            }
+            $scope.pictureError = msg;
+            toastr.error(msg, "La génération des photos a échoué");
+            console.error("generatePictures", response);   // full detail in the console (F12)
+        }));
+}    
 
       $scope.cancel = function() {
       $mdDialog.cancel();

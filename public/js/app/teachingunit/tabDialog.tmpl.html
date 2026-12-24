@@ -1,204 +1,246 @@
-<md-dialog aria-label="Mango (Fruit)" style="max-width: 100%; max-height: 100%; width:100%; height:100%; ">
+<style>
+/* ============================================================
+   Nouvelle progression + liste de présence (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.np-dialog, .np-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.np-dialog                  { width: 1100px; max-width: 96vw; max-height: 94vh; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.np-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.np-dialog md-toolbar,
+.np-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.np-dialog md-toolbar::before,
+.np-dialog md-toolbar::after { display: none !important; }
+.np-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.np-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.np-dialog .np-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.np-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.np-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.np-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.np-dialog .md-dialog-content { padding: 0; }
+.np-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.np-code                    { margin-left: 4px; padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.np-dialog > md-dialog-content { background: #F4F6FA; }
+.np-body                    { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Cards */
+.np-card                    { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.np-card-head               { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 14px; border-bottom: 1px solid #EEF1F5; }
+.np-card-head h5            { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.np-card-head .fa-title     { color: #1F3A5F; }
+.np-card-body               { padding: 6px 14px 12px; }
+.np-dialog md-input-container { width: 100%; margin: 22px 0 4px; }
+.np-dialog md-input-container label { color: #4A5A70; }
+.np-dialog [ng-message]     { font-size: 12px; }
+
+/* Session target (radios, read-only) */
+.np-target-lbl              { display: block; margin: 8px 0 6px; font-size: 13px; color: #4A5A70; }
+.np-dialog md-radio-group   { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.np-dialog md-radio-button  { margin: 0; }
+.np-dialog md-radio-button .md-label { font-size: 13px; color: #1F2933; }
+.np-dialog md-radio-button .md-off            { border-color: #A9B6C8 !important; }
+.np-dialog md-radio-button.md-checked .md-off { border-color: #1F3A5F !important; }
+.np-dialog md-radio-button .md-on             { background-color: #1F3A5F !important; }
+.np-dialog md-radio-button.md-checked .md-label { color: #1F3A5F; }
+.np-dialog md-radio-button[disabled]          { opacity: 1; }   /* read-only, but still legible */
+
+.np-fields                  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 18px; }
+.np-dialog input[type=date] { color: #1F3A5F; }
+.np-dialog textarea         { background: #FFFFFF !important; color: #1F2933; }
+
+/* Attendance */
+.np-chip                    { padding: 1px 9px; border-radius: 10px; background: #FDEEEE; color: #8B1A1A; font-family: Consolas, monospace; font-size: 12.5px; }
+.np-tools                   { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.np-tools .btn              { border-radius: 6px; }
+.np-tools .np-add           { color: #1F3A5F; border-color: #D3DDEA; }
+.np-tools .np-add:hover     { background: #E8EEF6; border-color: #1F3A5F; }
+.np-tools .dropdown-menu    { border-radius: 8px; border-color: #E3E7ED; box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; font-size: 13px; }
+.np-tools .dropdown-menu > li > a { padding: 7px 14px; color: #1F2933; }
+.np-tools .dropdown-menu > li > a .fa { width: 18px; color: #1F3A5F; }
+.np-selbar                  { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #F3F6FB; border-bottom: 1px solid #EEF1F5; font-size: 12.5px; color: #4A5A70; }
+.np-selbar md-checkbox      { margin: 0; }
+.np-selbar md-checkbox .md-label { color: #1F3A5F; }
+.np-scroll                  { max-height: 42vh; overflow-y: auto; }
+.np-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.np-table thead th          { position: sticky; top: 0; z-index: 1; background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important;
+                              text-transform: none !important; padding: 8px 12px; border-bottom: 1px solid #D3DDEA; white-space: nowrap; }
+.np-table tbody td          { padding: 6px 12px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.np-table tbody tr:hover td { background: #F4F6F8; }
+.np-table .num              { color: #9AA0A6; width: 50px; }
+.np-table .mat              { font-family: Consolas, monospace; color: #8B1A1A; }   /* colour instead of bold */
+.np-table .nm               { color: #1F3A5F; }
+.np-table .chk              { width: 90px; text-align: center; }
+.np-table .chk md-checkbox  { margin: 0; }
+
+/* Checkboxes in navy */
+.np-dialog md-checkbox .md-icon                 { border-color: #8A94A3 !important; }
+.np-dialog md-checkbox.md-checked .md-icon,
+.np-dialog md-checkbox[md-indeterminate] .md-icon { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+
+/* Footer */
+.np-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FFFFFF; min-height: 0; margin: 0; }
+.np-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.np-dialog .np-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.np-dialog .np-cancel:hover { background: #F4F6F8 !important; }
+.np-dialog .np-go           { color: #FFFFFF !important; background: #1B6B3A !important; border: 1px solid #1B6B3A; }   /* same green as the other "Enregistrer" buttons */
+.np-dialog .np-go:hover     { background: #145A30 !important; }
+.np-dialog .np-go[disabled] { opacity: .5; }
+.np-dialog .np-wait         { background: #E8EEF6 !important; border: 1px solid #D3DDEA; display: inline-flex !important; align-items: center; justify-content: center; }
+
+@media (max-width: 900px) { .np-fields { grid-template-columns: 1fr; } }
+</style>
+
+<md-dialog class="np-dialog" aria-label="Mango (Fruit)">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>{{progr.classe.code}}</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="np-ico"><i class="fa fa-plus-circle"></i></span> Nouvelle progression <span class="np-code">{{progr.classe.code}}</span></h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()" md-autofocus>
+                <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
-    <md-dialog-content >
-      <md-tabs md-dynamic-height md-border-bottom>
-        <md-tab label="Nouvelle progression">
-          <md-content class="md-padding" style="margin-top: 50px; margin-left: 10%; margin-right: 10%; border-color: blue;">
-              
-                    <form ng-cloak name="progressionForm">
-                        <md-dialog-content>
-                            <div class="md-dialog-content gap-1" layout="column">
-                                <div>
-                                    <label class="demo-radio-button-label">Cible de la progression</label>
-                                    <md-radio-group layout="row" ng-model="progression.target" ng-disabled='true'>
-                                        <md-radio-button value="CM">Cours Magistral</md-radio-button>
-                                        <md-radio-button value="TD">Travail Dirige</md-radio-button>
-                                        <md-radio-button value="TP">Travail Pratique</md-radio-button>
-                                        <md-radio-button value="CC">Contrôle continnue</md-radio-button>
-                                        <md-radio-button value="EXAM">Examen</md-radio-button>
-                                        <md-radio-button value="STAGE">Stage</md-radio-button>
-                                        <md-radio-button value="ECN">ECN</md-radio-button>
-                                    </md-radio-group>
+
+    <form ng-cloak name="progressionForm">
+        <md-dialog-content>
+            <div class="np-body">
+
+                <!-- ============ Session ============ -->
+                <div class="np-card">
+                    <div class="np-card-head"><i class="fa fa-calendar-check-o fa-title"></i><h5>Séance</h5></div>
+                    <div class="np-card-body">
+                        <span class="np-target-lbl">Cible de la progression</span>
+                        <md-radio-group ng-model="progression.target" ng-disabled='true'>
+                            <md-radio-button value="CM">Cours magistral</md-radio-button>
+                            <md-radio-button value="TD">Travaux dirigés</md-radio-button>
+                            <md-radio-button value="TP">Travaux pratiques</md-radio-button>
+                            <md-radio-button value="CC">Contrôle continu</md-radio-button>
+                            <md-radio-button value="EXAM">Examen</md-radio-button>
+                            <md-radio-button value="STAGE">Stage</md-radio-button>
+                            <md-radio-button value="ECN">ECN</md-radio-button>
+                        </md-radio-group>
+
+                        <div class="np-fields">
+                            <md-input-container class="md-block">
+                                <label for="date">Date</label>
+                                <input type="date" name="date" ng-model="progression.date" id="date" ng-disabled='true' required/>
+                                <div ng-messages="progressionForm.date.$error" multiple md-auto-hide="true">
+                                    <div ng-message="required">Ce champ est requis.</div>
                                 </div>
-                                <div layout-gt-sm="row">
-                                    <md-input-container class="md-block" flex-gt-sm>
-                                        <label for="date">Date</label>
-                                        <input type="date" name="date" ng-model="progression.date" id="date" ng-disabled='true' required/>
-                                        <div ng-messages="progressionForm.date.$error" multiple md-auto-hide="true">
-                                            <div ng-message="required">Ce champ est requis !</div>
-                                        </div>
-                                    </md-input-container>
+                            </md-input-container>
 
-                                    <md-input-container flex="100">
-                                        <label>Heure de début</label>
-                                        <md-select  name="startingTime" ng-model="progression.start_time" 
-                                                   ng-required="true"
-                                                   md-no-asterisk>
-                                          <md-option ng-disabled="true"><em>---Choix de l'heure de debut---</em></md-option>
-
-                                          <md-option  ng-value="time" ng-repeat="time in times" > {{time.name}} </md-option>
-
-                                        </md-select>
-                                        <div class="errors" ng-messages="examForm.startingTime.$error">
-                                          <div ng-message="required">Champ obligatoire</div>
-                                        </div>
-                                    </md-input-container>                                    
-
-                                    <md-input-container flex="100">
-                                        <label>Heure de fin</label>
-                                        <md-select  name="endingTime" ng-model="progression.end_time" 
-                                                   ng-required="true"
-                                                   md-no-asterisk>
-                                          <md-option ng-disabled="true"><em>---Choix de l'heure de fin---</em></md-option>
-
-                                          <md-option  ng-value="time" ng-repeat="time in times" > {{time.name}} </md-option>
-
-                                        </md-select>
-                                        <div class="errors" ng-messages="examForm.endingTime.$error">
-                                          <div ng-message="required">Champ obligatoire</div>
-                                        </div>
-                                    </md-input-container>
+                            <md-input-container>
+                                <label>Heure de début</label>
+                                <md-select name="startingTime" ng-model="progression.start_time"
+                                           ng-required="true"
+                                           md-no-asterisk>
+                                    <md-option ng-disabled="true"><em>Choisissez l'heure de début</em></md-option>
+                                    <md-option ng-value="time" ng-repeat="time in times" > {{time.name}} </md-option>
+                                </md-select>
+                                <div class="errors" ng-messages="examForm.startingTime.$error">
+                                    <div ng-message="required">Champ obligatoire.</div>
                                 </div>
-                                <div>
-                                    <md-input-container class="md-block">
-                                        <label for="description">Desciption</label>
-                                        <textarea id="description" name="desciption" style='background-color: #fff'
-                                              rows="2"
-                                              placeholder="Entrez le resume de la seance ici"
-                                              ng-model="progression.description" required maxlength="500"></textarea>
-                                        <div ng-messages="progression.description.$error" multiple md-auto-hide="true">
-                                            <div ng-message="required">La description est requise !</div>
-                                            <div ng-message="md-maxlength">La description doit avoir au plus 500 caracteres</div>
-                                        </div>
-                                    </md-input-container>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <label>Heure de fin</label>
+                                <md-select name="endingTime" ng-model="progression.end_time"
+                                           ng-required="true"
+                                           md-no-asterisk>
+                                    <md-option ng-disabled="true"><em>Choisissez l'heure de fin</em></md-option>
+                                    <md-option ng-value="time" ng-repeat="time in times" > {{time.name}} </md-option>
+                                </md-select>
+                                <div class="errors" ng-messages="examForm.endingTime.$error">
+                                    <div ng-message="required">Champ obligatoire.</div>
                                 </div>
+                            </md-input-container>
+                        </div>
+
+                        <md-input-container class="md-block">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="desciption"
+                                      rows="2"
+                                      placeholder="Entrez le résumé de la séance ici"
+                                      ng-model="progression.description" required maxlength="500"></textarea>
+                            <div ng-messages="progression.description.$error" multiple md-auto-hide="true">
+                                <div ng-message="required">La description est requise.</div>
+                                <div ng-message="md-maxlength">La description doit avoir au plus 500 caractères.</div>
                             </div>
-                            
-                            
-                            <div class="row" ng-init='loadStudentAdmittedToclasse(progr.classe.code)'>
-                                    <ul class="nav nav-tabs">
-                                        <li class="active"><a href=""> Liste de présence au cours  <span style='font-weight: bold; color: red;'>{{$ctrl.selectedUe.code}} [{{$ctrl.selectedSubject.subjectCode}}] </span> &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i title='Ajouter des étudiants' style="color:lightgrey;  font-size: 22px; cursor: pointer;" class="fa fa-pencil-square-o"   ng-click="$ctrl.addStdToSubject()"></i></a></li>
+                        </md-input-container>
+                    </div>
+                </div>
 
+                <!-- ============ Attendance ============ -->
+                <div class="np-card" ng-init='loadStudentAdmittedToclasse(progr.classe.code)'>
+                    <div class="np-card-head">
+                        <i class="fa fa-users fa-title"></i><h5>Liste de présence au cours</h5>
+                        <span class="np-chip">{{$ctrl.selectedUe.code}} [{{$ctrl.selectedSubject.subjectCode}}]</span>
+                        <div class="np-tools">
+                            <button type="button" class="btn btn-default btn-sm np-add" title='Ajouter des étudiants' ng-click="$ctrl.addStdToSubject()"><i class="fa fa-user-plus"></i>&nbsp; Ajouter des étudiants</button>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                                    Actions <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                                    <li><a href="" ng-click="$ctrl.printNotes()"><i class="fa fa-print"></i> Imprimer la liste</a></li>
+                                    <li><a href="" ng-click="saveChoices($ctrl.registeredStd)"><i class="fa fa-save"></i> Enregistrer la liste</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="np-selbar">
+                        <md-checkbox class="md-primary" aria-label="Select All"
+                                     ng-checked="isChecked()"
+                                     md-indeterminate="isIndeterminate()"
+                                     ng-click="toggleAll()">
+                            <span ng-if="isChecked()"></span>Tout sélectionner
+                        </md-checkbox>
+                    </div>
 
-                                            <div class="pull-right" style="color:lightgrey; margin-left: 10px; margin-right: 2px; margin-top: 10px; ">
-                                                            <div class="btn-group">
-                                                                <button type="button" class="btn btn-default btn-xs dropdown-toggle" data-toggle="dropdown">
-                                                                   --- Actions ---
-                                                                    <span class="caret"></span>
-                                                                </button>
-                                                                <ul class="dropdown-menu pull-right" role="menu">
-                                                                    <li><a href="" ng-click="$ctrl.printNotes()"><span>Imprimer la liste</span></a>
-                                                                    </li>
-                                                                    <li><a href="" ng-click="saveChoices($ctrl.registeredStd)"><span>Enregistrer</span></a>
-                                                                    </li>
-                                                                    <!--<li><a href="" ng-click="$ctrl.clotureCalculNotes($ctrl.selectedUe.ue_class_id)"><span>Imprimer liste étudiants</span></a>
-                                                                    </li> -->
-                                                                </ul>
-                                                            </div>
-                                            </div>                            
-                                            <li class="active" style="color:lightgrey; margin-top: 10px;float: right;" >
-                                            <md-checkbox class="md-primary" aria-label="Select All"
-                                                ng-checked="isChecked()"
-                                                md-indeterminate="isIndeterminate()"
-                                                ng-click="toggleAll()">
-                                                <span ng-if="isChecked()"></span>Tout Selctionner
+                    <div class="np-scroll">
+                        <table class="np-table">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th style="width: 16%;">Matricule</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th class="chk">Présence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="std in items">
+                                    <td class="num" ng-bind="{{$index+1}}"></td>
+                                    <td class="mat" ng-bind="std.matricule"></td>
+                                    <td class="nm" ng-bind="std.nom"></td>
+                                    <td class="nm" ng-bind="std.prenom"></td>
+                                    <td class="chk">
+                                        <md-checkbox aria-label="Checkbox"
+                                                     ng-true-value="true" ng-true-value="false"
+                                                     ng-checked="exists(std, selected)" ng-click="toggle(std, selected)"
+                                                     class="md-primary">
+                                        </md-checkbox>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </md-dialog-content>
 
-                                            </md-checkbox>
-
-                                        </li>
-                                    </ul>
-
-                                                        <table class="table table-striped table-condensed md-padding" style="border-collapse: collapse;">
-                                                            <thead>
-                                                                <tr class="bg-primary">
-                                                                    <th>Num</th>
-                                                                    <th>Matricule</th>
-                                                                    <th>Nom</th>
-                                                                    <th >Prenom</th>
-                                                                    <th >Présence</th>
-
-
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <tr ng-repeat="std in items">
-                                                                    <td ng-bind="{{$index+1}}"></td>
-                                                                    <td ng-bind="std.matricule"></td>
-                                                                    <td ng-bind="std.nom"></td>
-                                                                    <td ng-bind="std.prenom"></td>
-
-                                                                    <td >  
-                                                                        <md-checkbox     aria-label="Checkbox" 
-                                                                            ng-true-value="true" ng-true-value="false"
-                                                                            ng-checked="exists(std, selected)"  ng-click="toggle(std, selected)"                 
-                                                                            class="md-primary">
-
-                                                                        </md-checkbox>  
-
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                 </div>                            
-                        </md-dialog-content>
-
-                        <md-dialog-actions layout="row">
-                            <md-button type="button" class="warn" ng-click="cancel()">
-                                Annuler 
-                            </md-button>
-                            <md-button ng-if="!isProcessing" ng-disabled="progressionForm.$invalid" class="md-primary" type="submit" ng-click="(saveProgression(progressionForm))">
-                                Enregistrer
-                            </md-button>
-                            <md-button aria-label="loader" ng-if="isProcessing" layout="row" layout-align="center"
-                                       style="align-items: center" type="button" class="md-primary" disabled="">
-                                <md-progress-circular class="md-accent md-hue-1" md-diameter="15"></md-progress-circular>
-                            </md-button>
-                        </md-dialog-actions>
-                    </form>
-           
-            
-            
-            
-            
-            
-            
-            
-            
-          </md-content>
-        </md-tab>
-    <!--    <md-tab label="Gestion des présences">
-          <md-content class="md-padding">
-            <h1 class="md-display-2">Tab Two</h1>
-        
-            
-            
-        </md-tab>
-        <md-tab label="three">
-          <md-content class="md-padding">
-            <h1 class="md-display-2">Tab Three</h1>
-            <p>Integer turpis erat, porttitor vitae mi faucibus, laoreet interdum tellus. Curabitur posuere molestie dictum. Morbi eget congue risus, quis rhoncus quam. Suspendisse vitae hendrerit erat, at posuere mi. Cras eu fermentum nunc. Sed id ante eu orci commodo volutpat non ac est. Praesent ligula diam, congue eu enim scelerisque, finibus commodo lectus.</p>
-          </md-content>
-        </md-tab>
-      </md-tabs> -->
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-      <md-button   md-autofocus>
-        &nbsp;
-      </md-button>
-      <span flex></span>
-
-    </md-dialog-actions>
+        <md-dialog-actions>
+            <md-button type="button" class="warn np-cancel" ng-click="cancel()">Annuler</md-button>
+            <md-button ng-if="!isProcessing" ng-disabled="progressionForm.$invalid" class="md-primary np-go" type="submit" ng-click="(saveProgression(progressionForm))"><i class="fa fa-save"></i>&nbsp; Enregistrer</md-button>
+            <md-button aria-label="loader" ng-if="isProcessing" type="button" class="md-primary np-wait" disabled="">
+                <md-progress-circular class="md-accent md-hue-1" md-diameter="15"></md-progress-circular>
+            </md-button>
+        </md-dialog-actions>
+    </form>
 
 </md-dialog>
-

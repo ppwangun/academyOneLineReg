@@ -1,81 +1,105 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Ajouter / modifier une session d'évaluation (dialog) – same look as the other pages (design only)
+   ============================================================ */
+.dl-dialog, .dl-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.dl-dialog                  { width: 760px; max-width: 92vw; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.dl-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.dl-dialog md-toolbar,
+.dl-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.dl-dialog md-toolbar::before,
+.dl-dialog md-toolbar::after { display: none !important; }
+.dl-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.dl-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.dl-dialog .dl-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.dl-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.dl-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.dl-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.dl-dialog .md-dialog-content { padding: 0; }
+.dl-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+/* Fields */
+.dl-fields                  { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0 18px; }
+.dl-dialog md-input-container { margin: 22px 0 6px; width: 100%; }
+.dl-dialog md-input-container label { color: #4A5A70; }
+.dl-dialog md-select .md-select-value { color: #1F3A5F; }
+.dl-dialog [ng-message]     { font-size: 12px; }
+@media (max-width: 700px) { .dl-fields { grid-template-columns: 1fr; } }
+
+/* Actions */
+.dl-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 12px -20px 0; padding: 12px 20px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.dl-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.dl-dialog .dl-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.dl-dialog .dl-cancel:hover { background: #F4F6F8 !important; }
+.dl-dialog .dl-go           { color: #FFFFFF !important; background: #1B6B3A !important; border: 1px solid #1B6B3A; }   /* same green as the other "Enregistrer" buttons */
+.dl-dialog .dl-go:hover     { background: #145A30 !important; }
+.dl-dialog .dl-edit         { color: #FFFFFF !important; background: #B42318 !important; border: 1px solid #B42318; }  /* "Modifier" in solid red, as on the other pages */
+.dl-dialog .dl-edit:hover   { background: #932015 !important; }
+.dl-dialog .md-button[disabled] { opacity: .5; }
 </style>
 
 
-<md-dialog  style="    max-width: 60%;
-    max-height: 60%;
-    width: 60%;
-    height: 60%;
-    border-radius: 0;" aria-label="Ajouter une faculté">
+<md-dialog class="dl-dialog" aria-label="Ajouter une faculté">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Ajouter un semestre</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="dl-ico"><i class="fa fa-calendar-check-o"></i></span> {{isUpdate ? 'Modifier la session' : 'Ajouter une session'}}</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
     <md-dialog-content>
-      <div class="md-dialog-content" >
-           <form ng-cloak name="semForm">
+        <div class="md-dialog-content">
+            <md-content>
+            <form ng-cloak name="semForm">
 
+                <div class="dl-fields">
+                    <md-input-container class="md-block">
+                        <label for="examSessionType">Type de session</label>
+                        <md-select ng-model="examSession.sessionType" id="teacher_type" name="teacher_type" required>
+                            <md-option value="NORM">Normale</md-option>
+                            <md-option value="RAT">Rattrapage</md-option>
+                        </md-select>
+                        <div ng-messages="semForm.examSessionType.$error" multiple md-auto-hide="true">
+                            <div ng-message="required">Le type de session est obligatoire.</div>
+                        </div>
+                    </md-input-container>
 
-    <div layout-gt-sm layout-gt-xs layout-xs='row' >
-        <md-input-container class="md-block" flex-gt-sm>
-            <label for="examSessionType">Type de session</label>
-            <md-select ng-model="examSession.sessionType" id="teacher_type" name="teacher_type" required>
-                <md-option value="RAT">
-                    Rattrapage
-                </md-option>
-                <md-option value="NORM">
-                    Normale
-                </md-option>
-  
+                    <md-input-container class="md-block">
+                        <label>Code</label>
+                        <input type="text" name="code" ng-model="examSession.sessionCode" ng-required="true" md-no-asterisk />
+                        <div ng-messages="semForm.code.$error">
+                            <div ng-message="required">Le champ code est obligatoire.</div>
+                        </div>
+                    </md-input-container>
 
-            </md-select>
-            <div ng-messages="semForm.examSessionType.$error" multiple md-auto-hide="true">
-                <div ng-message="required">Le type de session est obligatoire</div>
-            </div>
-        </md-input-container>        
-        <md-input-container class="md-block" flex-gt-sm >
+                    <md-input-container class="md-block">
+                        <label>Intitulé</label>
+                        <input type="text" name="name" ng-model="examSession.sessionName" ng-required="true" md-no-asterisk />
+                        <div ng-messages="semForm.name.$error">
+                            <div ng-message="required">Le champ intitulé est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
 
-            <label>Code</label>
-            <input type="text"  name="code" ng-model="examSession.sessionCode" ng-required="true" md-no-asterisk /> 
-            <div ng-messages="semForm.code.$error">
-                    <div ng-message="required">le champ code est obligatoire</div>
-            </div> 
-        </md-input-container>
-        <md-input-container class="md-block" flex-gt-sm >
-            <label>Intitulé</label>
-            <input type="text"  name="name" ng-model="examSession.sessionName" ng-required="true" md-no-asterisk  /> 
-            <div ng-messages="semForm.name.$error">
-                    <div ng-message="required">le champ nom est obligatoire</div>
-            </div>
-        </md-input-container>
-    </div>
-
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Annuler
-      </md-button>
-      <md-button ng-hide="isUpdate" class="md-warn" ng-click="addExamSession(examSession)" ng-disabled="semForm.$invalid">
-        Ajouter
-      </md-button>
-            <md-button ng-show="isUpdate" class="md-warn" ng-click="updateExamSession(examSession)" ng-disabled="semForm.$invalid">
-        Modifier
-      </md-button>
-    </md-dialog-actions>
-  </form>
-      </div>
-              </md-dialog-content>
+                <md-dialog-actions>
+                    <md-button class="dl-cancel" ng-click="cancel()">Annuler</md-button>
+                    <md-button ng-hide="isUpdate" class="md-warn dl-go" ng-click="addExamSession(examSession)" ng-disabled="semForm.$invalid"><i class="fa fa-plus"></i>&nbsp; Ajouter</md-button>
+                    <md-button ng-show="isUpdate" class="md-warn dl-edit" ng-click="updateExamSession(examSession)" ng-disabled="semForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</md-button>
+                </md-dialog-actions>
+            </form>
+            </md-content>
+        </div>
+    </md-dialog-content>
 </md-dialog>

@@ -1,0 +1,176 @@
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
+
+/* ============================================================
+   Dossier de candidature – same look as the other pages (design only)
+   ============================================================ */
+.pr-page            { background: #F4F6FA; padding: 12px; border-radius: 6px; margin-left: -30px; margin-right: -30px; }
+/* Helvetica on the whole page (icons keep their own font) */
+.pr-page, .pr-page *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+/* Header: back link on the left, centred title, actions on the right (same row) */
+.pr-header          { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; margin-bottom: 16px; }
+.pr-back            { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: #2E5C8A; font-size: 13px; text-decoration: none !important; }
+.pr-back:hover      { color: #1F3A5F; }
+.pr-title           { text-align: center; }
+.pr-header h4       { margin: 0; color: #1F3A5F; font-weight: 600; font-size: 20px; }
+.pr-meta            { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 4px; font-size: 13px; color: #4A5A70; }
+.pr-num             { font-family: Consolas, monospace; color: #8B1A1A; }   /* colour instead of bold */
+.pr-toolbar         { justify-self: end; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.pr-toolbar .btn    { border-radius: 6px; }
+.pr-toolbar .dropdown-menu { border-radius: 8px; border-color: #E3E7ED; box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 6px 0; font-size: 13px; min-width: 220px; }
+.pr-toolbar .dropdown-menu > li > a { padding: 8px 14px; color: #1F2933; }
+.pr-toolbar .dropdown-menu > li > a .fa { width: 18px; color: #1F3A5F; }
+.pr-btn-edit        { background: #B42318 !important; border-color: #B42318 !important; color: #FFFFFF !important; }   /* "Modifier" in solid red */
+.pr-btn-edit:hover  { background: #932015 !important; border-color: #932015 !important; }
+.pr-delete          { color: #B42318 !important; border-color: #F5C2BE !important; }
+.pr-delete:hover    { background: #FDEEEE !important; }
+@media (max-width: 1100px) { .pr-header { grid-template-columns: 1fr; } .pr-back, .pr-toolbar { justify-self: center; } .pr-toolbar { flex-wrap: wrap; justify-content: center; } }
+
+/* Cards */
+.pr-grid            { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; align-items: start; }
+.pr-card            { background: #FFFFFF; border: 1px solid #E3E7ED; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); margin-bottom: 14px; min-width: 0; }
+.pr-card-head       { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #EEF1F5; min-height: 52px; }
+.pr-card-head h5    { margin: 0; font-size: 15px; font-weight: 400; color: #1F3A5F; white-space: nowrap; }
+.pr-card-head .fa-title { color: #1F3A5F; }
+.pr-card-body       { padding: 12px 16px 16px; }
+.pr-md-content      { background: transparent !important; padding: 0 !important; }
+
+/* Applicant info */
+.pr-info            { margin: 0; }
+.pr-info .item      { padding: 9px 0; border-bottom: 1px dashed #EEF1F5; }
+.pr-info .item:last-child { border-bottom: 0; }
+.pr-info dt         { font-size: 13px; font-weight: 400; color: #4A5A70; }
+.pr-info dd         { margin: 2px 0 0; font-size: 14px; color: #1F3A5F; }
+.pr-info dd.code    { font-family: Consolas, monospace; color: #8B1A1A; }
+.pr-chosen          { display: inline-block; padding: 1px 10px; border-radius: 10px; background: #EAF1F8; color: #1F3A5F; font-size: 13px; }
+
+/* Training choices (radios as tiles) */
+.pr-page md-radio-group           { display: flex; flex-direction: column; gap: 8px; }
+.pr-page md-radio-button          { margin: 0; padding: 10px 12px; border: 1px solid #E3E7ED; border-radius: 8px; background: #FFFFFF; transition: border-color .15s, background .15s; }
+.pr-page md-radio-button:hover    { border-color: #A9B6C8; }
+.pr-page md-radio-button.md-checked { border-color: #1F3A5F; background: #F3F6FB; }
+.pr-page md-radio-button .md-label { font-size: 13px; color: #1F2933; }
+.pr-page md-radio-button.md-checked .md-label { color: #1F3A5F; }
+.pr-page md-radio-button .md-off            { border-color: #8A94A3 !important; }
+.pr-page md-radio-button.md-checked .md-off { border-color: #1F3A5F !important; }
+.pr-page md-radio-button .md-on             { background-color: #1F3A5F !important; }
+.pr-rank            { display: inline-block; min-width: 92px; color: #4A5A70; }
+.pr-choice          { color: #8B1A1A; font-family: Consolas, monospace; }
+
+/* Decision */
+.pr-decision        { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EEF1F5; }
+.pr-decision .btn   { height: 38px; border-radius: 6px; font-size: 13px; font-weight: 400; white-space: nowrap; }
+.pr-accept          { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B !important; }   /* light green, white label */
+.pr-accept:hover    { background: #34935C !important; }
+.pr-notify          { color: #8A5A00 !important; background: #FBF1DC !important; border: 1px solid #F0DFB4 !important; }
+.pr-notify:hover    { background: #F6E7C4 !important; }
+.pr-reject          { color: #FFFFFF !important; background: #B42318 !important; border: 1px solid #B42318 !important; }
+.pr-reject:hover    { background: #932015 !important; }
+
+/* Academic history */
+.pr-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.pr-table thead th          { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important;
+                              padding: 9px 12px; border-bottom: 1px solid #D3DDEA; white-space: nowrap; }
+.pr-table tbody td          { padding: 8px 12px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.pr-table tbody tr:hover td { background: #F4F6F8; }
+.pr-table .num              { color: #9AA0A6; width: 60px; }
+.pr-table .yr               { color: #8B1A1A; font-family: Consolas, monospace; white-space: nowrap; }
+.pr-table .nm               { color: #1F3A5F; }
+.pr-mention                 { display: inline-block; padding: 1px 9px; border-radius: 10px; background: #E6F4EC; color: #1E6B42; font-size: 12px; }
+.pr-mention:empty           { display: none; }
+
+@media (max-width: 992px) { .pr-grid { grid-template-columns: 1fr; } .pr-decision { grid-template-columns: 1fr; } }
+</style>
+
+<div class="pr-page">
+    <form ng-submit="" name="classForm" novalidate>
+
+        <!-- ============ Header ============ -->
+        <div class="pr-header" ng-init="$ctrl.init()">
+            <a class="pr-back" href="#!/prospects"><i class="fa fa-arrow-left"></i> Retour aux candidatures</a>
+            <div class="pr-title">
+                <h4>Dossier de candidature</h4>
+                <div class="pr-meta"><span>N° dossier</span> <span class="pr-num">{{$ctrl.prospect.numDossier}}</span></div>
+            </div>
+            <div class="pr-toolbar">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                        <i class="fa fa-ellipsis-h"></i>&nbsp; Autres options <span class="caret"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                        <li><a href="" ng-click="$ctrl.showPaymentProof($ctrl.prospect)"><i class="fa fa-paperclip"></i> Visualiser les pièces jointes</a></li>
+                        <li><a href="" ng-click="$ctrl.showPrintNotes()"><i class="fa fa-print"></i> Fiche de candidature</a></li>
+                    </ul>
+                </div>
+                <button type="button" ng-show="$ctrl.isUpdate" ng-click="$ctrl.deleteDegree()" ng-disabled="classForm.$invalid" class="btn btn-default btn-sm pr-delete"><i class="fa fa-trash"></i>&nbsp; Supprimer</button>
+                <button type="button" class="btn btn-danger btn-sm pr-btn-edit" ng-click="$ctrl.updateClasse()" ng-show="$ctrl.isUpdate" ng-disabled="classForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</button>
+                <button type="button" ng-click="$ctrl.addClasse()" class="btn btn-danger btn-sm" ng-show="!$ctrl.isUpdate" ng-disabled="classForm.$invalid"><i class="fa fa-save"></i>&nbsp; Enregistrer</button>
+            </div>
+        </div>
+
+        <div ng-cloak class="md-inline-form">
+            <md-content class="pr-md-content">
+                <div class="pr-grid">
+
+                    <!-- ============ Applicant ============ -->
+                    <div class="pr-card">
+                        <div class="pr-card-head"><i class="fa fa-user fa-title"></i><h5>Candidat</h5></div>
+                        <div class="pr-card-body">
+                            <dl class="pr-info">
+                                <div class="item"><dt>Numéro du dossier</dt><dd class="code">{{$ctrl.prospect.numDossier}}</dd></div>
+                                <div class="item"><dt>Nom et prénom</dt><dd>{{$ctrl.prospect.nom+" "+$ctrl.prospect.prenom}}</dd></div>
+                                <div class="item"><dt>Formation retenue</dt><dd><span class="pr-chosen">{{$ctrl.prospect.classe}}</span></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- ============ Training choice + decision ============ -->
+                    <div class="pr-card">
+                        <div class="pr-card-head"><i class="fa fa-graduation-cap fa-title"></i><h5>Choix de la formation</h5></div>
+                        <div class="pr-card-body">
+                            <md-radio-group ng-model="$ctrl.prospect.classe" aria-labelledby="favoriteFruit">
+                                <md-radio-button ng-value="$ctrl.prospect.choixFormation1" class="md-primary"><span class="pr-rank">Premier choix</span> <span class="pr-choice">{{$ctrl.prospect.choixFormation1}}</span></md-radio-button>
+                                <md-radio-button ng-value="$ctrl.prospect.choixFormation2"><span class="pr-rank">Deuxième choix</span> <span class="pr-choice">{{$ctrl.prospect.choixFormation2}}</span></md-radio-button>
+                                <md-radio-button ng-value="$ctrl.prospect.choixFormation3"><span class="pr-rank">Troisième choix</span> <span class="pr-choice">{{$ctrl.prospect.choixFormation3}}</span></md-radio-button>
+                            </md-radio-group>
+
+                            <div class="pr-decision">
+                                <button class="btn pr-accept" ng-click="$ctrl.acceptProspectivieStd($ctrl.prospect.numDossier)"><i class="fa fa-check"></i>&nbsp; Accepter la candidature</button>
+                                <button class="btn pr-notify" ng-click="$ctrl.rejectProspectivieStd($ctrl.prospect.numDossier)"><i class="fa fa-bell-o"></i>&nbsp; Notifier le dossier</button>
+                                <button class="btn pr-reject" ng-click="$ctrl.rejectProspectivieStd($ctrl.prospect.numDossier)"><i class="fa fa-times"></i>&nbsp; Rejeter la candidature</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </md-content>
+        </div>
+    </form>
+
+    <!-- ============ Academic history ============ -->
+    <div class="pr-card">
+        <div class="pr-card-head"><i class="fa fa-history fa-title"></i><h5>Cursus académique</h5></div>
+        <table class="pr-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th style="width: 14%;">Année</th>
+                    <th>Établissement</th>
+                    <th>Diplôme</th>
+                    <th style="width: 16%;">Mention</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="cur in $ctrl.cursus" >
+                    <td class="num">{{cpt+$index}}</td>
+                    <td class="yr" ng-bind="cur.annee"></td>
+                    <td class="nm" ng-bind="cur.etablissement"></td>
+                    <td ng-bind="cur.diplome"></td>
+                    <td><span class="pr-mention" ng-bind="cur.mention"></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

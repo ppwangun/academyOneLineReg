@@ -1,30 +1,83 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Exporter les données des étudiants (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.ex-dialog, .ex-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.ex-dialog                  { width: 520px; max-width: 94vw; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.ex-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.ex-dialog md-toolbar,
+.ex-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.ex-dialog md-toolbar::before,
+.ex-dialog md-toolbar::after { display: none !important; }
+.ex-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.ex-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.ex-dialog .ex-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.ex-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.ex-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.ex-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.ex-dialog .md-dialog-content { padding: 0; }
+.ex-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.ex-dialog md-dialog-content { padding: 0; }
+.ex-box                     { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 26px 20px; text-align: center; }
+.ex-big                     { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #E6F4EC; color: #1E6B42; font-size: 24px; }
+.ex-txt                     { margin: 0; font-size: 13px; color: #4A5A70; line-height: 1.5; }
+.ex-bar                     { width: 100%; }
+.ex-dialog md-progress-linear { height: 6px; border-radius: 3px; overflow: hidden; }
+.ex-dialog md-progress-linear .md-container { height: 6px; background-color: #E8EEF6 !important; border-radius: 3px; }
+.ex-dialog md-progress-linear .md-bar       { height: 6px; background-color: #1F3A5F !important; }
+.ex-wait                    { margin: 0; font-size: 13px; color: #1F3A5F; }
+.ex-ready                   { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 0; padding: 10px 12px; border: 1px solid #BFE3CD; border-radius: 8px; background: #F1FAF4; text-align: left; font-size: 13px; color: #1E6B42; }
+.ex-ready a                 { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #1E6B42; color: #1E6B42 !important; text-decoration: none !important; white-space: nowrap; }
+.ex-ready a:hover           { background: #E6F4EC; }
+
+/* Footer */
+.ex-foot                    { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; }
+.ex-foot .btn               { height: 34px; padding: 0 16px; border-radius: 6px; font-size: 13px; }
+.ex-close                   { color: #4A5A70 !important; background: #FFFFFF !important; border: 1px solid #D5DBE3 !important; }
+.ex-close:hover             { background: #F4F6F8 !important; }
+.ex-go                      { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B !important; }   /* light green, white label */
+.ex-go:hover                { background: #34935C !important; }
+.ex-go .fa                  { color: #FFFFFF; }
 </style>
 
 
-<md-dialog  style="    max-width: 60%;
-    max-height: 60%;
-    width: 60%;
-    height: 60%;
-    border-radius: 0;" aria-label="Ajouter une faculté">
+<md-dialog class="ex-dialog" aria-label="Ajouter une faculté">
 
+    <md-toolbar>
+        <div class="md-toolbar-tools">
+            <h2><span class="ex-ico"><i class="fa fa-file-excel-o"></i></span> Exporter les données des étudiants</h2>
+            <span flex></span>
+        </div>
+    </md-toolbar>
 
+    <md-dialog-content>
+        <div class="ex-box">
+            <span class="ex-big"><i class="fa fa-file-excel-o"></i></span>
+            <p class="ex-txt">Génère un fichier Excel avec les informations de tous les étudiants.</p>
 
-    <md-dialog-content>&nbsp;&nbsp;
-        <button   ng-click="generateData()"  class="btn btn-primary" id='newacadyr'><i class="fa fa-file-excel-o" title="Exporter les données"></i> &nbsp; Exporter les données</button>
-     <button   ng-click="cancel()"  class="btn btn-secondary" id='newacadyr'><i  title="Exporter les données"></i>Fermer</button>
-     
-        <md-progress-linear md-mode="indeterminate" ng-show="showProgress"></md-progress-linear>
-        <p class="text-center" ng-show="showProgress">
-            <br /><br /><br /><br /><br />
-            Génératrion  des données d'étudiants en cours...
-        </p>
-        <p ng-show="showDownloadLink">
-            <a href="zip/studentsDetails.xlsx" download>Télécharger le fichier ici</a>
-        </p>
+            <div class="ex-bar">
+                <md-progress-linear md-mode="indeterminate" ng-show="showProgress"></md-progress-linear>
+            </div>
+            <p class="ex-wait" ng-show="showProgress">Génération des données des étudiants en cours…</p>
+
+            <p class="ex-ready" ng-show="showDownloadLink">
+                <i class="fa fa-check-circle"></i> Le fichier est prêt.
+                <a href="zip/studentsDetails.xlsx" download><i class="fa fa-download"></i> Télécharger le fichier</a>
+            </p>
+        </div>
     </md-dialog-content>
+
+    <div class="ex-foot">
+        <button ng-click="cancel()" class="btn ex-close" id='newacadyr'>Fermer</button>
+        <button ng-click="generateData()" class="btn ex-go" id='newacadyr'><i class="fa fa-file-excel-o" title="Exporter les données"></i>&nbsp; Exporter les données</button>
+    </div>
 </md-dialog>

@@ -1,79 +1,125 @@
 <style>
-    .timeline-title{
-        margin-left: 5px;
-    }
-    
-    .md-datepicker-calendar-pane{
-    z-index:999999 !important;
-    }    
+/* ---------- kept from the original ---------- */
+.md-datepicker-calendar-pane { z-index: 999999 !important; }
+
+/* ============================================================
+   Rechercher des progressions (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.sp-dialog, .sp-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sp-dialog                  { width: 960px; max-width: 96vw; min-width: 0 !important; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.sp-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.sp-dialog md-toolbar,
+.sp-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.sp-dialog md-toolbar::before,
+.sp-dialog md-toolbar::after { display: none !important; }
+.sp-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.sp-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.sp-dialog .sp-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.sp-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.sp-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.sp-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.sp-dialog .md-dialog-content { padding: 0; }
+.sp-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.sp-dialog md-dialog-content { max-height: 78vh; }
+.sp-dialog .md-dialog-content { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sp-code                    { margin-left: 4px; padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.sp-close                   { color: #4A5A70; font-size: 18px; }
+.sp-dialog .md-icon-button:hover .sp-close { color: #B42318; }
+
+/* Period filter */
+.sp-filter                  { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid #E3E7ED; border-radius: 8px; background: #F7F9FC; }
+.sp-field                   { display: flex; flex-direction: column; gap: 4px; }
+.sp-field > label           { margin: 0; font-size: 13px; font-weight: 400; color: #4A5A70; }
+.sp-dialog md-datepicker    { margin: 0; background: #FFFFFF; border: 1px solid #DCE2EA; border-radius: 6px; padding: 0 4px; }
+.sp-dialog md-datepicker .md-datepicker-input-container { border-bottom: 0 !important; margin-left: 0; }
+.sp-dialog md-datepicker .md-datepicker-input { font-size: 13px; color: #1F3A5F; }
+.sp-dialog md-datepicker .md-datepicker-button md-icon { color: #1F3A5F; fill: #1F3A5F; }
+.sp-go                      { height: 36px; padding: 0 18px; border-radius: 6px; border: 1px solid #1B6B3A; background: #1B6B3A; color: #FFFFFF; font-size: 13px; }   /* same green as the other main buttons */
+.sp-go:hover                { background: #145A30; border-color: #145A30; }
+
+/* Weekly grid */
+.sp-week                    { border: 1px solid #E3E7ED; border-radius: 8px; overflow: hidden; }
+.sp-grid                    { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; margin: 0; }
+.sp-grid thead th           { background: #E8EEF6; color: #1F3A5F; font-weight: 400; text-align: center; padding: 8px 4px; border-bottom: 1px solid #D3DDEA; border-left: 1px solid #D3DDEA; }
+.sp-grid thead th:first-child { border-left: 0; width: 112px; }
+.sp-grid tbody th.slot      { background: #F7F9FC; color: #8B1A1A; font-weight: 400; white-space: nowrap; text-align: right; padding: 0 10px; border-top: 1px solid #EEF1F5; font-variant-numeric: tabular-nums; }
+.sp-grid tbody td           { height: 34px; border-top: 1px solid #EEF1F5; border-left: 1px solid #EEF1F5; background: #FFFFFF; }
+.sp-grid tbody tr:hover td  { background: #FBFCFE; }
+.sp-grid .we, .sp-grid thead th.we { background: #FAFAFB; color: #8A94A3; }
+.sp-grid tbody tr:nth-child(6) th.slot,
+.sp-grid tbody tr:nth-child(6) td { border-top: 1px dashed #D3DDEA; }   /* midday separator */
+
+/* States */
+.sp-state                   { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; color: #6B7480; text-align: center; font-size: 13px; }
+.sp-state img               { width: 40px; opacity: .55; }
+.sp-state.error             { color: #B42318; }
+.sp-state .md-button        { margin: 0; border-radius: 6px; text-transform: none; }
 </style>
 
-<md-dialog aria-label="Timeline" style="min-width: 700px;">
+<md-dialog class="sp-dialog" aria-label="Timeline">
     <md-toolbar>
         <div class="md-toolbar-tools">
-            <h2> Rechercher des progretions pour  {{teachingUnitCode}}</h2>
+            <h2><span class="sp-ico"><i class="fa fa-search"></i></span> Rechercher des progressions <span class="sp-code">{{teachingUnitCode}}</span></h2>
             <span flex></span>
             <md-button aria-label="cancel button" class="md-icon-button" ng-click="cancel()">
-                <img src="assets/images/cancel_753345.png" width="24px" height="24px" alt="cancel"/>
-                <!--                    <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>-->
+                <i class="fa fa-times sp-close"></i>
             </md-button>
         </div>
     </md-toolbar>
     <md-dialog-content>
-        <div class="md-dialog-content gap-1" layout="column">
-            
-                    
-            <div layout-gt-sm='row' flex="100" style="margin-top:15px;" >
+        <div class="md-dialog-content">
 
-                 <div layout-gt-sm='column' >
-                     <label>Du </label>
-                       <md-datepicker name="startignDate" ng-model="$ctrl.startignDate" md-placeholder="Date "  required></md-datepicker>   
-
-                </div>  
-                <div layout-gt-sm='column' >
-                     <label>Au </label>
-                       <md-datepicker name="endingDate" ng-model="$ctrl.endingDate" md-placeholder="Date "  required></md-datepicker>   
-
+            <!-- Period -->
+            <div class="sp-filter">
+                <div class="sp-field">
+                    <label>Du</label>
+                    <md-datepicker name="startignDate" ng-model="$ctrl.startignDate" md-placeholder="Date "  required></md-datepicker>
                 </div>
-                <div layout-gt-sm='column' >
-                    <button aria-label="" class="btn btn-save" ng-click="searchPlanning(subjectId,$ctrl.startignDate,$ctrl.endingDate)"> Valider
-                
-                <!--        alider            <md-icon md-svg-src="img/icons/ic_close_24px.svg" aria-label="Close dialog"></md-icon>-->
-                    </button>  
-
+                <div class="sp-field">
+                    <label>Au</label>
+                    <md-datepicker name="endingDate" ng-model="$ctrl.endingDate" md-placeholder="Date "  required></md-datepicker>
                 </div>
-            </div> 
-            
-            <div layout-gt-sm='row' flex="100" style="margin-top:15px;">
-                <table class="table table-bordered bordered table-striped table-condensed">
-                    <tr><td></td><td>Lun</td><td>Mar</td><td>Mer</td><td>Jeudi</td><td>Ven</td><td>Sam</td><td>Dim</td></tr>
-                    <tr><td>07h30-8h30</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>08h30-09h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>09h30-10h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>10h30-11h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>11h30-12h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>12h30-13h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>13h30-14h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>14h30-15h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>15h30-16h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>16h30-17h30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <button aria-label="" class="btn sp-go" ng-click="searchPlanning(subjectId,$ctrl.startignDate,$ctrl.endingDate)"><i class="fa fa-search"></i>&nbsp; Rechercher</button>
+            </div>
+
+            <!-- Week -->
+            <div class="sp-week">
+                <table class="sp-grid">
+                    <thead>
+                        <tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th class="we">Dim</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th class="slot">07h30 – 08h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">08h30 – 09h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">09h30 – 10h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">10h30 – 11h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">11h30 – 12h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">12h30 – 13h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">13h30 – 14h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">14h30 – 15h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">15h30 – 16h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                        <tr><th class="slot">16h30 – 17h30</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="we"></td></tr>
+                    </tbody>
                 </table>
-                
             </div>
 
             <div class="loading-container" ng-if="!canDisplayTimeline()">
-                <div class="error-block" ng-if="hasFailedLoading()">
-                    <img class="error-icon" src="assets/images/warning_752755.png" alt=""/>
-                    <span class="error-message md-warn">Une erreur s'est produite lors du chargement des donnees</span>
-                    <md-button class="md-raised md-warn" ng-click="loadProgressions()">Re-éssayer</md-button>
+                <div class="sp-state error" ng-if="hasFailedLoading()">
+                    <img src="assets/images/warning_752755.png" alt=""/>
+                    <span>Une erreur s'est produite lors du chargement des données.</span>
+                    <md-button class="md-raised md-warn" ng-click="loadProgressions()">Réessayer</md-button>
                 </div>
-                <div class="loader-block" ng-if="isLoading()">
-                    <md-progress-circular md-mode="indeterminate" md-diameter="20"></md-progress-circular>
+                <div class="sp-state" ng-if="isLoading()">
+                    <md-progress-circular md-mode="indeterminate" md-diameter="28"></md-progress-circular>
+                    <span>Recherche en cours…</span>
                 </div>
             </div>
             <div ng-if="canDisplayTimeline()">
-                
-
             </div>
         </div>
     </md-dialog-content>

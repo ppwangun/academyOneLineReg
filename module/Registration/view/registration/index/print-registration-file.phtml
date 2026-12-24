@@ -1,479 +1,356 @@
-
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
 <?php
-//============================================================+
-// File name   : example_048.php
-// Begin       : 2009-03-20
-// Last Update : 2013-05-14
-//
-// Description : Example 048 for TCPDF class
-//               HTML tables and table headers
-//
-// Author: Nicola Asuni
-//
-// (c) Copyright:
-//               Nicola Asuni
-//               Tecnick.com LTD
-//               www.tecnick.com
-//               info@tecnick.com
-//============================================================+
+/* ============================================================
+   Fiche d'inscription administrative et académique – TCPDF (A4 portrait)
+   Data (printRegistrationFileAction): $this->student (array), $this->studentMat, $this->classe,
+   $this->diplome, $this->filiere, $this->faculty, $this->acadYr, $this->subjects, $this->semesters.
+   Font: Helvetica everywhere (clean, professional, built into TCPDF), sizes kept from the original:
+     header 11.5 · titles 13.5 (bold) · section titles 11.5 · details 9.5 · UE tables 9.5 · footer 7.5 / 9.5
+   ============================================================ */
 
-/**
- * Creates an example PDF TEST document using TCPDF
- * @package com.tecnick.tcpdf
- * @abstract TCPDF - Example: HTML tables and table headers
- * @author Nicola Asuni
- * @since 2009-03-20
- */
 class PDF extends TCPDF {
-    //
-    // This class extends FPDF so we may customize the header and footer
-    // of the PDFs that are created
-    //
-   //Page header
     public $faculty;
     public $facultyCode;
     public $filiere;
+    public $acadYr;
+    public $studentMat;
     public $personOnChargeOfFaculty;
-    
+
+    // ---------------- Page header: logo + institution + reference box ----------------
     public function Header() {
-        // Logo
-        
-        $headertext='';
-        $image_file = K_PATH_IMAGES.'logo.gif';
-        $this->Image($image_file,'', '', PDF_HEADER_LOGO_WIDTH,'', 'GIF', '', 'T', false, 300, 'R', false, false, 0, false, false, false);
-        // Set font
-        $this->SetFont('helvetica', 'B', 10);
-        $this->SetX(15);
-        $this->SetY(10);
-        
-        $this->Cell(0,PDF_MARGIN_LEFT, 'Institut Supérieure UdMAcademy ', 0, false, '', 0, '', 0, false, 'M', 'M');
-        $this->SetY(15);
-        $this->SetFont('helvetica', '', 10);
-        $this->Cell(0,25,$this->faculty, 0, false, '', 0, '', 0, false, 'M', 'M');
-        $this->SetY(20);
-        $this->Cell(0,25,$this->filiere, 0, false, '', 0, '', 0, false, 'M', 'M');
-        // Title
-        $this->SetY(25);
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        
+        $image_file = K_PATH_IMAGES . 'logo.gif';
+
+        // Logo as a WATERMARK in the middle of every page: very light, drawn first so the content stays on top
+        if (@file_exists($image_file)) {
+            $this->SetAlpha(0.06);                                 // 6 % opacity
+            $size = 120;                                           // mm
+            $wx = ($this->getPageWidth() - $size) / 2;
+            $wy = ($this->getPageHeight() - $size) / 2 + 10;
+            $this->Image($image_file, $wx, $wy, $size, $size, 'GIF', '', '', false, 300, '', false, false, 0, 'CM', false, false);
+            $this->SetAlpha(1);
+        }
+
+        if (@file_exists($image_file)) {
+            // logo fitted in its own box on the left
+            $this->Image($image_file, 15, 8, 18, 18, 'GIF', '', 'T', false, 300, '', false, false, 0, 'CM', false, false);
+        }
+        $this->SetTextColor(31, 58, 95);                          // navy
+        $this->SetFont('helvetica', 'B', 11.5);
+        $this->SetXY(36, 9);
+        $this->Cell(100, 5, 'Université des Montagnes', 0, 1, 'L');
+        $this->SetFont('helvetica', '', 11.5);
+        $this->SetTextColor(74, 90, 112);                         // #4A5A70
+        $this->SetXY(36, 14.5);
+        $this->Cell(100, 5, (string) $this->faculty, 0, 1, 'L', false, '', 1);
+        $this->SetXY(36, 19.5);
+        $this->Cell(100, 5, (string) $this->filiere, 0, 1, 'L', false, '', 1);
+
+        // Reference box (right)
+        $x = 140; $y = 8.5; $w = 55; $h = 17;
+        $this->SetLineStyle(array('width' => 0.2, 'color' => array(68, 68, 68)));
+        $this->Rect($x, $y, $w, $h, 'D');
+        $this->SetFont('helvetica', '', 8.5);
+        $this->SetTextColor(107, 116, 128);
+        $this->SetXY($x + 2, $y + 1.5);  $this->Cell($w - 4, 4, 'Année académique', 0, 1, 'L');
+        $this->SetXY($x + 2, $y + 9.0);  $this->Cell($w - 4, 4, 'Matricule', 0, 1, 'L');
+        $this->SetFont('helvetica', '', 10.5);
+        $this->SetTextColor(31, 58, 95);
+        $this->SetXY($x + 2, $y + 4.6);  $this->Cell($w - 4, 4, (string) $this->acadYr, 0, 1, 'L', false, '', 1);
+        $this->SetTextColor(139, 26, 26);                         // dark red
+        $this->SetXY($x + 2, $y + 12.1); $this->Cell($w - 4, 4, (string) $this->studentMat, 0, 1, 'L', false, '', 1);
+
+        // Separator
+        $this->SetLineStyle(array('width' => 0.3, 'color' => array(30, 107, 66)));   // thin green line
+        $this->Line(15, 28.5, 195, 28.5);
+        $this->SetTextColor(0, 0, 0);
     }
-    function Footer() {
-        $footertext="Report generated with UdMAcademy 2.0 By WTECH (" . date("d-m-Y H:i") . ")";
-        // Position at 15 mm from bottom
-        $this->SetY(-15);
-        $this->SetFont('helvetica', '', 6);
-        // Page number
-         
-       // $this->Cell(0, 5, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $html ='<hr>';
-        $this->writeHTML($html, true, false, true, false, '');
-        $this->writeHTML($footertext, false, true, false, true);
-        
-        $this->SetY(-20);
-        $this->SetFont('freesans','I',8);
+
+    // ---------------- Page footer: address + generation info + page number ----------------
+    public function Footer() {
+        $this->SetLineStyle(array('width' => 0.2, 'color' => array(211, 221, 234)));
+        $this->Line(15, $this->getPageHeight() - 17, 195, $this->getPageHeight() - 17);
+
+        $this->SetY(-16);
+        $this->SetFont('helvetica', 'I', 9.5);
         $this->SetTextColor(27, 107, 58);
-        $this->Cell(0, 5, 'BP 208-Bangangté Cameroun  Tél. : (237) 243 02 51 41  E-mail : info@udm.aed-cm.org    Site web :  www.udm.aed-cm.org', 0, false, 'L', 0, '', 0, false, 'T', 'M');
-        $this->SetTextColor(0,0,0);
-        $this->SetFont('garamond','I',10);
-       
-    }  // end of the Footer function
+        $this->Cell(0, 4, 'BP 208 Bangangté – Cameroun  ·  Tél. : (237) 243 02 51 41  ·  E-mail : info@udm.aed-cm.org  ·  Site web : www.udm.aed-cm.org', 0, 1, 'C', false, '', 1);   // shrinks to the page width if needed
+
+        $this->SetFont('helvetica', '', 7.5);
+        $this->SetTextColor(107, 116, 128);
+        $this->Cell(90, 4, 'Report generated with UdMAcademy 2.0 by WTECH (' . date('d-m-Y H:i') . ')', 0, 0, 'L');
+        $this->Cell(0, 4, 'Page ' . $this->getAliasNumPage() . ' / ' . $this->getAliasNbPages(), 0, 0, 'R');
+        $this->SetTextColor(0, 0, 0);
+    }
 }
 
-// create new PDF document
+// ---------------- Helpers (HTML for TCPDF) ----------------
+$v = function ($val) {                                        // value or a dash, escaped
+    $val = trim((string) $val);
+    return $val === '' ? '<span style="color:#B0B7C3;">—</span>' : htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
+};
+// one field = small grey label + value, in a cell with a light bottom line
+$f = function ($label, $value, $colspan = 1) use ($v) {
+    return '<td colspan="' . $colspan . '" style="border-bottom:0.2mm solid #D3DDEA;">'
+         . '<span style="color:#6B7480;">' . $label . '</span><br/>'
+         . '<span style="color:#1F2933;">' . $v($value) . '</span></td>';
+};
+// section title: light tint band, navy text (no heavy fill)
+$section = function ($pdf, $title) {
+    $pdf->SetFont('helvetica', '', 11.5);
+    $pdf->writeHTML('<table cellpadding="2.5" cellspacing="0"><tr>'
+        . '<td style="background-color:#E8EEF6; color:#1F3A5F; border-left:1mm solid #1E6B42;">' . $title . '</td>'
+        . '</tr></table>', true, false, true, false, '');
+    $pdf->Ln(0.4);
+    $pdf->SetFont('helvetica', '', 9.5);
+};
+$s = $this->student;
+
+// ---------------- Document ----------------
 $pdf = new PDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
 
-// set document information
 $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('Parfait Wangun');
-$pdf->SetTitle('Universté des Montagnes');
-$pdf->SetSubject('TCPDF Tutorial');
-$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+$pdf->SetTitle('Fiche d\'inscription – ' . $this->studentMat);
+$pdf->SetSubject('Fiche d\'inscription administrative et académique');
+$pdf->SetKeywords('inscription, étudiant, UdM');
 
-$pdf->faculty = $this->faculty;
-$pdf->facultyCode = "";
+$pdf->faculty    = $this->faculty;
+$pdf->facultyCode = '';
+$pdf->filiere    = $this->filiere;
+$pdf->acadYr     = $this->acadYr;
+$pdf->studentMat = $this->studentMat;
 
-$pdf->filiere = $this->filiere;
-
-// set default header data
-//$pdf->SetHeaderData('', 0, 'Universté des Montagnes', $this->faculty."\n".$this->filiere."\n".$this->acadYr);
-
-// set header and footer fonts
 $pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
 $pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
 $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 
-// set margins
-$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP, PDF_MARGIN_RIGHT);
+$pdf->SetMargins(15, 33, 15);                                 // content starts under the header line
 $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-
-// set image scale factor
+$pdf->SetFooterMargin(20);
+$pdf->SetAutoPageBreak(TRUE, 22);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+$pdf->setJPEGQuality(100);
 
-// set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
+if (@file_exists(dirname(__FILE__) . '/lang/eng.php')) {
+    require_once(dirname(__FILE__) . '/lang/eng.php');
     $pdf->setLanguageArray($l);
 }
 
-// ---------------------------------------------------------
-
-// set font
-
-
-
-// add a page
 $pdf->AddPage();
-//$pdf->Write(0, $this->classe, '', 0, 'L', true, 0, false, false, 0);
-//$pdf->Write(0, $nomUe.':    '.$codeUe, '', 0, 'L', true, 0, false, false, 0);
-//$pdf->SetFont('helvetica', '', 2);
-$pdf->Write(0, '', '', 0, 'L', true, 0, false, false, 0);
-//$pdf->SetFont('helvetica', '', 16);
 
+// ---------------- Title (light green tint, green text) ----------------
+$pdf->setFont('helvetica', 'B', 13.5);
+$pdf->writeHTML('<table cellpadding="3" cellspacing="0"><tr><td style="background-color:#E6F4EC; color:#1E6B42; text-align:center;">'
+    . 'FICHE D\'INSCRIPTION ADMINISTRATIVE ET ACADÉMIQUE<br/>'
+    . '<span style="font-size:9.5px; color:#4A5A70;"><i>Administrative and academic registration file</i></span>'
+    . '</td></tr></table>', true, false, true, false, '');
+$pdf->Ln(0.8);
 
-$pdf->setFont("coopbl",'',12); 
-$student = $this->student;
+// ---------------- Class + training (chips) ----------------
+$pdf->SetFont('helvetica', '', 11.5);
+$pdf->writeHTML('<table cellpadding="1.6" cellspacing="0"><tr>'
+    . '<td style="width:18%; color:#6B7480;">Classe</td>'
+    . '<td style="width:22%; color:#1F3A5F; background-color:#EAF1F8; border:0.2mm solid #D3DDEA; text-align:center;">' . $v($this->classe) . '</td>'
+    . '<td style="width:4%;"></td>'
+    . '<td style="width:16%; color:#6B7480;">Formation</td>'
+    . '<td style="width:40%; color:#1F3A5F;">' . $v($this->diplome) . '</td>'
+    . '</tr></table>', true, false, true, false, '');
+$pdf->Ln(0.8);
 
-$html = '<div  style="width:100%;  text-align:center; background-color:#1B6B3A; color:#145A30;">FICHE D\'INSCRIPTION ADMINISTRATIVE ET ACADEMIQUE <br>'
-        . '<span style="font-size: 8px; font-weight:normal;"><i>ADMINISTRATIVE AND ACADEMIC REGISTRATION FILE</i></span></div>';
-
-// output the HTML content
-$pdf->writeHTML($html, true, 0, true, 0);
-
-$pdf->SetFont('garamond', '', 10);
-
-$pdf->MultiCell(23, 5,$this->classe, 1, 'L', 0, 0, '', '', true);
-$pdf->MultiCell('', 5, 'Matricule: '.$this->student["matricule"], 0, 'R', 0, 1, '', '',true, true);
-
-
-// set JPEG quality
-$pdf->setJPEGQuality(100);
-//var_dump($this->student['photo']); exit;
-//var_dump($this->student['photo']); exit;
-$imgdata= base64_decode(stream_get_contents($this->student['photo']));
-//var_dump($imgdata); exit;
-$pdf->Image('@'.$imgdata,  '', '', 40, 40, '', '', 'T', false, 300, 'R', false, false, 1, false, false, false);
- //$html = '<img width="200" height="200"   src="data:image/jpeg;base64,'. $this->student['photo'] .'" />';
-//$pdf->writeHTML($html, true, 0, true, 0);
-
-//$pdf->SetFont('helvetica', '', 10);
-$html1 ='<div style="background-color:#edf0f5; font-weight: bold; color: grey;">IDENTIFICATION DE l\'ETUDIANT</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-$pdf->SetFont('courier', '', 8);
-//$pdf->writeHTMLCell(0, 0, '', 90, $html1, 0, 0, false, 'L', true);
-
-$htmlEtudiant ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr><td colspan="3"><span style="font-weight: bold">Nom(s) et Prénom(s):</span> '.$this->student["nom"].' '.$this->student["prenom"].''
-        . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>Sexe:</strong>'.$this->student["gender"].'</td>'
- 
-        . '</tr>'
-        . '<tr><td><span style="font-weight: bold">Date de naissance:</span> '.$this->student["dateOfBirth"]->format('d/m/Y').' </td> <td><span style="font-weight: bold">Lieu de naissance:</span> '.$this->student["bornAt"].'</td><td></td></tr>'
-        
-          . '<tr>'
-        . '<td ><span style="font-weight: bold">Nationalité:</span> '.$this->student["nationality"].'</td>'
-        . '<td colspan="2" ><span style="font-weight: bold">Région d\'origine:</span> '.$this->student["regionOfOrigin"]
-        . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-weight: bold">Langue:</span> '.$this->student["language"].'</td>'
-        . '</tr>'
-
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Email:</span> '.$this->student["email"].'</td>'
-        . '<td ><span style="font-weight: bold">N° Téléphone:</span> '.$this->student["phoneNumber"].'</td>'
-        . '<td ></td>'
-        . '</tr>'
-        
-
-        
-        . '<tr>'
-        . '<td><span style="font-weight: bold">Religion:</span> '.$this->student["religion"].'</td>'
-        . '<td><span style="font-weight: bold">Handicapé:</span> '.$this->student["handicap"].'</td>' 
-        . '<td></td>  '     
-        . '</tr>'     
-
-        .'<tr>'
-        . '<td><span style="font-weight: bold">Situation d\'emploi:</span> '.$this->student["workingStatus"].'</td>'
-        . '<td colspan="2"><span style="font-weight: bold">Situation matrimoniale:</span> '.$this->student["maritalStatus"].'</td>'
-        
-        . '</tr>'  
-        
-        .'<tr>'
-        
-        . '<td></td><td></td>'
-        . '</tr>'                    
-        . '</tbody></table></div>';
-$pdf->writeHTML($htmlEtudiant, true, 0, true, 0);
-
-$pdf->SetFont('garamond', '', 10);
-$html1 ='<div style="background-color:#edf0f5; color:grey; font-weight: bold;">IDENTIFICATION DU PERE</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-
-$pdf->SetFont('courier', '', 8);
-
-$htmlPere ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr>'
-        . '<td><span style="font-weight: bold">Nom(s) et prénom(s):</span> '.$this->student["fatherName"].'</td>'
-        . '<td><span style="font-weight: bold">Profession:</span> '.$this->student["fatherProfession"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">N° téléphone:</span> '.$this->student["fatherPhoneNumber"].'</td>'
-        . '<td ><span style="font-weight: bold">Email:</span> '.$this->student["fatherEmail"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Pays de résidence:</span> '.$this->student["fatherCountry"].'</td>'
-        . '<td><span style="font-weight: bold">Ville de résidence:</span> '.$this->student["fatherCity"].'</td>'
-        . '</tr>'     
-        . '</tbody></table></div>';
-$pdf->writeHTML($htmlPere, true, 0, true, 0);
-
-$pdf->SetFont('garamond', '', 10);
-$html1 ='<div style="background-color:#edf0f5; color:grey; font-weight: bold;">IDENTIFICATION DE LA MERE</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-$pdf->SetFont('courier', '', 8);
-$htmlMere ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr>'
-        . '<td><span style="font-weight: bold">Nom(s) et prénom(s):</span> '.$this->student["motherName"].'</td>'
-        . '<td><span style="font-weight: bold">Profession:</span> '.$this->student["motherProfession"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">N° téléphone:</span> '.$this->student["motherPhoneNumber"].'</td>'
-        . '<td ><span style="font-weight: bold">Email:</span> '.$this->student["motherEmail"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Pays de résidence:</span> '.$this->student["motherCountry"].'</td>'
-        . '<td><span style="font-weight: bold">Ville de résidence:</span> '.$this->student["motherCity"].'</td>'
-        . '</tr>'     
-        . '</tbody></table></div>';
-$pdf->writeHTML($htmlMere, true, 0, true, 0);
-$pdf->SetFont('garamond', '', 10);
-$html1 ='<div style="background-color:#edf0f5; color:grey; font-weight: bold;">IDENTIFICATION DU SPONSOR</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-
-$pdf->SetFont('courier', '', 8);
-$htmlSponsor ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr>'
-        . '<td><span style="font-weight: bold">Nom(s) et prénom(s):</span> '.$this->student["sponsorName"].'</td>'
-        . '<td><span style="font-weight: bold">Profession:</span> '.$this->student["sponsorProfession"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">N° téléphone:</span> '.$this->student["sponsorPhoneNumber"].'</td>'
-        . '<td ><span style="font-weight: bold">Email:</span> '.$this->student["sponsorEmail"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Pays de résidence:</span> '.$this->student["sponsorCountry"].'</td>'
-        . '<td><span style="font-weight: bold">Ville de résidence:</span> '.$this->student["sponsorCity"].'</td>'
-        . '</tr>'     
-        . '</tbody></table></div>';
-$pdf->writeHTML($htmlSponsor, true, 0, true, 0);
-
-$pdf->SetFont('garamond', '', 10);
-$html1 ='<div style="background-color:#edf0f5; color:grey; font-weight: bold;">ETUDES ANTERIEURES</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-
-$pdf->SetFont('courier', '', 8);
-$htmlEntudesAnterieures ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Dernier établissement:</span> '.$this->student["lastSchool"].'</td>'
-        . '<td ><span style="font-weight: bold">Diplôme d\'entrée:</span> '.$this->student["enteringDegree"].'</td>'
-        . '<td ><span style="font-weight: bold">Matricule du diplôme:</span> '.$this->student["degreeId"].'</td>'
-        . '</tr>';
-//Display theses details only if entering degree is baccalaureat or GECE
-if(($this->student["enteringDegree"]=="BACCALAUREAT") || ($this->student["enteringDegree"])=="GCE/A" )      
-        $htmlEntudesAnterieures .= '<tr>'
-        . '<td><span style="font-weight: bold">Série:</span> '.$this->student["degreeOption"].'</td>'        
-        . '<td ><span style="font-weight: bold">Session:</span> '.$this->student["degreeSession"].'</td>'       
-        . '<td ><span style="font-weight: bold">Sous centre d\'examen:</span> '.$this->student["degreeExamCenter"].'</td>'
-        
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">N° Référence:</span> '.$this->student["degreeReferenceId"].'</td>'
-        . '<td ><span style="font-weight: bold">N° Jury:</span> '.$this->student["degreeJuryNumber"].'</td>'
-
-        . '</tr>'; 
-
-        $htmlEntudesAnterieures .= '</tbody></table></div>';
-$pdf->writeHTML($htmlEntudesAnterieures, true, 0, true, 0);
-$pdf->SetFont('garamond', '', 10);
-$html1 ='<div style="background-color:#edf0f5; color:grey; font-weight: bold;">INFORMATIONS COMPLEMENTAIRES</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-$pdf->SetFont('courier', '', 8);
-$htmlSponsor ='<style> td{ height:20px;}</style><div> <table><tbody>'
-        . '<tr>'
-        . '<td><span style="font-weight: bold">Activité(s) sportive(s):</span> '.$this->student["sportiveInformation"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Activité(s) associative(s):</span> '.$this->student["associativeInformation"].'</td>'
-        . '</tr>'
-        
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Activité(s) culturelle(s):</span> '.$this->student["culturalInformation"].'</td>'
-        . '</tr>'   
-
-        . '<tr>'
-        . '<td ><span style="font-weight: bold">Connaissances informatique:</span> '.$this->student["itKnowledge"].'</td>'
-        . '</tr>' 
-           
-        . '</tbody></table></div>';
-$pdf->writeHTML($htmlSponsor, true, 0, true, 0);
-
-$pdf->AddPage();
-$pdf->setFont("coopbl",'',12);
-$html1 ='<div style="background-color:#1B6B3A; color:#145A30; font-weight: bold;">INSCRIPTION ACADEMIQUE</div>';
-// output the HTML content
-$pdf->writeHTML($html1, true, 0, true, 0);
-
-$pdf->SetFont('arialce', '', 8);
-$tblHeader = '<tr style="background-color:#edf0f5;">
-<th style = " width: 5%; text-align: center;"><strong>N°</strong></th>   
-<th style = " width: 10%;text-align: center;"><strong>Code</strong></th>
-<th style = " width: 75%; text-align: center;"><strong>Intitulé</strong></th>
-<th style = "width: 10%; text-align: center; "><strong>Credits</strong></th>
-'
-        . '</tr>';
-
-
-
-$tbl1Body = '';
-$tbl2Body ='';
-$i=0;
-$credits_1 = 0;
-$credits_2 = 0;
-foreach($this->semesters as $sem)
-{
-    $count = 1;
-    if($sem['ranking']%2==1)
-       $tbl1HeaderSem = '<tr style = "text-align: center; font-weight: bold; font-size:22px; background-color:#edf0f5;;"><th  colspan="4">'.$sem["code"].'</th></tr>'; 
-    
-    if($sem['ranking']%2==0)
-       $tbl2HeaderSem = '<tr style = "text-align: center; font-weight: bold; font-size:22px; background-color:#edf0f5;"><th colspan="4">'.$sem["code"].'</th></tr>'; 
-
-    foreach ($this->subjects as $sub)
-    {
-        if(($sem['ranking']%2==$sub['semRanking']%2)&&$sem['ranking']%2==1 )
-        {
-            $tbl1Body.='<tr nobr="true"><td style = "width: 5%; text-align: center;">'.$count++.'</td>'
-                    . '<td style="text-align: center; width: 10%;">'.$sub["codeUe"].'</td>';
-            $tbl1Body.='<td style="width:75%;"> '.$sub["nomUe"].'</td>';
-            $tbl1Body.='<td style="width: 10%; text-align: center;">'.$sub["credits"].'</td></tr>';
-            $credits_1 = $credits_1+$sub["credits"];
+// ---------------- Photo (decoded once: base64 text or raw binary) ----------------
+$photoHtml = '<table cellpadding="0" cellspacing="0" style="border:0.2mm solid #444444;"><tr><td style="height:36mm; width:30mm; text-align:center; color:#B0B7C3;"><br/><br/><br/>Photo</td></tr></table>';
+if (!empty($s['photo'])) {
+    $raw = $s['photo'];
+    if (is_resource($raw)) { @rewind($raw); $raw = stream_get_contents($raw); }
+    if ($raw !== false && $raw !== '') {
+        $bin = $raw;
+        $b64 = preg_replace('#^data:image/[a-z+]+;base64,#i', '', trim($raw));
+        if (preg_match('#^[A-Za-z0-9+/=\r\n]+$#', $b64)) {
+            $dec = base64_decode($b64, true);
+            if ($dec !== false) { $bin = $dec; }
         }
-        else if(($sem['ranking']%2==$sub['semRanking']%2)&&$sem['ranking']%2==0 )
-        {
-            $tbl2Body.='<tr nobr="true"><td style = "width: 5%;text-align: center;">'.$count++.'</td>'
-                    . '<td style="width: 10%; text-align: center;">'.$sub["codeUe"].'</td>';
-            $tbl2Body.='<td style="width:75%;"> '.$sub["nomUe"].'</td>';
-            $tbl2Body.='<td style="width: 10%; text-align: center;">'.$sub["credits"].'</td></tr>';
-            $credits_2 = $credits_2+$sub["credits"];
-        }            
+        $photoHtml = '<img src="@' . base64_encode($bin) . '" width="30mm" height="36mm" style="border:0.2mm solid #444444;" />';
     }
-
 }
-    $tbl1Body.='<tr><td colspan ="3" style=" text-align: center;"><b>Total crédits inscrits</b></td><td style=" text-align: center;">'.$credits_1.'</td></tr>';
-    $tbl2Body.='<tr><td colspan ="3" style=" text-align: center;"><b>Total crédits inscrits</b></td><td style=" text-align: center;">'.$credits_2.'</td></tr>';
 
-    $tbl1Body = '<tbody>'.$tbl1Body.'</tbody>';
-$tbl2Body = '<tbody>'.$tbl2Body.'</tbody>';
-$tbl1 = '<thead>'.$tbl1HeaderSem.$tblHeader.'</thead>'.$tbl1Body;
-$tbl2 = '<thead>'.$tbl2HeaderSem.$tblHeader.'</thead>'.$tbl2Body;
-$pdf->writeHtml("<p><i>Liste exhaustive des unités d'enseignement  auxquelles vous prendrez part au cours de l'année académique:</i</p><br />", true, 0, true, 0);
-$tbl = <<<EOD
-<style>
+// ---------------- 1. Student ----------------
+$section($pdf, 'Identification de l\'étudiant');
+$born = (isset($s['dateOfBirth']) && $s['dateOfBirth'] instanceof \DateTimeInterface) ? $s['dateOfBirth']->format('d/m/Y') : '';
+$pdf->writeHTML('<table cellpadding="1.6" cellspacing="0"><tr>'
+    . '<td style="width:80%;"><table cellpadding="1.6" cellspacing="0">'
+    .   '<tr>' . $f('Nom(s) et prénom(s)', ($s['nom'] ?? '') . ' ' . ($s['prenom'] ?? ''), 2) . $f('Sexe', $s['gender'] ?? '') . '</tr>'
+    .   '<tr>' . $f('Date de naissance', $born) . $f('Lieu de naissance', $s['bornAt'] ?? '') . $f('Nationalité', $s['nationality'] ?? '') . '</tr>'
+    .   '<tr>' . $f('Région d\'origine', $s['regionOfOrigin'] ?? '') . $f('Langue', $s['language'] ?? '') . $f('Religion', $s['religion'] ?? '') . '</tr>'
+    .   '<tr>' . $f('Email', $s['email'] ?? '') . $f('N° téléphone', $s['phoneNumber'] ?? '') . $f('Handicap', $s['handicap'] ?? '') . '</tr>'
+    .   '<tr>' . $f('Situation d\'emploi', $s['workingStatus'] ?? '') . $f('Situation matrimoniale', $s['maritalStatus'] ?? '', 2) . '</tr>'
+    . '</table></td>'
+    . '<td style="width:20%; text-align:right;">' . $photoHtml . '</td>'
+    . '</tr></table>', true, false, true, false, '');
+$pdf->Ln(0.8);
 
-i {
-    font-size: 8px;}  
-td,th  {
-   vertical-align: middle;
-   border: solid lightgrey 1px;
-        color: grey;
-       
-   }   
-</style>         
-       
-        <table>
-    $tbl1
-        </table>
-        <br /><br /><br /><br /><br /><br />
-        <table>
-    $tbl2
-        </table>        
-EOD;
+// ---------------- 2–4. Father, mother, sponsor (same layout) ----------------
+$parent = function ($pdf, $title, $p) use ($section, $f, $s) {
+    $section($pdf, $title);
+    $pdf->writeHTML('<table cellpadding="1.6" cellspacing="0">'
+        . '<tr>' . $f('Nom(s) et prénom(s)', $s[$p . 'Name'] ?? '') . $f('Profession', $s[$p . 'Profession'] ?? '') . '</tr>'
+        . '<tr>' . $f('N° téléphone', $s[$p . 'PhoneNumber'] ?? '') . $f('Email', $s[$p . 'Email'] ?? '') . '</tr>'
+        . '<tr>' . $f('Pays de résidence', $s[$p . 'Country'] ?? '') . $f('Ville de résidence', $s[$p . 'City'] ?? '') . '</tr>'
+        . '</table>', true, false, true, false, '');
+    $pdf->Ln(0.8);
+};
+$parent($pdf, 'Identification du père', 'father');
+$parent($pdf, 'Identification de la mère', 'mother');
+$parent($pdf, 'Identification du sponsor', 'sponsor');
 
+// ---------------- 5. Previous studies ----------------
+$section($pdf, 'Études antérieures');
+$etudes = '<table cellpadding="1.6" cellspacing="0">'
+    . '<tr>' . $f('Dernier établissement', $s['lastSchool'] ?? '') . $f('Diplôme d\'entrée', $s['enteringDegree'] ?? '') . $f('Matricule du diplôme', $s['degreeId'] ?? '') . '</tr>';
+// Details only for the baccalauréat or the GCE/A (same rule as before)
+if ((($s['enteringDegree'] ?? '') == 'BACCALAUREAT') || (($s['enteringDegree'] ?? '') == 'GCE/A')) {
+    $etudes .= '<tr>' . $f('Série', $s['degreeOption'] ?? '') . $f('Session', $s['degreeSession'] ?? '') . $f('Sous-centre d\'examen', $s['degreeExamCenter'] ?? '') . '</tr>'
+             . '<tr>' . $f('N° référence', $s['degreeReferenceId'] ?? '') . $f('N° jury', $s['degreeJuryNumber'] ?? '') . '<td></td></tr>';
+}
+$etudes .= '</table>';
+$pdf->writeHTML($etudes, true, false, true, false, '');
+$pdf->Ln(0.8);
+
+// ---------------- 6. Additional information ----------------
+$section($pdf, 'Informations complémentaires');
+$pdf->writeHTML('<table cellpadding="1.6" cellspacing="0">'
+    . '<tr>' . $f('Activité(s) sportive(s)', $s['sportiveInformation'] ?? '') . $f('Activité(s) associative(s)', $s['associativeInformation'] ?? '') . '</tr>'
+    . '<tr>' . $f('Activité(s) culturelle(s)', $s['culturalInformation'] ?? '') . $f('Connaissances informatiques', $s['itKnowledge'] ?? '') . '</tr>'
+    . '</table>', true, false, true, false, '');
+
+// =====================================================================
+//  PAGE 2 – Inscription académique
+// =====================================================================
+$pdf->AddPage();
+$pdf->setFont('helvetica', 'B', 13.5);
+$pdf->writeHTML('<table cellpadding="3" cellspacing="0"><tr><td style="background-color:#E6F4EC; color:#1E6B42; text-align:center;">'
+    . 'INSCRIPTION ACADÉMIQUE<br/>'
+    . '<span style="font-size:9.5px; color:#4A5A70;"><i>Academic registration</i></span>'
+    . '</td></tr></table>', true, false, true, false, '');
+$pdf->Ln(0.8);
+
+$pdf->SetFont('helvetica', '', 9.5);
+$pdf->writeHTML('<p style="color:#4A5A70;"><i>Liste exhaustive des unités d\'enseignement auxquelles l\'étudiant prendra part au cours de l\'année académique ' . htmlspecialchars((string) $this->acadYr) . ' :</i></p>', true, false, true, false, '');
+
+// Header colours: one colour family per semester (light tints, coloured text)
+//   odd semesters  (S1, S3…) : navy   – band #DCE6F2 / text #1F3A5F, column header #EEF3F9
+//   even semesters (S2, S4…) : bordeaux – band #F3E3E3 / text #8B1A1A, column header #FAF1F1
+$theme = array(
+    1 => array('band' => '#DCE6F2', 'head' => '#EEF3F9', 'text' => '#1F3A5F', 'line' => '#AFC1D6'),
+    0 => array('band' => '#F3E3E3', 'head' => '#FAF1F1', 'text' => '#8B1A1A', 'line' => '#D9B7B7'),
+);
+$colHeader = function ($t) {
+    $b = 'border:0.1mm solid ' . $t['line'] . ';';
+    return '<tr style="background-color:' . $t['head'] . '; color:' . $t['text'] . ';">'
+        . '<th style="width:7%; text-align:center; ' . $b . '">N°</th>'
+        . '<th style="width:13%; text-align:center; ' . $b . '">Code</th>'
+        . '<th style="width:68%; ' . $b . '">Intitulé de l\'unité d\'enseignement</th>'
+        . '<th style="width:12%; text-align:center; ' . $b . '">Crédits</th>'
+        . '</tr>';
+};
+$cell = 'border:0.1mm solid #C9D3E0; color:#1F2933;';
+
+$tbl1Body = ''; $tbl2Body = '';
+$tbl1HeaderSem = ''; $tbl2HeaderSem = '';
+$credits_1 = 0; $credits_2 = 0;
+$n1 = 1; $n2 = 1;
+foreach ((array) $this->semesters as $sem) {
+    $t = $theme[$sem['ranking'] % 2];
+    $semRow = '<tr><th colspan="4" style="text-align:left; background-color:' . $t['band'] . '; color:' . $t['text'] . '; border:0.1mm solid ' . $t['line'] . '; border-left:1.2mm solid ' . $t['text'] . ';">'
+            . '&nbsp;Semestre ' . htmlspecialchars((string) $sem['code']) . '</th></tr>';
+    if ($sem['ranking'] % 2 == 1) { $tbl1HeaderSem = $semRow; }
+    if ($sem['ranking'] % 2 == 0) { $tbl2HeaderSem = $semRow; }
+
+    foreach ((array) $this->subjects as $sub) {
+        $row = '<td style="width:7%; text-align:center; ' . $cell . ' color:#9AA0A6;">{N}</td>'
+             . '<td style="width:13%; text-align:center; ' . $cell . ' color:#8B1A1A;">' . htmlspecialchars((string) $sub['codeUe']) . '</td>'
+             . '<td style="width:68%; ' . $cell . '">' . htmlspecialchars((string) $sub['nomUe']) . '</td>'
+             . '<td style="width:12%; text-align:center; ' . $cell . '">' . htmlspecialchars((string) $sub['credits']) . '</td>';
+        if (($sem['ranking'] % 2 == $sub['semRanking'] % 2) && $sem['ranking'] % 2 == 1) {
+            $tbl1Body .= '<tr nobr="true">' . str_replace('{N}', $n1++, $row) . '</tr>';
+            $credits_1 += $sub['credits'];
+        } elseif (($sem['ranking'] % 2 == $sub['semRanking'] % 2) && $sem['ranking'] % 2 == 0) {
+            $tbl2Body .= '<tr nobr="true">' . str_replace('{N}', $n2++, $row) . '</tr>';
+            $credits_2 += $sub['credits'];
+        }
+    }
+}
+$total = function ($c, $t) {
+    $st = 'background-color:' . $t['head'] . '; color:' . $t['text'] . '; border:0.1mm solid ' . $t['line'] . ';';
+    return '<tr><td colspan="3" style="text-align:right; ' . $st . '">Total des crédits inscrits</td>'
+         . '<td style="text-align:center; ' . $st . '">' . $c . '</td></tr>';
+};
+
+$tbl = '<table cellpadding="1.6" cellspacing="0"><thead>' . $tbl1HeaderSem . $colHeader($theme[1]) . '</thead><tbody>' . $tbl1Body . $total($credits_1, $theme[1]) . '</tbody></table>'
+     . '<br/><br/>'
+     . '<table cellpadding="1.6" cellspacing="0"><thead>' . $tbl2HeaderSem . $colHeader($theme[0]) . '</thead><tbody>' . $tbl2Body . $total($credits_2, $theme[0]) . '</tbody></table>';
 $pdf->writeHTML($tbl, true, false, false, false, '');
-$pdf->writeHtml("<p><i>Je certifie que les informations que je fournis à travers le présent formulaire sont exactes et vérifiables</i></p><br />", true, 0, true, 0);
-$pdf->writeHtml("<p style='text-align:right;'><br/><br/><i>"
-        . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-        . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-        . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-        . "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"
-        . "<strong>Fait à __________________________ le ____/____/________</strong></p><br />", true, 0, true, 0);
-ob_end_clean();
-//Close and output PDF document
-$pdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '','test'.$this->studentMat).'.pdf', 'F');
+$pdf->Ln(2);
+
+// ---------------- Certification + signatures ----------------
+$pdf->writeHTML('<p style="color:#1F2933;"><i>Je certifie que les informations fournies dans la présente fiche sont exactes et vérifiables.</i></p>', true, false, true, false, '');
+$pdf->Ln(0.8);
+$pdf->writeHTML('<table cellpadding="3" cellspacing="0" nobr="true"><tr>'
+    . '<td style="width:48%; border:0.2mm solid #444444; height:26mm; color:#4A5A70;">Signature de l\'étudiant<br/><br/><br/><br/><span style="color:#6B7480;">Fait à ____________________ le ____/____/________</span></td>'
+    . '<td style="width:4%;"></td>'
+    . '<td style="width:48%; border:0.2mm solid #444444; height:26mm; color:#4A5A70;">Visa du service de la scolarité (cachet)</td>'
+    . '</tr></table>', true, false, true, false, '');
+
+if (ob_get_length()) { ob_end_clean(); }
+$fileName = preg_replace('/\s+/', '', 'test' . $this->studentMat) . '.pdf';
+$pdf->Output($_SERVER["DOCUMENT_ROOT"] . '/impressions/' . $fileName, 'F');
 ?>
 
-       <style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Aperçu de la fiche d'inscription (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.rf-dialog, .rf-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.rf-dialog                  { width: 1000px; max-width: 96vw; max-height: 96vh; border-radius: 10px; overflow: hidden; }
+.rf-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }
+.rf-dialog md-toolbar,
+.rf-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.rf-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.rf-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }
+.rf-dialog .rf-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.rf-dialog .rf-mat          { padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-family: Consolas, monospace; font-size: 13px; font-weight: 400; }
+.rf-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.rf-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+.rf-dialog .md-dialog-content { padding: 14px 18px; background: #F4F6FA; }
+.rf-view                    { border: 1px solid #E3E7ED; border-radius: 8px; overflow: hidden; background: #FFFFFF; }
+.rf-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; margin: 0; }
+.rf-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
 </style>
 
-   <md-dialog style="max-width: 100%;
-            max-height: 100%;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;" aria-label="Mango (Fruit)">
-  <form ng-cloak>
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Impression de la fiche d'inscription</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
-    </md-toolbar>
+<md-dialog class="rf-dialog" aria-label="Mango (Fruit)">
+    <form ng-cloak>
+        <md-toolbar>
+            <div class="md-toolbar-tools">
+                <h2><span class="rf-ico"><i class="fa fa-file-text-o"></i></span> Fiche d'inscription <span class="rf-mat"><?= htmlspecialchars((string) $this->studentMat) ?></span></h2>
+                <span flex></span>
+                <md-button class="md-icon-button" ng-click="cancel()">
+                    <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+                </md-button>
+            </div>
+        </md-toolbar>
 
-    <md-dialog-content>
-      <div  class="md-dialog-content">
+        <md-dialog-content>
+            <div class="md-dialog-content">
+                <div class="rf-view">
+                    <embed src="<?= $this->serverUrl() . '/impressions/' . $fileName ?>" type="application/pdf" style="width:100%;height:620px;" />
+                </div>
+            </div>
+        </md-dialog-content>
 
-          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '','test'.$this->studentMat).'.pdf'?> type="application/pdf" style="width:100%;height:600px;"  />
-                     
-
-
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions layout="row">
-
-      <span flex></span>
-      <md-button ng-click="cancel()">
-       Fermer
-      </md-button>
-
-    </md-dialog-actions>
-  </form>
+        <md-dialog-actions>
+            <md-button ng-click="cancel()">Fermer</md-button>
+        </md-dialog-actions>
+    </form>
 </md-dialog>

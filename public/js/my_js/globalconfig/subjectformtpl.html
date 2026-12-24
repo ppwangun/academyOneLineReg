@@ -1,141 +1,187 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Ajouter / modifier une matière (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.sm-dialog, .sm-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sm-dialog                  { width: 820px; max-width: 96vw; max-height: 92vh; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.sm-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.sm-dialog md-toolbar,
+.sm-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.sm-dialog md-toolbar::before,
+.sm-dialog md-toolbar::after { display: none !important; }
+.sm-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.sm-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.sm-dialog .sm-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.sm-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.sm-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.sm-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.sm-dialog .md-dialog-content { padding: 0; }
+.sm-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.sm-name                    { margin-left: 4px; padding: 1px 9px; border-radius: 10px; background: #FFFFFF; color: #8B1A1A; font-size: 13px; font-weight: 400; }
+.sm-dialog .md-dialog-content { padding: 0; }
+.sm-dialog md-content       { padding: 14px 18px 0 !important; background: #FFFFFF; }
+.sm-sec                     { margin-bottom: 12px; padding: 4px 14px 8px; border: 1px solid #E3E7ED; border-radius: 8px; background: #FFFFFF; }
+.sm-sec-title               { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 14px; font-weight: 400; color: #1F3A5F; }
+.sm-sec-title .fa           { color: #1F3A5F; }
+.sm-sec-title small         { margin-left: auto; font-size: 12.5px; color: #4A5A70; }
+.sm-sec-title small b       { font-weight: 400; color: #1F3A5F; }
+.sm-sec-title small.ok b    { color: #1E6B42; }
+.sm-sec-title small.ko b    { color: #B42318; }
+.sm-grid                    { display: grid; gap: 0 16px; }
+.sm-grid.main               { grid-template-columns: 3fr 1fr 1fr 1fr; }
+.sm-grid.hrs                { grid-template-columns: repeat(3, minmax(0, 160px)); }
+.sm-dialog md-input-container { width: 100%; margin: 22px 0 4px; }
+.sm-dialog md-input-container label { color: #4A5A70; }
+.sm-dialog input            { color: #1F3A5F; }
+.sm-dialog [ng-message]     { font-size: 12px; }
+.sm-dialog md-autocomplete  { background: transparent; }
+.sm-dialog md-autocomplete md-autocomplete-wrap { box-shadow: none; }
+.sm-hl                      { color: #8B1A1A; }
+.sm-hrs-sec                 { background: #F7F9FC; border-color: #EEF1F5; }
+
+/* Footer */
+.sm-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 4px -18px 0; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.sm-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.sm-dialog .sm-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.sm-dialog .sm-cancel:hover { background: #F4F6F8 !important; }
+.sm-dialog .sm-go           { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B; }   /* light green, white label */
+.sm-dialog .sm-go:hover     { background: #34935C !important; }
+.sm-dialog .sm-edit         { color: #FFFFFF !important; background: #B42318 !important; border: 1px solid #B42318; }   /* "Modifier" in solid red */
+.sm-dialog .sm-edit:hover   { background: #932015 !important; }
+.sm-dialog .md-button[disabled] { opacity: .55; }
+
+@media (max-width: 760px) { .sm-grid.main, .sm-grid.hrs { grid-template-columns: 1fr 1fr; } }
 </style>
 
 
-<md-dialog  style="max-width: 60%;  max-height: auto;
-    width: 60%;
-    height: auto;
-    border-radius: 0;" aria-label="Ajouter une matière">
+<md-dialog class="sm-dialog" aria-label="Ajouter une matière">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Ajouter une matière à l'UE: {{ue.name}}</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="sm-ico"><i class="fa fa-book"></i></span> {{isUpdate ? 'Modifier la matière' : 'Ajouter une matière'}} <span class="sm-name" ng-if="ue.name">{{ue.name}}</span></h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
-      <div class="md-dialog-content" >
-        <md-content layout-padding >
-        <form ng-cloak name="subjectForm">
-            <div layout-gt-sm='column'>
-            <md-input-container class="md-block" flex-gt-sm flex='60'>
-                  <label>Enseignant:</label>
-                  <md-autocomplete md-search-text="$ctrl.searchText1" 
-                                   md-selected-item="$ctrl.selectedItem1"  
-                                   md-items="item1 in $ctrl.querySearch3()" 
-                                   md-item-text="item1.name" 
-                                   md-min-length="0"
-                                   placeholder="Enseignant de la classe" 
+    <div class="md-dialog-content">
+        <md-content>
+            <form ng-cloak name="subjectForm">
 
-                                   md-input-name="lecturer"
-                                   md-no-asterisk
-                                   >
-                      <md-item-template>
-                        <span md-highlight-text="$ctrl.searchText" md-highlight-flags="^i">{{item1.name}}</span>
+                <!-- Subject -->
+                <div class="sm-sec">
+                    <p class="sm-sec-title"><i class="fa fa-file-text-o"></i> Matière</p>
+                    <div class="sm-grid main">
+                        <md-input-container class="md-block">
+                            <label>Nom de la matière</label>
+                            <input name="name" ng-model="subject.name" md-no-asterisk required />
+                            <div ng-messages="subjectForm.name.$error">
+                                <div ng-message="required">Le nom de la matière est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-                      </md-item-template>
-                      <md-not-found>
-                        No states matching "{{$ctrl.searchText}}" were found.
-                        <a ng-click="">Create a new one!</a>
-                      </md-not-found>
-                </md-autocomplete>
-                      <div ng-messages="teachingUnitForm.classe.$error">
-                          <div ng-message="required">Ce champ est obligatoire</div>
-                      </div> 
-            </md-input-container>
-            </div>
-    <div layout-gt-sm="row">
-        <md-input-container class="md-block" flex-gt-sm flex='70'>
-          <label>Nom de la matière:</label>
-          <input name="name" ng-model="subject.name" md-no-asterisk required />
-              <div ng-messages="subjectForm.name.$error">
-                  <div ng-message="required">le champ nom UE est obligatoire</div>
+                        <md-input-container class="md-block">
+                            <label>Code</label>
+                            <input name="code" ng-model="subject.code" md-no-asterisk minlength='3'/>
+                            <div ng-messages="subjectForm.code.$error">
+                                <div ng-message="required">Le code est obligatoire.</div>
+                                <div ng-message="minlength">Le code doit avoir au moins 3 caractères.</div>
+                            </div>
+                        </md-input-container>
 
-              </div>   
-        </md-input-container>
+                        <md-input-container class="md-block">
+                            <label>Poids</label>
+                            <input name="credits" type="number" ng-model="subject.credits" required md-no-asterisk />
+                            <div ng-messages="subjectForm.credits.$error">
+                                <div ng-message="required">Le poids est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-        <md-input-container class="md-block" flex-gt-sm flex='10'>
-          <label>code:</label>
-          <input name="code" ng-model="subject.code"  md-no-asterisk  minlength='3'/>
-              <div ng-messages="subjectForm.code.$error">
-                  <div ng-message="required">le champ code UE  est obligatoire</div>
-                  <div ng-message="minlength">le code doit avoir au moins 3 caractères</div>
-              </div> 
-        </md-input-container>
-        
-        <md-input-container class="md-block" flex-gt-sm flex='10'>
-          <label>Poids:</label>
-          <input name="credits" type="number"  ng-model="subject.credits" required md-no-asterisk />
-              <div ng-messages="subjectForm.credits.$error">
-                  <div ng-message="required">le champ nombre de crédits  est obligatoire</div>
-                  
-              </div> 
-        </md-input-container>
-        <md-input-container class="md-block" flex-gt-sm flex='10'>
-          <label>Horaire:</label>
-          <input name="vol_horaire" type="number" ng-model="subject.hours_vol" required md-no-asterisk />
-              <div ng-messages="subjectForm.vol_horaire.$error">
-                  <div ng-message="required">le champ volume horaire est obligatoire</div>
-                  
-              </div> 
-        </md-input-container>
-        
-        </div>
-                    
-   <fieldset><legend>Répartition du volume horaire</legend>
-      <div layout-gt-sm='row'>      
-     <md-input-container class="md-block" flex-gt-sm flex='10'>
-        
-          <label>CM</label>
-          <input name="cm" type='number' ng-model="subject.cm_hrs" required md-no-asterisk  />
-              <div ng-messages="teachingUnitForm.cm.$error">
-                  <div ng-message="required">le champ code UE  est obligatoire</div>
+                        <md-input-container class="md-block">
+                            <label>Volume horaire (h)</label>
+                            <input name="vol_horaire" type="number" ng-model="subject.hours_vol" required md-no-asterisk />
+                            <div ng-messages="subjectForm.vol_horaire.$error">
+                                <div ng-message="required">Le volume horaire est obligatoire.</div>
+                            </div>
+                        </md-input-container>
+                    </div>
 
-              </div> 
-        </md-input-container>
-        
-        <md-input-container class="md-block" flex-gt-sm flex='10'>
-          <label>TD</label>
-          <input name="td" type="number"  ng-model="subject.td_hrs" required md-no-asterisk />
-              <div ng-messages="teachingUnitForm.td.$error">
-                  <div ng-message="required">le champ nombre de crédits  est obligatoire</div>
-                  
-              </div> 
-        </md-input-container>
-        <md-input-container class="md-block" flex-gt-sm flex='10' >
-          <label>TP</label>
-          <input name="tp" type="number" ng-model="subject.tp_hrs" required md-no-asterisk />
-              <div ng-messages="teachingUnitForm.vol_horaire.$error">
-                  <div ng-message="required">le champ volume horaire est obligatoire</div>
-                  
-              </div> 
-        </md-input-container>
-         
-        </div>
+                    <md-input-container class="md-block">
+                        <label>Enseignant</label>
+                        <md-autocomplete md-search-text="$ctrl.searchText1"
+                                         md-selected-item="$ctrl.selectedItem1"
+                                         md-items="item1 in $ctrl.querySearch3()"
+                                         md-item-text="item1.name"
+                                         md-min-length="0"
+                                         placeholder="Enseignant de la matière"
+                                         md-input-name="lecturer"
+                                         md-no-asterisk
+                                         >
+                            <md-item-template>
+                                <span md-highlight-text="$ctrl.searchText" md-highlight-flags="^i">{{item1.name}}</span>
+                            </md-item-template>
+                            <md-not-found>
+                                Aucun enseignant ne correspond à « {{$ctrl.searchText}} ».
+                            </md-not-found>
+                        </md-autocomplete>
+                        <div ng-messages="teachingUnitForm.classe.$error">
+                            <div ng-message="required">Ce champ est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                </div>
 
-    </fieldset>
-    
+                <!-- Hours split -->
+                <div class="sm-sec sm-hrs-sec">
+                    <p class="sm-sec-title"><i class="fa fa-clock-o"></i> Répartition du volume horaire
+                        <small ng-class="((subject.cm_hrs || 0) + (subject.td_hrs || 0) + (subject.tp_hrs || 0)) == subject.hours_vol ? 'ok' : 'ko'">
+                            Total : <b>{{(subject.cm_hrs || 0) + (subject.td_hrs || 0) + (subject.tp_hrs || 0)}} h</b> / {{subject.hours_vol || 0}} h
+                        </small>
+                    </p>
+                    <div class="sm-grid hrs">
+                        <md-input-container class="md-block">
+                            <label>CM (h)</label>
+                            <input name="cm" type='number' ng-model="subject.cm_hrs" required md-no-asterisk />
+                            <div ng-messages="teachingUnitForm.cm.$error">
+                                <div ng-message="required">Le volume CM est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-    <md-dialog-actions layout="row">
+                        <md-input-container class="md-block">
+                            <label>TD (h)</label>
+                            <input name="td" type="number" ng-model="subject.td_hrs" required md-no-asterisk />
+                            <div ng-messages="teachingUnitForm.td.$error">
+                                <div ng-message="required">Le volume TD est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-      <span flex></span>
-      <md-button ng-click="cancel()"> Annuler</md-button>
-      <md-button class="md-warn" ng-click="createSubject()" ng-show="!isUpdate" ng-disabled="subjectForm.$invalid">
-       Ajouter
-      </md-button>
-      <md-button class="md-warn" ng-click="updateSubject()" ng-show="isUpdate" ng-disabled="subjectForm.$invalid"> Modifier</md-button>
-    </md-dialog-actions>
-        </form>    
-          </md-content>
-      </div>
-      
+                        <md-input-container class="md-block">
+                            <label>TP (h)</label>
+                            <input name="tp" type="number" ng-model="subject.tp_hrs" required md-no-asterisk />
+                            <div ng-messages="teachingUnitForm.vol_horaire.$error">
+                                <div ng-message="required">Le volume TP est obligatoire.</div>
+                            </div>
+                        </md-input-container>
+                    </div>
+                </div>
 
-  
+                <md-dialog-actions>
+                    <md-button class="sm-cancel" ng-click="cancel()">Annuler</md-button>
+                    <md-button class="md-warn sm-go" ng-click="createSubject()" ng-show="!isUpdate" ng-disabled="subjectForm.$invalid"><i class="fa fa-plus"></i>&nbsp; Ajouter</md-button>
+                    <md-button class="md-warn sm-edit" ng-click="updateSubject()" ng-show="isUpdate" ng-disabled="subjectForm.$invalid"><i class="fa fa-check"></i>&nbsp; Modifier</md-button>
+                </md-dialog-actions>
+            </form>
+        </md-content>
+    </div>
+
 </md-dialog>

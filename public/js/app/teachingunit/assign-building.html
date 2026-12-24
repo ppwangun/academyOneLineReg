@@ -1,66 +1,105 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Associer le bâtiment à une école / faculté (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.bf-dialog, .bf-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.bf-dialog                  { width: 560px; max-width: 94vw; max-height: 90vh; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.bf-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.bf-dialog md-toolbar,
+.bf-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.bf-dialog md-toolbar::before,
+.bf-dialog md-toolbar::after { display: none !important; }
+.bf-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.bf-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.bf-dialog .bf-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.bf-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.bf-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.bf-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.bf-dialog .md-dialog-content { padding: 0; }
+.bf-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.bf-dialog .md-dialog-content { padding: 0; }
+.bf-body                    { padding: 14px 18px 4px; }
+.bf-hint                    { margin: 0 0 10px; font-size: 13px; color: #4A5A70; }
+.bf-hint .fa                { color: #2E5C8A; margin-right: 4px; }
+
+/* Faculties: list shown as selectable rows */
+.bf-list                    { width: 100%; margin: 0; border: 0; }
+.bf-list tbody              { display: flex; flex-direction: column; gap: 6px; max-height: calc(90vh - 220px); overflow-y: auto; padding-right: 2px; }
+.bf-list tr                 { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid #E3E7ED; border-radius: 6px; background: #FFFFFF; transition: border-color .15s, background .15s; }
+.bf-list tr:hover           { border-color: #A9B6C8; background: #FBFCFE; }
+.bf-list tr:has(md-checkbox.md-checked) { border-color: #1F3A5F; background: #F3F6FB; }
+.bf-list td                 { display: block; padding: 0 !important; border: 0 !important; }
+.bf-list td.nm              { font-size: 13px; color: #1F3A5F; }
+.bf-list md-checkbox        { margin: 0; }
+
+/* Checkboxes in navy */
+.bf-dialog md-checkbox .md-icon             { border-color: #8A94A3 !important; }
+.bf-dialog md-checkbox.md-checked .md-icon  { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+/* White tick inside the checked box, drawn as an image so no other stylesheet can hide it */
+.bf-dialog md-checkbox.md-checked .md-icon,
+.bf-dialog md-checkbox.md-primary.md-checked .md-icon {
+    background: #1F3A5F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 15px 15px !important; }
+.bf-dialog md-checkbox.md-checked .md-icon:after,
+.bf-dialog md-checkbox.md-primary.md-checked .md-icon:after { display: none !important; }   /* avoid a double tick */
+
+/* Footer */
+.bf-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 14px -18px 0; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.bf-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.bf-dialog .bf-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.bf-dialog .bf-cancel:hover { background: #F4F6F8 !important; }
+.bf-dialog .bf-go           { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B; }   /* light green, white label */
+.bf-dialog .bf-go:hover     { background: #34935C !important; }
+.bf-dialog .bf-go[disabled] { opacity: .55; }
 </style>
 
 
-<md-dialog  style="max-width: 60%;
-            max-height: auto;
-    width: 60%;
-    height: auto;
-    border-radius: 0;" aria-label="Ajouter une matière">
+<md-dialog class="bf-dialog" aria-label="Ajouter une matière">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Associer le batiment à une école/faculté</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="bf-ico"><i class="fa fa-building-o"></i></span> Associer le bâtiment à une école / faculté</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
-      <div class="md-dialog-content" >
-        <md-content layout-padding >
-            <form ng-cloak name="subjectForm">
-            <div layout-gt-sm='column'>
+    <form ng-cloak name="subjectForm">
+        <div class="md-dialog-content">
+            <div class="bf-body">
+                <p class="bf-hint"><i class="fa fa-info-circle"></i> Cochez les écoles ou facultés qui utilisent ce bâtiment.</p>
 
-                       
-        <table class="table">
-            <tbody>
-                <tr ng-repeat="fac in faculties" >
-                    <td>
-                        <md-checkbox  ng-model="fac.status"  aria-label="Checkbox Indeterminate" 
-                                      ng-true-value="1"
-                                      ng-false-value="0"             
-                                      class="md-primary">
+                <table class="bf-list">
+                    <tbody>
+                        <tr ng-repeat="fac in faculties" >
+                            <td>
+                                <md-checkbox  ng-model="fac.status"  aria-label="Checkbox Indeterminate"
+                                              ng-true-value="1"
+                                              ng-false-value="0"
+                                              class="md-primary">
+                                </md-checkbox>
+                            </td>
+                            <td class="nm" ng-bind="fac.name"></td>
+                        </tr>
+                    </tbody>
+                </table>
 
-                        </md-checkbox>
-                    </td>
-                    <td ng-bind="fac.name">
+                <md-dialog-actions>
+                    <md-button class="bf-cancel" ng-click="cancel()">Annuler</md-button>
+                    <md-button  class="md-warn bf-go" ng-click="saveChoices(faculties)" ng-disabled="subjectForm.$invalid"><i class="fa fa-check"></i>&nbsp; Valider</md-button>
+                </md-dialog-actions>
+            </div>
+        </div>
+    </form>
 
-                    </td>
-
-                </tr>
-            
-        </table>
-               
-    <md-dialog-actions layout="row">
-      <span flex></span>
-      <md-button ng-click="cancel()"> Annuler</md-button>
-      <md-button  class="md-warn" ng-click="saveChoices(faculties)" ng-disabled="subjectForm.$invalid">
-          <span class="fa fa-check">  Valider </span>
-      </md-button>
- 
-
-    </md-dialog-actions>
-                </div>
-        </form>    
-          </md-content>
-      
-      </div>   
-
-  
 </md-dialog>

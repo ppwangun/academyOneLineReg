@@ -1,140 +1,219 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Enregistrer un versement (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.pt-dialog, .pt-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.pt-dialog                  { width: 820px; max-width: 96vw; max-height: 92vh; border-radius: 10px; overflow: hidden; }
 
+/* Header */
+.pt-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.pt-dialog md-toolbar,
+.pt-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.pt-dialog md-toolbar::before,
+.pt-dialog md-toolbar::after { display: none !important; }
+.pt-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.pt-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.pt-dialog .pt-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.pt-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.pt-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.pt-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
 
+/* Body */
+.pt-dialog .md-dialog-content { padding: 0; }
+.pt-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.pt-dialog .md-dialog-content { padding: 0; }
+.pt-dialog md-content       { padding: 14px 18px 0 !important; background: #FFFFFF; }
+.pt-dialog .alert           { border-radius: 8px; font-size: 13px; padding: 9px 12px; margin-bottom: 12px; }
+.pt-dialog .alert-success   { background: #E6F4EC; border-color: #BFE3CD; color: #1E6B42; }
+.pt-dialog .alert-danger    { background: #FDEEEE; border-color: #F5C2BE; color: #B42318; }
+
+/* Sections */
+.pt-sec                     { margin-bottom: 12px; padding: 4px 14px 8px; border: 1px solid #E3E7ED; border-radius: 8px; background: #FFFFFF; }
+.pt-sec.pay                 { background: #F7F9FC; border-color: #EEF1F5; }
+.pt-sec-title               { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 14px; font-weight: 400; color: #1F3A5F; }
+.pt-sec-title .fa           { color: #1F3A5F; }
+.pt-grid                    { display: grid; gap: 0 16px; }
+.pt-grid.std                { grid-template-columns: 1fr 1fr 160px; }
+.pt-grid.pay                { grid-template-columns: 220px 1fr; align-items: end; }
+.pt-dialog md-input-container { width: 100%; margin: 22px 0 4px; }
+.pt-dialog md-input-container label { color: #4A5A70; }
+.pt-dialog input            { color: #1F3A5F; }
+.pt-dialog input[readonly]  { color: #8B1A1A; border-bottom-style: dashed !important; }   /* class: read only */
+.pt-dialog [ng-message]     { font-size: 12px; }
+
+/* Student search */
+.pt-search                  { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px solid #E3E7ED; border-radius: 8px; background: #F7F9FC; }
+.pt-search .fa              { color: #1F3A5F; font-size: 15px; }
+.pt-search md-input-container { flex: 1 1 auto; margin: 0; padding: 0; }
+.pt-search md-autocomplete  { background: transparent; height: 38px; }
+.pt-search md-autocomplete md-autocomplete-wrap { box-shadow: none; height: 38px; border: 1px solid #DCE2EA; border-radius: 6px; background: #FFFFFF; }
+.pt-search md-autocomplete md-autocomplete-wrap.md-menu-showing { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.pt-search md-autocomplete input:not(.md-input) { height: 36px; line-height: 36px; padding: 0 12px; font-size: 13.5px; color: #1F3A5F; }
+.pt-search [ng-messages]    { position: absolute; font-size: 12px; }
+.pt-mat                     { color: #8B1A1A; font-family: Consolas, monospace; }
+.pt-nm                      { color: #6B7480; margin-left: 6px; }
+
+/* Payment */
+.pt-date                    { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 8px; }
+.pt-date > label            { margin: 0; font-size: 13px; font-weight: 400; color: #4A5A70; }
+.pt-dialog md-datepicker    { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 4px; border: 1px solid #DCE2EA; border-radius: 6px; background: #FFFFFF; }
+.pt-dialog md-datepicker .md-datepicker-input-container { flex: 1 1 auto; width: auto; margin-left: 2px; padding-bottom: 0; border-bottom: 0 !important; }
+.pt-dialog md-datepicker .md-datepicker-input { max-width: none; width: 100%; font-size: 13px; color: #1F3A5F; }
+.pt-dialog md-datepicker .md-datepicker-button md-icon { color: #1F3A5F; fill: #1F3A5F; }
+.pt-amount input            { font-size: 18px !important; color: #1E6B42 !important; text-align: right; }
+.pt-amount label:after      { content: " (FCFA)"; color: #8A94A3; }
+
+/* Footer */
+.pt-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 4px -18px 0; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.pt-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.pt-dialog .pt-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.pt-dialog .pt-cancel:hover { background: #F4F6F8 !important; }
+.pt-dialog .pt-go           { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B; }   /* light green, white label */
+.pt-dialog .pt-go:hover     { background: #34935C !important; }
+.pt-dialog .pt-go[disabled] { opacity: .55; }
+
+@media (max-width: 760px) { .pt-grid.std, .pt-grid.pay { grid-template-columns: 1fr; } }
 </style>
 
+<script>
+/* Date pickers of this dialog in French (dd/mm/yyyy, weeks starting on Monday).
+   Runs when the dialog opens: jQuery is loaded before Angular in layout2.phtml, so this script is executed. */
+(function () {
+    var inj = angular.element(document.body).injector();
+    if (!inj) { return; }
+    var L = inj.get('$mdDateLocale');
+    L.months      = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    L.shortMonths = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+    L.days        = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    L.shortDays   = ['D','L','M','M','J','V','S'];
+    L.firstDayOfWeek = 1;
+    L.formatDate = function (date) {
+        if (!date || isNaN(new Date(date).getTime())) { return ''; }
+        var d = new Date(date);
+        return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+    };
+    L.parseDate = function (text) {
+        var m = /^\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\s*$/.exec(text || '');
+        if (!m) { return new Date(NaN); }
+        var d = new Date(+m[3], +m[2] - 1, +m[1]);
+        return (d.getDate() === +m[1] && d.getMonth() === +m[2] - 1) ? d : new Date(NaN);
+    };
+    L.isDateComplete = function (text) { return /^\s*\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}\s*$/.test(text || ''); };
+    L.monthHeaderFormatter = function (date) { return L.months[date.getMonth()] + ' ' + date.getFullYear(); };
+    L.msgCalendar = 'Calendrier';
+    L.msgOpenCalendar = 'Ouvrir le calendrier';
+})();
+</script>
 
-<md-dialog  style="max-width: 60%;
-            max-height: auto;
-    width: 70%;
-    height: auto;
-    border-radius: 0;" aria-label="Modifier les informations sur l'étudiant">
+<md-dialog class="pt-dialog" aria-label="Modifier les informations sur l'étudiant">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Modifier les informations sur l'étudiant</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="pt-ico"><i class="fa fa-money"></i></span> Enregistrer un versement</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
-      <div class="md-dialog-content" >
-        <md-content layout-padding >
-            <div ng-show="student.msgeStatus===1" class="alert alert-success" role="alert">SMS envoyé avec succès</div>
-            <div ng-show="student.msgeStatus===0" class="alert alert-danger" role="alert">Une erreur est survenue lors de l'envoie du SMS</div>
-        <form ng-cloak name="stdRegistrationForm">
-            <div layout-gt-sm='column'>
-                    <div>
-                          <div layout='row' flex>
-                                                    
-                            <md-input-container class="md-floating-label md-icon-float md-block" flex-gt-sm flex>
+    <div class="md-dialog-content">
+        <md-content>
+            <div ng-show="student.msgeStatus===1" class="alert alert-success" role="alert"><i class="fa fa-check-circle"></i> SMS envoyé avec succès.</div>
+            <div ng-show="student.msgeStatus===0" class="alert alert-danger" role="alert"><i class="fa fa-times-circle"></i> Une erreur est survenue lors de l'envoi du SMS.</div>
 
-                                <md-autocomplete    md-search-text="$ctrl.stdMat" 
-                                                md-selected-item="selectedStd"  
-                                                md-items="std in $ctrl.queryStudent($ctrl.stdMat)" 
-                                                md-item-text="std.matricule" 
-                                                md-min-length="0"
-                                                md-no-cache ="true"
-                                                md-selected-item-change="selectedStudentChange(acadYrItem)"
-                                                md-input-name="student"
-                                                md-escape-options="clear"
-                                                md-require-match=""
-                                               
-                                                input-aria-describedby="Student ID"                                 
-                                                 >
-                                    <md-item-template>
-                                      <span md-highlight-text="std.matricule" md-highlight-flags="^i">{{std.matricule}}[{{std.nom+" "+std.prenom}}]</span>
+            <form ng-cloak name="stdRegistrationForm">
 
-                                    </md-item-template>
-                                    <md-not-found>
-                                      Aucun élément correspondant à "{{$ctrl.stdMat}}" n'a été trouvé.
+                <!-- ============ Student ============ -->
+                <div class="pt-sec">
+                    <p class="pt-sec-title"><i class="fa fa-user"></i> Étudiant</p>
 
-                                    </md-not-found>
-                                </md-autocomplete>
-                                      <div ng-messages="subjectForm.subject.$error">
-                                          <div ng-message="required">Ce champ est obligatoire</div>
-                                      </div> 
-                            </md-input-container>
-                           <div><!--
-                                <md-button class=" md-raised md-warn" ng-disabled="selectedStd === null" ng-click="addStudent()">
-                                <!-- below is the material icons -->
-                              <!--      <md-icon class="fa fa-plus"></md-icon>
-                                </md-button>-->
+                    <div class="pt-search">
+                        <i class="fa fa-search"></i>
+                        <md-input-container class="md-icon-float md-block">
+                            <md-autocomplete md-search-text="$ctrl.stdMat"
+                                             md-selected-item="selectedStd"
+                                             md-items="std in $ctrl.queryStudent($ctrl.stdMat)"
+                                             md-item-text="std.matricule"
+                                             md-min-length="0"
+                                             md-no-cache ="true"
+                                             md-selected-item-change="selectedStudentChange(acadYrItem)"
+                                             md-input-name="student"
+                                             md-escape-options="clear"
+                                             md-require-match=""
+                                             placeholder="Rechercher un étudiant par son matricule…"
+                                             input-aria-describedby="Student ID"
+                                             >
+                                <md-item-template>
+                                    <span md-highlight-text="std.matricule" md-highlight-flags="^i" class="pt-mat">{{std.matricule}}</span><span class="pt-nm">{{std.nom+" "+std.prenom}}</span>
+                                </md-item-template>
+                                <md-not-found>
+                                    Aucun étudiant ne correspond à « {{$ctrl.stdMat}} ».
+                                </md-not-found>
+                            </md-autocomplete>
+                            <div ng-messages="subjectForm.subject.$error">
+                                <div ng-message="required">Ce champ est obligatoire.</div>
                             </div>
-                              
-                         
-                          </div>
-            </div>
-            </div>
-          
-            <div layout-gt-sm='column'>
-                <div layout-gt-sm="row"  style='margin-top: 15px;'>
-                 <md-input-container class="md-block" flex-gt-sm>
-                   <label>Nom:</label>
-                   <input name="name" ng-model="selectedStd.nom" required />
-                       <div ng-messages="stdRegistrationForm.name.$error">
-                           <div ng-message="required">le champ nom est obligatoire</div>
+                        </md-input-container>
+                    </div>
 
-                       </div>   
-                 </md-input-container>
+                    <div class="pt-grid std">
+                        <md-input-container class="md-block">
+                            <label>Nom</label>
+                            <input name="name" ng-model="selectedStd.nom" required />
+                            <div ng-messages="stdRegistrationForm.name.$error">
+                                <div ng-message="required">Le nom est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-                 <md-input-container class="md-block" flex-gt-sm>
-                   <label>Prénom:</label>
-                   <input name="prenom" ng-model="selectedStd.prenom" required />
-                       <div ng-messages="stdRegistrationForm.prenom.$error">
-                           <div ng-message="required">le champ Prénom est obligatoire</div>
+                        <md-input-container class="md-block">
+                            <label>Prénom</label>
+                            <input name="prenom" ng-model="selectedStd.prenom" required />
+                            <div ng-messages="stdRegistrationForm.prenom.$error">
+                                <div ng-message="required">Le prénom est obligatoire.</div>
+                            </div>
+                        </md-input-container>
 
-                       </div> 
-                 </md-input-container>
-                 <md-input-container class="md-block" flex-gt-sm>
-                   <label>Classe:</label>
-                   <input name="classe" ng-model="selectedStd.code" readonly required />
-                       <div ng-messages="stdRegistrationForm.classe.$error">
-                           <div ng-message="required">le champ classe est obligatoire</div>
+                        <md-input-container class="md-block">
+                            <label>Classe</label>
+                            <input name="classe" ng-model="selectedStd.code" readonly required />
+                            <div ng-messages="stdRegistrationForm.classe.$error">
+                                <div ng-message="required">La classe est obligatoire.</div>
+                            </div>
+                        </md-input-container>
+                    </div>
+                </div>
 
-                       </div> 
-                 </md-input-container>
-               </div>        
-                      
-                <div layout-gt-sm="row"  style='margin-top: 15px;'>
-                    <md-input-container>
-                      <label>Date de la tansaction</label>
-                      <md-datepicker ng-model="selectedStd.transactionDate" aria-label="Enter date" required></md-datepicker>
-                    </md-input-container>
-                    <md-input-container class="md-block" flex-gt-sm>
-                        <label>Montant versé</label>
-                        <input name="feesPaid" ng-model="selectedStd.montant" style="background-color:#fab1a0; color: #fff; font-weight: bold"  required/>
-                        <div ng-messages="stdRegistrationForm.feesPaid.$error">
-                            <div ng-message="required">le champ numéro de téléphone est obligatoire</div>
-                            <div ng-message="pattern">Numéro de téléphone invalid</div>
+                <!-- ============ Payment ============ -->
+                <div class="pt-sec pay">
+                    <p class="pt-sec-title"><i class="fa fa-credit-card"></i> Versement</p>
+                    <div class="pt-grid pay">
+                        <div class="pt-date">
+                            <label>Date de la transaction</label>
+                            <md-datepicker ng-model="selectedStd.transactionDate" md-placeholder="jj/mm/aaaa" aria-label="Enter date" required></md-datepicker>
+                        </div>
+                        <md-input-container class="md-block pt-amount">
+                            <label>Montant versé</label>
+                            <input name="feesPaid" ng-model="selectedStd.montant" required/>
+                            <div ng-messages="stdRegistrationForm.feesPaid.$error">
+                                <div ng-message="required">Le montant versé est obligatoire.</div>
+                                <div ng-message="pattern">Montant invalide.</div>
+                            </div>
+                        </md-input-container>
+                    </div>
+                </div>
 
-                        </div>                        
-                    </md-input-container>
+                <md-dialog-actions>
+                    <md-button class="pt-cancel" ng-click="cancel()">Fermer</md-button>
+                    <md-button class="bg-primary pt-go" ng-click="savePymtTransaction(selectedStd)" ng-disabled="stdRegistrationForm.$invalid"><i class="fa fa-check"></i>&nbsp; Enregistrer</md-button>
+                </md-dialog-actions>
+            </form>
+        </md-content>
+    </div>
 
-               </div>  
-                 
-            </div>
-
-
-            
-    <md-dialog-actions layout="row">
-      <span flex></span>
-      <md-button ng-click="cancel()"> Fermer</md-button>
-
-      <md-button class="bg-primary" ng-click="savePymtTransaction(selectedStd)"  ng-disabled="stdRegistrationForm.$invalid" >
-          <span class="fa fa-check">  Enrégistrer </span>
-      </md-button>
-    </md-dialog-actions>
-        </form>    
-          </md-content>
-      </div>
-      
-
-  
 </md-dialog>

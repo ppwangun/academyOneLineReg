@@ -1,0 +1,94 @@
+
+<!--
+To change this license header, choose License Headers in Project Properties.
+To change this template file, choose Tools | Templates
+and open the template in the editor.
+-->
+<?php
+
+
+
+
+$mpdf = new \Mpdf\Mpdf([
+    'mode'        => 'utf-8',
+    'format'      => 'A4-L',     // A4 paysage
+    'orientation' => 'L',
+    'margin_left'   => 10,
+    'margin_right'  => 10,
+    'margin_top'    => 12,
+    'margin_bottom' => 12,
+]);
+
+
+
+
+$mpdf->SetProtection(array('print')); 
+$mpdf->SetTitle("Vacation billing");
+$mpdf->SetAuthor("W-TECH"); 
+$mpdf->SetWatermarkText("Université des Montagnes");
+$mpdf->showWatermarkText = true;
+$mpdf->watermark_font = 'DejaVuSansCondensed';
+$mpdf->watermarkTextAlpha = 0.1;
+$mpdf->SetDisplayMode('fullpage');
+
+
+$mpdf->AddFont('opensans','R');
+
+//$stylesheet = file_get_contents('assets/mpdfstyleA4k.css');
+//$mpdf->WriteHTML($stylesheet,1);
+
+$mpdf->WriteHTML($html);
+
+
+
+
+
+ob_end_clean();
+//Close and output PDF document
+$mpdf->Output($_SERVER["DOCUMENT_ROOT"].'/impressions/'.preg_replace('/\s+/', '',"timeTable").'-'.date("d-m-Y-H-i").'.pdf', 'F');
+
+?>
+
+        <style> 
+.md-datepicker-calendar-pane{
+z-index: 120000}
+
+.md-select-menu-container {z-index: 120000;}
+</style>
+
+   <md-dialog style="max-width: 100%;
+            max-height: 100%;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;" aria-label="Mango (Fruit)">
+  <form ng-cloak>
+    <md-toolbar>
+      <div class="md-toolbar-tools">
+        <h2>Impression de l'emploi de temps</h2>
+        <span flex></span>
+        <md-button class="md-icon-button" ng-click="cancel()">
+          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+        </md-button>
+      </div>
+    </md-toolbar>
+
+    <md-dialog-content>
+      <div  class="md-dialog-content">
+
+          <embed src=<?=$this->serverUrl().'/impressions/'.preg_replace('/\s+/', '',"timeTable").'-'.date("d-m-Y-H-i").'.pdf';?> type="application/pdf" style="width:100%;height:600px;"  />
+                     
+
+
+      </div>
+    </md-dialog-content>
+
+    <md-dialog-actions layout="row">
+
+      <span flex></span>
+      <md-button ng-click="cancel()">
+       Fermer
+      </md-button>
+
+    </md-dialog-actions>
+  </form>
+</md-dialog>

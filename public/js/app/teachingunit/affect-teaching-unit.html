@@ -1,138 +1,202 @@
-<style> 
-.md-datepicker-calendar-pane{
-z-index: 120000}
+<style>
+/* ---------- z-index fixes (kept from the original) ---------- */
+.md-datepicker-calendar-pane { z-index: 120000; }
+.md-select-menu-container { z-index: 120000; }
 
-.md-select-menu-container {z-index: 120000;}
+/* ============================================================
+   Affecter des UE à l'enseignant (dialog) – same look as the other dialogs (design only)
+   ============================================================ */
+.au-dialog, .au-dialog *:not(.fa):not([class*="fa-"]):not(md-icon) { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.au-dialog                  { width: 900px; max-width: 96vw; max-height: 92vh; border-radius: 10px; overflow: hidden; }
+
+/* Header */
+.au-dialog md-toolbar       { min-height: 0; background: #E8EEF6 !important; color: #1F3A5F !important; border-bottom: 1px solid #D3DDEA; }   /* light navy header, like the table headers */
+.au-dialog md-toolbar,
+.au-dialog md-toolbar .md-toolbar-tools { border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; }   /* no left border (added by udm-theme.css) */
+.au-dialog md-toolbar::before,
+.au-dialog md-toolbar::after { display: none !important; }
+.au-dialog .md-toolbar-tools { height: 58px !important; min-height: 58px !important; padding: 0 12px 0 20px; }
+.au-dialog .md-toolbar-tools h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; color: #1F3A5F; text-transform: none !important; letter-spacing: 0 !important; }   /* normal case, not capitals */
+.au-dialog .au-ico          { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 15px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.au-dialog .md-icon-button md-icon { color: #4A5A70; fill: #4A5A70; }
+.au-dialog .md-icon-button:hover { background: rgba(255,255,255,.6) !important; }
+.au-dialog .md-icon-button:hover md-icon { color: #B42318; fill: #B42318; }
+
+/* Body */
+.au-dialog .md-dialog-content { padding: 0; }
+.au-dialog md-content       { background: #FFFFFF; padding: 18px 20px 4px !important; }
+
+.au-dialog .md-dialog-content { padding: 0; }
+.au-body                    { padding: 14px 18px 6px; max-height: calc(92vh - 130px); overflow-y: auto; }
+
+/* Search row */
+.au-search                  { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #E3E7ED; border-radius: 8px; background: #F7F9FC; }
+.au-search md-input-container { flex: 1 1 auto; margin: 0; padding: 0; }
+.au-search md-autocomplete  { background: transparent; height: 38px; }
+.au-search md-autocomplete md-autocomplete-wrap { box-shadow: none; height: 38px; border: 1px solid #DCE2EA; border-radius: 6px; background: #FFFFFF; }
+.au-search md-autocomplete md-autocomplete-wrap.md-menu-showing { border-color: #1F3A5F; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.au-search md-autocomplete input:not(.md-input) { height: 36px; line-height: 36px; padding: 0 12px; font-size: 13.5px; color: #1F3A5F; }
+.au-search .au-sico         { color: #1F3A5F; font-size: 15px; }
+.au-search [ng-messages]    { position: absolute; font-size: 12px; }
+.au-add.md-button           { margin: 0; min-width: 0; height: 38px; line-height: 38px; padding: 0 16px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400;
+                              color: #FFFFFF !important; background: #3FA96B !important; box-shadow: none !important; }   /* light green, white label */
+.au-add.md-button:hover     { background: #34935C !important; }
+.au-add.md-button[disabled] { opacity: .5; }
+.au-add md-icon.fa          { color: #FFFFFF !important; font-size: 13px; width: auto; height: auto; min-height: 0; min-width: 0; line-height: 1; vertical-align: -1px; }
+.au-hl                      { color: #8B1A1A; }
+.au-ac-cls                  { color: #6B7480; margin-left: 4px; }
+
+/* Partial attribution */
+.au-partial                 { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 10px; padding: 7px 12px; border: 1px solid #E3E7ED; border-radius: 6px; background: #FFFFFF; font-size: 13px; color: #1F3A5F; }
+.au-partial md-input-container { margin: 0; padding: 0; display: inline-flex; align-items: center; gap: 8px; }
+.au-partial md-checkbox     { margin: 0; }
+
+/* Table */
+.au-table                   { width: 100%; font-size: 12.5px; border-collapse: collapse; border: 1px solid #E3E7ED; }
+.au-table thead th          { background: #E8EEF6 !important; color: #1F3A5F !important; font-weight: 400 !important; font-size: 12.5px !important; text-transform: none !important;
+                              padding: 8px 10px; border-bottom: 1px solid #D3DDEA; white-space: nowrap; }
+.au-table tbody td          { padding: 7px 10px; border-bottom: 1px solid #EEF1F5; vertical-align: middle; color: #1F2933; }
+.au-table tbody tr:hover td { background: #F4F6F8; }
+.au-table .code             { font-family: Consolas, monospace; color: #8B1A1A; white-space: nowrap; }   /* colour instead of bold */
+.au-table .nm               { color: #1F3A5F; }
+.au-table .hrs              { color: #1F3A5F; text-align: right; white-space: nowrap; }
+.au-table .vol              { width: 150px; }
+.au-table .vol md-input-container { margin: 0; padding: 0; width: 100%; }
+.au-table .vol input        { height: 30px; padding: 0 8px; border: 1px solid #DCE2EA !important; border-radius: 6px; background: #FFFFFF; color: #1F3A5F; font-size: 12.5px; text-align: right; }
+.au-table .vol input:focus  { border-color: #1F3A5F !important; box-shadow: 0 0 0 3px rgba(31,58,95,.12); }
+.au-table .vol label        { display: none; }
+.au-table .vol [ng-message] { font-size: 11.5px; }
+.au-table .act              { width: 48px; text-align: center; }
+.au-table .act .btn         { border-radius: 6px; padding: 2px 8px; color: #8A94A3; }
+.au-table .act .btn:hover   { background: #FDEEEE; color: #B42318; border-color: #F5C2BE; }
+.au-empty td                { text-align: center; color: #9AA0A6; padding: 18px !important; }
+
+/* Alerts */
+.au-alert                   { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.au-alert.warn              { background: #FBF5E6; border: 1px solid #F0DFB4; color: #6B4E00; }
+.au-alert.danger            { background: #FDEEEE; border: 1px solid #F5C2BE; color: #B42318; }
+.au-alert .fa               { margin-top: 2px; }
+
+/* Checkboxes in navy */
+.au-dialog md-checkbox .md-icon             { border-color: #8A94A3 !important; }
+.au-dialog md-checkbox.md-checked .md-icon  { background-color: #1F3A5F !important; border-color: #1F3A5F !important; }
+
+/* Footer */
+.au-dialog md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 14px -18px 0; padding: 12px 18px; border-top: 1px solid #EEF1F5; background: #FBFCFE; min-height: 0; }
+.au-dialog md-dialog-actions .md-button { margin: 0; min-width: 0; padding: 0 16px; height: 34px; line-height: 34px; border-radius: 6px; text-transform: none; font-size: 13px; font-weight: 400; }
+.au-dialog .au-cancel       { color: #4A5A70 !important; border: 1px solid #D5DBE3; background: #FFFFFF !important; }
+.au-dialog .au-cancel:hover { background: #F4F6F8 !important; }
+.au-dialog .au-go           { color: #FFFFFF !important; background: #3FA96B !important; border: 1px solid #3FA96B; }   /* light green, white label */
+.au-dialog .au-go:hover     { background: #34935C !important; }
+.au-dialog .au-go[disabled] { opacity: .55; }
+.au-dialog .au-force        { color: #FFFFFF !important; background: #B42318 !important; border: 1px solid #B42318; }   /* forcing = danger */
+.au-dialog .au-force:hover  { background: #932015 !important; }
 </style>
 
 
-<md-dialog  style="max-width: 60%;
-            max-height: auto;
-    width: 60%;
-    height: auto;
-    border-radius: 0;" aria-label="Ajouter une matière">
+<md-dialog class="au-dialog" aria-label="Ajouter une matière">
 
     <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2>Affeter des Unité d'enseignements à l'enseignant</h2>
-        <span flex></span>
-        <md-button class="md-icon-button" ng-click="cancel()">
-          <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
-        </md-button>
-      </div>
+        <div class="md-toolbar-tools">
+            <h2><span class="au-ico"><i class="fa fa-book"></i></span> Affecter des unités d'enseignement à l'enseignant</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="cancel()">
+                <md-icon md-svg-src="img/ic_close_24px.svg" aria-label="Close dialog"></md-icon>
+            </md-button>
+        </div>
     </md-toolbar>
 
-      <div class="md-dialog-content" >
-        <md-content layout-padding >
-            <form ng-cloak name="subjectForm">
-            <div layout-gt-sm='column'>
-                    <div>
-                     
-                          <div layout='row' flex>
-                                                    
-                            <md-input-container class="md-icon-float md-block" flex-gt-sm flex>
-                          
-                                  <md-autocomplete  md-search-text="subject" 
-                                                   md-selected-item="selectedSubject" 
-                                                   
-                                                   md-items="item in query(subject)" 
-                                                   md-item-text="item.codeUe" 
-                                                   md-min-length="0"
-                                                   placeholder="Code UE" 
-                                                   md-selected-item-change="selectedSubjectChange(item)"
-                                                   md-input-name="subject"
-                                                   md-no-asterisk
-                                                   required>
-                                      <md-item-template>
-                                        <span md-highlight-text="subject" md-highlight-flags="^i">{{item.codeUe}}[{{item.classe}}]</span>
+    <form ng-cloak name="subjectForm">
+        <div class="md-dialog-content">
+            <div class="au-body">
 
-                                      </md-item-template>
-                                      <md-not-found>
-                                        No subjects matching "{{subject}}" were found.
-                                        <a ng-click="">Create a new one!</a>
-                                      </md-not-found>
-                                </md-autocomplete>
-                                      <div ng-messages="subjectForm.subject.$error">
-                                          <div ng-message="required">Ce champ est obligatoire</div>
-                                      </div> 
-                            </md-input-container>
-                            <div>
-                                <md-button class=" md-raised md-warn" ng-disabled="selectedSubject === null" ng-click="addSubject()">
-                                <!-- below is the material icons -->
-                                    <md-icon class="fa fa-plus"></md-icon>
-                                </md-button>
-                            </div>
-                              
-                         
-                          </div>
-            </div>
-                        <md-input-container class="md-block" flex-gt-sm >
-                                            
-
-                            <md-checkbox  ng-model="partialAttribution" ng-disabled="std.isRepeated===1"  aria-label="Checkbox Indeterminate" 
-                                              ng-true-value="1"
-                                       ng-checked="flase"                   
-                                              class="md-primary">
-
-                            </md-checkbox>
-                            Attribution partielle
-                        </md-input-container> 
-                       
-        <table class="table">
-            <thead>
-                    <tr>
-                        
-                        <th scope="col">Code UE</th>
-                        <th scope="col">intiutle</th>
-                        <th scope="col">Classe</th>
-                        <th scope="col">Semestre</th>
-                        <th scope="col">Volume Horaire</th>
-                        <th scope="col"></th>
-                    </tr>
-            </thead>
-
-            <tbody>
-                <tr ng-repeat="sub in subjects" >
-                  
-                  <td ng-bind="sub.codeUe"></td>
-                  <td ng-bind="sub.nomUe"></td>
-                  <td ng-bind="sub.classe"></td>
-                  <td ng-bind="sub.semester"></td>
-                  <td ng-bind="sub.totalHrs+'H'"></td>
-                  
-                  <td>
-                        <md-input-container class="md-block"  ng-show="partialAttribution">
-                            <label>Volume horaire attibué</label>
-                            <input name="volumeHrs" ng-model="sub.volumeHrs" style="background-color:#fab1a0; color: #fff; font-weight: bold" ng-required="partialAttribution===1" />
-                            <div ng-messages="subjectForm.volumeHrs.$error">
-                                <div ng-message="required">le champ numéro de téléphone est obligatoire</div>
-                                <div ng-message="pattern">Numéro de téléphone invalid</div>
-
-                            </div>                        
-                        </md-input-container>                      
-                  </td>
-                  <td ><button  type="button" ng-click="removeSubject(sub)" class="btn btn-default btn" ><i class="fa fa-trash-o"></i></button></td>
-                </tr>
-            
-        </table>
-                <div class='alert alert-danger' ng-show='showforceToProceeButton'> Une ou plusieures Unités d'ensiegnement sélectionnées sont déja attribués! Voulez vous néanmoins forcer l'attribution?'</div>  
-                <div class='alert alert-danger' ng-show='showErrorButton'> Volume horaire à affecter ou disponible égale à 0 impossible de proceder à l'affection'</div>
-    <md-dialog-actions layout="row">
-      <span flex></span>
-      <md-button ng-click="cancel()"> Annuler</md-button>
-      <md-button ng-hide ="showforceToProceeButton" class="md-warn" ng-click="saveChoices(0)" ng-disabled="subjectForm.$invalid">
-          <span class="fa fa-check">  Valider </span>
-      </md-button>
-      <md-button ng-show ="showforceToProceeButton" class="md-warn" ng-click="saveChoices(1)" >
-          <span class="fa fa-check">  Forcer l'attribution </span>
-      </md-button>      
-
-    </md-dialog-actions>
+                <!-- Search an UE -->
+                <div class="au-search">
+                    <i class="fa fa-search au-sico"></i>
+                    <md-input-container class="md-icon-float md-block">
+                        <md-autocomplete md-search-text="subject"
+                                         md-selected-item="selectedSubject"
+                                         md-items="item in query(subject)"
+                                         md-item-text="item.codeUe"
+                                         md-min-length="0"
+                                         placeholder="Rechercher une UE par son code…"
+                                         md-selected-item-change="selectedSubjectChange(item)"
+                                         md-input-name="subject"
+                                         md-no-asterisk
+                                         required>
+                            <md-item-template>
+                                <span md-highlight-text="subject" md-highlight-flags="^i" class="au-hl">{{item.codeUe}}</span><span class="au-ac-cls">[{{item.classe}}]</span>
+                            </md-item-template>
+                            <md-not-found>
+                                Aucune UE ne correspond à « {{subject}} ».
+                            </md-not-found>
+                        </md-autocomplete>
+                        <div ng-messages="subjectForm.subject.$error">
+                            <div ng-message="required">Ce champ est obligatoire.</div>
+                        </div>
+                    </md-input-container>
+                    <md-button class="md-raised md-warn au-add" ng-disabled="selectedSubject === null" ng-click="addSubject()">
+                        <md-icon class="fa fa-plus"></md-icon>&nbsp; Ajouter
+                    </md-button>
                 </div>
-        </form>    
-          </md-content>
-      
-      </div>   
 
-  
+                <!-- Partial attribution -->
+                <div class="au-partial">
+                    <md-input-container class="md-block">
+                        <md-checkbox ng-model="partialAttribution" ng-disabled="std.isRepeated===1" aria-label="Checkbox Indeterminate"
+                                     ng-true-value="1"
+                                     ng-checked="flase"
+                                     class="md-primary">
+                        </md-checkbox>
+                        <span>Attribution partielle <small style="color:#6B7480;">(saisir le volume horaire attribué)</small></span>
+                    </md-input-container>
+                </div>
+
+                <!-- Selected UE -->
+                <table class="au-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 13%;">Code UE</th>
+                            <th scope="col">Intitulé</th>
+                            <th scope="col" style="width: 11%;">Classe</th>
+                            <th scope="col" style="width: 10%;">Semestre</th>
+                            <th scope="col" style="width: 13%; text-align: right;">Volume horaire</th>
+                            <th scope="col" class="vol"></th>
+                            <th scope="col" class="act"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="sub in subjects" >
+                            <td class="code" ng-bind="sub.codeUe"></td>
+                            <td class="nm" ng-bind="sub.nomUe"></td>
+                            <td ng-bind="sub.classe"></td>
+                            <td ng-bind="sub.semester"></td>
+                            <td class="hrs" ng-bind="sub.totalHrs+'H'"></td>
+                            <td class="vol">
+                                <md-input-container class="md-block" ng-show="partialAttribution">
+                                    <label>Volume horaire attribué</label>
+                                    <input name="volumeHrs" ng-model="sub.volumeHrs" placeholder="Heures attribuées" ng-required="partialAttribution===1" />
+                                    <div ng-messages="subjectForm.volumeHrs.$error">
+                                        <div ng-message="required">Le volume horaire attribué est obligatoire.</div>
+                                        <div ng-message="pattern">Volume horaire invalide.</div>
+                                    </div>
+                                </md-input-container>
+                            </td>
+                            <td class="act"><button type="button" ng-click="removeSubject(sub)" class="btn btn-default btn-xs" title="Retirer"><i class="fa fa-trash-o"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="au-alert warn" ng-show='showforceToProceeButton'><i class="fa fa-exclamation-triangle"></i><span>Une ou plusieurs unités d'enseignement sélectionnées sont déjà attribuées. Voulez-vous néanmoins forcer l'attribution ?</span></div>
+                <div class="au-alert danger" ng-show='showErrorButton'><i class="fa fa-times-circle"></i><span>Le volume horaire à affecter ou disponible est égal à 0 : impossible de procéder à l'affectation.</span></div>
+
+                <md-dialog-actions>
+                    <md-button class="au-cancel" ng-click="cancel()">Annuler</md-button>
+                    <md-button ng-hide ="showforceToProceeButton" class="md-warn au-go" ng-click="saveChoices(0)" ng-disabled="subjectForm.$invalid"><i class="fa fa-check"></i>&nbsp; Valider</md-button>
+                    <md-button ng-show ="showforceToProceeButton" class="md-warn au-force" ng-click="saveChoices(1)"><i class="fa fa-exclamation-triangle"></i>&nbsp; Forcer l'attribution</md-button>
+                </md-dialog-actions>
+            </div>
+        </div>
+    </form>
+
 </md-dialog>
